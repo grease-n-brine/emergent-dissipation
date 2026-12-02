@@ -2,7 +2,7 @@ package greasenbrine.dissipative.structures.spatial;
 
 import greasenbrine.dissipative.structures.Position;
 
-class BiPosition extends Position {
+public class BiPosition extends Position {
     private double x;
     private double y;
     
