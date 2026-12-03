@@ -220,7 +220,7 @@ B_i^{\text{motion}}(t)
 \max\left(0,E_i(t)-L_i^{\text{compulsory}}(t)-B_i^{\text{safety}}\right)
 $$
 
-where $B_i^{\text{safety}}\geq0" is an optional energy reserve measured in energy units and retained after compulsory leakage.
+where $B_i^{\text{safety}}\geq0$ is an optional energy reserve measured in energy units and retained after compulsory leakage.
 
 The desired motion cost is:
 
