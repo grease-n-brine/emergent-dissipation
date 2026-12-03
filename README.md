@@ -83,61 +83,68 @@ $$
 \mathbf{x}_i(t)=\begin{bmatrix}x_i(t)\\y_i(t)\end{bmatrix}\in\mathbb{R}^2
 $$
 
-At tick $t$, the Node receives a random displacement from a seeded two-dimensional Brownian perturbation:
+At tick $t$, the desired motion is produced by a random direction and a deterministic magnitude. Randomness is sampled only from the direction:
 
 $$
-\boldsymbol{\xi}_i(t)
+\theta_i(t)\sim U(0,2\pi)
+$$
+
+The direction vector has unit length:
+
+$$
+\mathbf{a}_i(t)
 =
-\begin{bmatrix}\xi_{i,x}(t)\\\xi_{i,y}(t)\end{bmatrix}
+\begin{bmatrix}
+\cos\theta_i(t)\\
+\sin\theta_i(t)
+\end{bmatrix}
 $$
 
-where $\xi_{i,x}(t)$ and $\xi_{i,y}(t)$ are independent samples from a standard normal distribution, $N(0,1)$. The seeded random stream makes each experiment reproducible.
-
-The desired displacement is:
+The desired movement magnitude is tuned from Node behavior rather than sampled independently:
 
 $$
-\mathbf{d}_i(t)
+d_i^{\text{desired}}(t)
 =
-M_i(t)\sqrt{\Delta t}\boldsymbol{\xi}_i(t)
+d_{\text{baseline}}+g_{\text{agitation}}A_i(t)
 $$
 
-The motion scale $M_i(t)$ converts agitation into movement size. It is a local state property of the Node, separate from the random direction and magnitude:
+Here:
 
-$$
-M_i(t)
-=
-\sigma_{\min}+A_i(t)(\sigma_{\max}-\sigma_{\min})
-$$
+- $d_{\text{baseline}}>0$ is the movement distance afforded by normal operation.
+- $g_{\text{agitation}}\geq 0$ is the additional distance gained from one unit of agitation.
+- $A_i(t)=1-S_i(t)$ is the Node's agitation.
 
-The random vector therefore has one independent horizontal component and one independent vertical component. The two components can point in different directions and have different magnitudes, producing motion in any direction in $\mathbb{R}^2$.
+This function does not add noise to the movement magnitude. Stability and agitation determine a tuned desired distance, while the seeded angular sample determines direction.
 
-The desired displacement has a cost proportional to its length:
-
-$$
-K_i^{\text{desired}}(t)
-=
-k_{\text{motion}}\lVert\mathbf{d}_i(t)\rVert
-$$
-
-where $k_{\text{motion}}>0$ is the energy cost per unit of two-dimensional displacement.
-
-Before motion, compulsory leakage is:
+Before motion, compulsory leakage is reserved:
 
 $$
 L_i^{\text{compulsory}}(t)
 =
- l_{\min}+A_i(t)l_{\text{unstable}}
+l_{\min}+A_i(t)l_{\text{unstable}}
 $$
 
-The energy remaining for motion is:
+The energy available for motion is:
 
 $$
 B_i^{\text{motion}}(t)
 =
-\max\left(0,E_i(t)-L_i^{\text{compulsory}}(t)\right)
+\max\left(0,E_i(t)-L_i^{\text{compulsory}}(t)-B_i^{\text{safety}}\right)
 $$
 
-If the desired movement costs more than the remaining energy, the movement scale is reduced:
+where $B_i^{\text{safety}}\geq 0$ is an optional energy reserve retained after compulsory leakage. The first experiment may set $B_i^{\text{safety}}=0$.
+
+The desired movement cost is:
+
+$$
+K_i^{\text{desired}}(t)
+=
+k_{\text{motion}}d_i^{\text{desired}}(t)
+$$
+
+where $k_{\text{motion}}>0$ is the energy cost per position unit of realized movement.
+
+If the desired cost exceeds the available movement energy, the movement is shortened:
 
 $$
 r_i(t)
@@ -148,16 +155,24 @@ r_i(t)
 \right)
 $$
 
-The realized displacement is:
+The realized movement distance and displacement are:
 
 $$
-\mathbf{u}_i(t)=r_i(t)\mathbf{d}_i(t)
+d_i^{\text{realized}}(t)
+=
+r_i(t)d_i^{\text{desired}}(t)
 $$
 
-and the position update is:
+$$
+\mathbf{u}_i(t)
+=
+d_i^{\text{realized}}(t)\mathbf{a}_i(t)
+$$
+
+The position update is:
 
 $$
-\mathbf{x}_i(t+\Delta t)
+\mathbf{x}_i(t+1)
 =
 \mathbf{x}_i(t)+\mathbf{u}_i(t)
 $$
@@ -170,7 +185,7 @@ K_i^{\text{realized}}(t)
 r_i(t)K_i^{\text{desired}}(t)
 $$
 
-Total leakage for the tick is therefore:
+Total leakage for the tick is:
 
 $$
 L_i(t)
@@ -180,15 +195,10 @@ L_i^{\text{compulsory}}(t)
 K_i^{\text{realized}}(t)
 $$
 
-The model cannot charge for planned motion that was not performed. A Node that cannot afford full movement performs only a proportionally shortened displacement and pays the corresponding proportional cost.
+This formulation separates three effects:
 
-This also gives the motion and leakage rules a direct feedback loop:
+1. $d_{\text{baseline}}$ gives every active Node a baseline movement allowance.
+2. $g_{\text{agitation}}$ adds movement demand as stability decreases.
+3. $B_i^{\text{motion}}$ determines how much desired movement the Node's remaining energy can support after compulsory leakage and its optional safety reserve.
 
-1. Stability decreases, so agitation increases.
-2. Agitation increases the desired Brownian displacement.
-3. Larger desired movement requires more energy.
-4. Unaffordable movement is reduced to the available energy budget.
-5. Realized movement dissipates that energy as total leakage.
-6. If energy reaches zero, the Node becomes dormant.
-
-This mechanism prevents instability from becoming purely stochastic. The Node pays for the magnitude and frequency of its realized agitation.
+Stable Nodes have lower agitation and lower unstable leakage, so they generally retain more energy for movement. Highly agitated Nodes demand more movement but impose greater compulsory leakage and may therefore realize less movement. The seeded angle supplies spatial exploration without making movement magnitude independent of Node state.
