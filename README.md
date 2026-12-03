@@ -32,3 +32,15 @@ This repository is structured around pursuing that breakthrough honestly without
 
 ### 4. Connection Formation, Pruning & Dormancy
 - **Cluster Formation:** A node can combine with any number of nodes to hopefully form structures.
+
+# Mathematical Definitions
+
+For each Node *i* at tick *t*, an internal dial coined "Energy" *E* exists which acts as the "currency" of this hypothetical environment for Nodes to utilize. For each Node to exist it must have non-negative energy.
+
+$$ E_i(t) \geq 0$$
+
+Each Node also comes with an internal stability marker, acting on it's energy reserve.
+
+$$S_t(t) \in [0,1]$$
+
+Where $S_i = 1$ means maximally stable
