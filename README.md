@@ -220,7 +220,7 @@ B_i^{\text{motion}}(t)
 \max\left(0,E_i(t)-L_i^{\text{compulsory}}(t)-B_i^{\text{safety}}\right)
 $$
 
-where $B_i^{\text{safety}}\geq0$ is an optional energy reserve retained after compulsory leakage.
+where $B_i^{\text{safety}}\geq0$ is an optional energy reserve measured in energy units and retained after compulsory leakage.
 
 The desired motion cost is:
 
@@ -231,7 +231,7 @@ k_{\text{motion}}
 \lVert\mathbf{v}_i^{\text{target}}(t)\rVert
 $$
 
-where $k_{\text{motion}}>0$ is the energy cost per position unit moved.
+where $k_{\text{motion}}>0$ is measured in energy units per position unit. Multiplying this coefficient by realized velocity magnitude in position units per tick produces a realized motion cost in energy units per tick.
 
 If the desired cost exceeds the available movement energy, the target velocity is shortened uniformly:
 
