@@ -93,7 +93,7 @@ $$
 \in\mathbb{R}^2
 $$
 
-Velocity provides directional persistence. It is not replaced by a completely independent direction at every tick, because persistent motion gives attraction and eventual bond formation a coherent structure to act upon.
+Velocity provides directional persistence.  Persistent motion potentially makes room for attraction mechanics and eventual bond formation a coherent structure to act upon.
 
 ### Agitation-Dependent Desired Speed
 
