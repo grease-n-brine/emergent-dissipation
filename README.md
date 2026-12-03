@@ -220,7 +220,7 @@ B_i^{\text{motion}}(t)
 \max\left(0,E_i(t)-L_i^{\text{compulsory}}(t)-B_i^{\text{safety}}\right)
 $$
 
-where $B_i^{\text{safety}}\geq0$ is an optional energy reserve measured in energy units and retained after compulsory leakage.
+where $B_i^{\text{safety}}\geq0" is an optional energy reserve measured in energy units and retained after compulsory leakage.
 
 The desired motion cost is:
 
@@ -288,3 +288,138 @@ $$
 6. Realized velocity determines both position and motion cost.
 
 Stable Nodes combine lower leakage with controlled, persistent motion. Highly agitated Nodes can demand more speed and produce larger mandatory movement leakage, potentially losing energy more quickly. Later, attraction and compatibility terms can be added to the target-velocity calculation without replacing the velocity and Brownian-motion system.
+
+## Cluster Motion
+
+A cluster $C(t)$ is a connected set of active Nodes at tick $t$. Once a cluster exists, it can be described by its centroid and by the vector sum or mean of its member velocities.
+
+The cluster centroid is:
+
+$$
+\mathbf{x}_C(t)
+=
+\frac{1}{|C(t)|}
+\sum_{i\in C(t)}\mathbf{x}_i(t)
+$$
+
+The centroid is measured in position units. Its velocity can be calculated using three candidate formulations.
+
+### 1. Mean Member Velocity
+
+The equal-weight mean velocity is:
+
+$$
+\mathbf{v}_C^{\text{mean}}(t)
+=
+\frac{1}{|C(t)|}
+\sum_{i\in C(t)}\mathbf{v}_i(t)
+$$
+
+Every active member contributes equally, regardless of energy or stability. This is the simplest cluster-motion measure and is measured in position units per tick.
+
+### 2. Energy-Weighted Mean Velocity
+
+The energy-weighted mean velocity is:
+
+$$
+\mathbf{v}_C^{\text{energy}}(t)
+=
+\frac{\sum_{i\in C(t)}E_i(t)\mathbf{v}_i(t)}
+{\sum_{i\in C(t)}E_i(t)}
+$$
+
+Nodes with more stored energy contribute more to cluster motion. The denominator is the total cluster energy, measured in energy units, so the resulting ratio is in position units per tick.
+
+This formulation makes a high-energy leader more influential while preventing cluster size from directly determining the mean direction. A cluster with zero total energy has no velocity under this definition.
+
+### 3. Stability-Weighted Mean Velocity
+
+The stability-weighted mean velocity is:
+
+$$
+\mathbf{v}_C^{\text{stability}}(t)
+=
+\frac{\sum_{i\in C(t)}S_i(t)\mathbf{v}_i(t)}
+{\sum_{i\in C(t)}S_i(t)}
+$$
+
+Nodes with higher stability contribute more to cluster motion. Because $S_i(t)$ is dimensionless, the resulting ratio remains measured in position units per tick.
+
+This formulation makes the regulated portion of a cluster more influential than unstable, rapidly changing members.
+
+A combined energy-and-stability weighting can also be tested:
+
+$$
+\mathbf{v}_C^{\text{combined}}(t)
+=
+\frac{\sum_{i\in C(t)}E_i(t)S_i(t)\mathbf{v}_i(t)}
+{\sum_{i\in C(t)}E_i(t)S_i(t)}
+$$
+
+The product weighting requires both stored energy and stability. It is a possible fourth avenue derived from the second and third options, rather than a replacement for them.
+
+The vector sum
+
+$$
+\mathbf{p}_C(t)
+=
+\sum_{i\in C(t)}\mathbf{v}_i(t)
+$$
+
+can be recorded separately as cluster momentum. It scales with both cluster size and member velocity, whereas the mean and weighted formulations describe the average direction and speed of a cluster independent of its member count.
+
+Before implementation, the project may select one primary cluster-motion measure and retain the remaining measures as comparison metrics. The candidate measures are not assumed to be interchangeable:
+
+- Equal mean velocity measures collective direction symmetrically.
+- Energy weighting emphasizes stored resources.
+- Stability weighting emphasizes regulated members.
+- Combined weighting emphasizes members that are both energetic and stable.
+
+## Cluster Dormancy and Bond Detachment
+
+If a Node $i$ reaches zero energy during an update of cluster $C(t)$:
+
+$$
+E_i(t+1)=0
+$$
+
+the Node becomes dormant and is removed from the operational cluster membership:
+
+$$
+i\notin C(t+1)
+$$
+
+At the moment dormancy begins, all existing connections incident to $i$ are removed:
+
+$$
+(i,j)\in B(t)
+\quad\Rightarrow\quad
+(i,j)\notin B(t+1)
+$$
+
+for every neighbor $j$.
+
+The detached Node is not removed from the spatial system. It remains at its current position:
+
+$$
+\mathbf{x}_i(t+1)=\mathbf{x}_i(t)
+$$
+
+and its velocity is set to zero:
+
+$$
+\mathbf{v}_i(t+1)=\mathbf{0}
+$$
+
+Dormancy is therefore a local energetic state, not node deletion. The dormant Node remains in the environment as a fixed, inactive spatial object until an externally applied energy source reactivates it through a future rule.
+
+While dormant:
+
+- It does not contribute to cluster centroid or cluster-motion calculations.
+- It does not contribute energy, stability, momentum, or velocity to the cluster.
+- It does not move or leak energy.
+- It does not accept or initiate bond formation.
+- It does not exchange energy along existing connections.
+- It retains its most recent stability value until reactivation is explicitly defined.
+
+Its spatial position remains available to future environmental drive, reactivation, attraction, and bond-formation mechanisms.
