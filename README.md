@@ -35,12 +35,40 @@ This repository is structured around pursuing that breakthrough honestly without
 
 # Mathematical Definitions
 
-For each Node *i* at tick *t*, an internal dial coined "Energy" *E* exists which acts as the "currency" of this hypothetical environment for Nodes to utilize. For each Node to exist it must have non-negative energy.
+## Node State
 
-$$ E_i(t) \geq 0$$
+For each Node $i$ at tick $t$, the Node state consists of:
 
-Each Node also comes with an internal stability marker, acting on it's energy reserve.
+- Energy $E_i(t) \geq 0$, the transferable currency used for existence, motion, and bonding.
+- Stability $S_i(t) \in [0,1]$, where $S_i(t)=1$ is maximally stable and $S_i(t)=0$ is maximally unstable.
+- Soft energy limit $C_i>0$, the preferred upper bound on stored energy.
+- Position $\mathbf{x}_i(t) \in \mathbb{R}^2$ for spatial experiments.
+- Bond set $N_i(t)$, containing the Nodes to which $i$ is currently connected.
 
-$$S_t(t) \in [0,1]$$
+Agitation is the complement of stability:
 
-Where $S_i = 1$ means maximally stable
+$$
+A_i(t)=1-S_i(t)
+$$
+
+Agitated Nodes expend energy more quickly and thus move around more and may choose to expend energy to seek bonds as a way to regulate their energy.
+
+## Existence, Leakage, and Dormancy
+
+Every active Node incurs baseline leakage of its own internal energy. Stability-modulated leakage for each node *i* at tick *t* is defined in this framework as:
+
+$$
+L_i(t)=\left(l_{\min}+A_i(t)l_{\text{unstable}}\right)
+$$
+
+where $l_{\min}\geq 0$ and $l_{\text{unstable}}>0$ are leakage coefficients.
+
+A Node that reaches zero energy enters a dormant state:
+
+$$
+E_i(t+\Delta t)=0
+\;\Rightarrow\;
+\text{Node }i\text{ becomes dormant}
+$$
+
+Dormant Nodes do not have the energy to move, form bonds, or exchange any. Externally applied energy can bring a dormant mode back to an operational state, which will be defined subsequently.
