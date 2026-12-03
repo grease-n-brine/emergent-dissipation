@@ -72,3 +72,69 @@ E_i(t+\Delta t)=0
 $$
 
 Dormant Nodes do not have the energy to move, form bonds, or exchange any. Externally applied energy can bring a dormant mode back to an operational state, which will be defined subsequently.
+
+## Motion as an Energy-Driven Leakage Mechanism
+
+Leakage does not represent energy that simply vanishes for no purpose. Each Node's stability-modulated leakage measures the energy the Node spends on maintaining activity. A portion of that energy becomes stochastic movement, because a Node cannot move or remain agitated without consuming available energy.
+
+At tick $t$, define the desired Brownian displacement of Node $i$ as:
+
+$$
+\mathbf{d}_i(t)
+=
+M_i(t)\sqrt{\Delta t}\boldsymbol{\xi}_i(t)
+$$
+
+where $M_i(t)$ is the agitation-dependent motion scale and $\boldsymbol{\xi}_i(t)$ is a seeded two-dimensional standard normal vector.
+
+The Node's willingness to perform this movement produces an action cost:
+
+$$
+K_i(t)=k_{\text{motion}}\lVert\mathbf{d}_i(t)\rVert
+$$
+
+where $k_{\text{motion}}>0$ is the energy cost per unit of realized displacement.
+
+Stability-modulated leakage therefore consists of both compulsory leakage and the energy allocated to motion:
+
+$$
+L_i(t)
+=
+ l_{\min}+A_i(t)l_{\text{unstable}}+K_i(t)
+$$
+
+Here:
+
+- $l_{\min}$ is the baseline cost of existence.
+- $A_i(t)l_{\text{unstable}}$ represents extra energetic instability.
+- $K_i(t)$ is the dissipative cost of performing Brownian movement.
+
+If the Node lacks sufficient energy for its desired movement, movement is reduced rather than allowed to create negative energy:
+
+$$
+\mathbf{u}_i(t)
+=
+\min\left(1,\frac{E_i(t)}{E_i(t)+K_i(t)}\right)
+\mathbf{d}_i(t)
+$$
+
+$$
+K_i^{\text{realized}}(t)
+=
+\lVert\mathbf{u}_i(t)\rVert k_{\text{motion}}
+$$
+
+The fraction in the movement equation is the fraction of planned movement supported by the Node's available energy. It is $1$ when the Node can afford the full planned displacement and approaches $0$ as energy reaches zero.
+
+The remaining available movement restriction is applied against energy before position updates. Realized movement is therefore a dissipative process: energy leaves the Node, and the energy does not become stored or transferable environmental energy.
+
+This also gives the motion and leakage rules a direct feedback loop:
+
+1. Stability decreases, so agitation increases.
+2. Agitation increases the planned Brownian displacement.
+3. Larger movement requires more energy.
+4. Leakage therefore increases.
+5. Loss of energy makes further movement less affordable.
+6. If energy reaches zero, the Node becomes dormant.
+
+This mechanism prevents instability from becoming purely stochastic. The Node pays for both the magnitude and frequency of its agitation.
