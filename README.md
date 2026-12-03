@@ -77,7 +77,23 @@ Dormant Nodes do not have the energy to move, form bonds, or exchange any. Exter
 
 Leakage does not represent energy that simply vanishes for no purpose. Each Node's stability-modulated leakage measures the energy the Node spends on maintaining activity. A portion of that energy becomes stochastic movement, because a Node cannot move or remain agitated without consuming available energy.
 
-At tick $t$, define the desired Brownian displacement of Node $i$ as:
+The first experiment uses a two-dimensional continuous state space. The position of Node $i$ is therefore a vector:
+
+$$
+\mathbf{x}_i(t)=\begin{bmatrix}x_i(t)\\y_i(t)\end{bmatrix}\in\mathbb{R}^2
+$$
+
+At tick $t$, the Node receives a random displacement from a seeded two-dimensional Brownian perturbation:
+
+$$
+\boldsymbol{\xi}_i(t)
+=
+\begin{bmatrix}\xi_{i,x}(t)\\\xi_{i,y}(t)\end{bmatrix}
+$$
+
+where $\xi_{i,x}(t)$ and $\xi_{i,y}(t)$ are independent samples from a standard normal distribution, $N(0,1)$. The seeded random stream makes each experiment reproducible.
+
+The desired displacement is:
 
 $$
 \mathbf{d}_i(t)
@@ -85,56 +101,94 @@ $$
 M_i(t)\sqrt{\Delta t}\boldsymbol{\xi}_i(t)
 $$
 
-where $M_i(t)$ is the agitation-dependent motion scale and $\boldsymbol{\xi}_i(t)$ is a seeded two-dimensional standard normal vector.
-
-The Node's willingness to perform this movement produces an action cost:
+The motion scale $M_i(t)$ converts agitation into movement size. It is a local state property of the Node, separate from the random direction and magnitude:
 
 $$
-K_i(t)=k_{\text{motion}}\lVert\mathbf{d}_i(t)\rVert
-$$
-
-where $k_{\text{motion}}>0$ is the energy cost per unit of realized displacement.
-
-Stability-modulated leakage therefore consists of both compulsory leakage and the energy allocated to motion:
-
-$$
-L_i(t)
+M_i(t)
 =
- l_{\min}+A_i(t)l_{\text{unstable}}+K_i(t)
+\sigma_{\min}+A_i(t)(\sigma_{\max}-\sigma_{\min})
 $$
 
-Here:
+The random vector therefore has one independent horizontal component and one independent vertical component. The two components can point in different directions and have different magnitudes, producing motion in any direction in $\mathbb{R}^2$.
 
-- $l_{\min}$ is the baseline cost of existence.
-- $A_i(t)l_{\text{unstable}}$ represents extra energetic instability.
-- $K_i(t)$ is the dissipative cost of performing Brownian movement.
-
-If the Node lacks sufficient energy for its desired movement, movement is reduced rather than allowed to create negative energy:
+The desired displacement has a cost proportional to its length:
 
 $$
-\mathbf{u}_i(t)
+K_i^{\text{desired}}(t)
 =
-\min\left(1,\frac{E_i(t)}{E_i(t)+K_i(t)}\right)
-\mathbf{d}_i(t)
+k_{\text{motion}}\lVert\mathbf{d}_i(t)\rVert
 $$
+
+where $k_{\text{motion}}>0$ is the energy cost per unit of two-dimensional displacement.
+
+Before motion, compulsory leakage is:
+
+$$
+L_i^{\text{compulsory}}(t)
+=
+ l_{\min}+A_i(t)l_{\text{unstable}}
+$$
+
+The energy remaining for motion is:
+
+$$
+B_i^{\text{motion}}(t)
+=
+\max\left(0,E_i(t)-L_i^{\text{compulsory}}(t)\right)
+$$
+
+If the desired movement costs more than the remaining energy, the movement scale is reduced:
+
+$$
+r_i(t)
+=
+\min\left(1,
+\frac{B_i^{\text{motion}}(t)}
+{K_i^{\text{desired}}(t)}
+\right)
+$$
+
+The realized displacement is:
+
+$$
+\mathbf{u}_i(t)=r_i(t)\mathbf{d}_i(t)
+$$
+
+and the position update is:
+
+$$
+\mathbf{x}_i(t+\Delta t)
+=
+\mathbf{x}_i(t)+\mathbf{u}_i(t)
+$$
+
+The realized motion cost is:
 
 $$
 K_i^{\text{realized}}(t)
 =
-\lVert\mathbf{u}_i(t)\rVert k_{\text{motion}}
+r_i(t)K_i^{\text{desired}}(t)
 $$
 
-The fraction in the movement equation is the fraction of planned movement supported by the Node's available energy. It is $1$ when the Node can afford the full planned displacement and approaches $0$ as energy reaches zero.
+Total leakage for the tick is therefore:
 
-The remaining available movement restriction is applied against energy before position updates. Realized movement is therefore a dissipative process: energy leaves the Node, and the energy does not become stored or transferable environmental energy.
+$$
+L_i(t)
+=
+L_i^{\text{compulsory}}(t)
++
+K_i^{\text{realized}}(t)
+$$
+
+The model cannot charge for planned motion that was not performed. A Node that cannot afford full movement performs only a proportionally shortened displacement and pays the corresponding proportional cost.
 
 This also gives the motion and leakage rules a direct feedback loop:
 
 1. Stability decreases, so agitation increases.
-2. Agitation increases the planned Brownian displacement.
-3. Larger movement requires more energy.
-4. Leakage therefore increases.
-5. Loss of energy makes further movement less affordable.
+2. Agitation increases the desired Brownian displacement.
+3. Larger desired movement requires more energy.
+4. Unaffordable movement is reduced to the available energy budget.
+5. Realized movement dissipates that energy as total leakage.
 6. If energy reaches zero, the Node becomes dormant.
 
-This mechanism prevents instability from becoming purely stochastic. The Node pays for both the magnitude and frequency of its agitation.
+This mechanism prevents instability from becoming purely stochastic. The Node pays for the magnitude and frequency of its realized agitation.
