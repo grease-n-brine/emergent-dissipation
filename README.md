@@ -77,7 +77,7 @@ Dormant Nodes do not have the energy to move, form bonds, or exchange any. Exter
 
 Leakage does not represent energy that disappears without purpose. A portion of stability-modulated leakage pays for maintaining activity and for realized movement.
 
-The first experiment uses a two-dimensional continuous state space:
+The first experiment utilizing Nodes uses a two-dimensional continuous state space:
 
 $$
 \mathbf{x}_i(t)=
