@@ -75,48 +75,119 @@ Dormant Nodes do not have the energy to move, form bonds, or exchange any. Exter
 
 ## Motion as an Energy-Driven Leakage Mechanism
 
-Leakage does not represent energy that simply vanishes for no purpose. Each Node's stability-modulated leakage measures the energy the Node spends on maintaining activity. A portion of that energy becomes stochastic movement, because a Node cannot move or remain agitated without consuming available energy.
+Leakage does not represent energy that disappears without purpose. A portion of stability-modulated leakage pays for maintaining activity and for realized movement.
 
-The first experiment uses a two-dimensional continuous state space. The position of Node $i$ is therefore a vector:
-
-$$
-\mathbf{x}_i(t)=\begin{bmatrix}x_i(t)\\y_i(t)\end{bmatrix}\in\mathbb{R}^2
-$$
-
-At tick $t$, the desired motion is produced by a random direction and a deterministic magnitude. Randomness is sampled only from the direction:
+The first experiment uses a two-dimensional continuous state space:
 
 $$
-\theta_i(t)\sim U(0,2\pi)
+\mathbf{x}_i(t)=
+\begin{bmatrix}x_i(t)\\y_i(t)\end{bmatrix}
+\in\mathbb{R}^2
 $$
 
-The direction vector has unit length:
+Each Node also stores velocity:
 
 $$
-\mathbf{a}_i(t)
+\mathbf{v}_i(t)=
+\begin{bmatrix}v_{i,x}(t)\\v_{i,y}(t)\end{bmatrix}
+\in\mathbb{R}^2
+$$
+
+Velocity provides directional persistence. It is not replaced by a completely independent direction at every tick, because persistent motion gives attraction and eventual bond formation a coherent structure to act upon.
+
+### Agitation-Dependent Desired Speed
+
+The desired movement speed is tuned from Node state:
+
+$$
+v_i^{\text{desired}}(t)
+=
+v_{\text{baseline}}+g_{\text{agitation}}A_i(t)
+$$
+
+where:
+
+- $v_{\text{baseline}}>0$ is the baseline desired speed per tick.
+- $g_{\text{agitation}}\geq 0$ is the additional speed gained from one unit of agitation.
+- $A_i(t)=1-S_i(t)$ is agitation.
+
+This makes speed a gain-tuned function of stability. The resulting velocity can be shortened according to available energy, but it is not an independent random magnitude.
+
+### Seeded Brownian Steering
+
+At each tick, a seeded angular perturbation is sampled relative to the current heading:
+
+$$
+\theta_i^{\text{noise}}(t)\sim U(-\theta_{\max},\theta_{\max})
+$$
+
+The parameter $\theta_{\max}\in[0,\pi]$ limits how sharply a Node can turn in one tick. A small value produces persistent directional motion. A large value produces more irregular motion.
+
+If the Node has velocity, its current heading is:
+
+$$
+\phi_i(t)
+=
+\operatorname{atan2}
+\left(v_{i,y}(t),v_{i,x}(t)\right)
+$$
+
+The proposed Brownian heading is:
+
+$$
+\phi_i^{\text{Brownian}}(t)
+=
+\phi_i(t)+\theta_i^{\text{noise}}(t)
+$$
+
+Its unit direction vector is:
+
+$$
+\mathbf{b}_i^{\text{Brownian}}(t)
 =
 \begin{bmatrix}
-\cos\theta_i(t)\\
-\sin\theta_i(t)
+\cos\phi_i^{\text{Brownian}}(t)\\
+\sin\phi_i^{\text{Brownian}}(t)
 \end{bmatrix}
 $$
 
-The desired movement magnitude is tuned from Node behavior rather than sampled independently:
+If the Node has no velocity, it uses a fresh seeded heading:
 
 $$
-d_i^{\text{desired}}(t)
+\phi_i^{\text{Brownian}}(t)\sim U(0,2\pi)
+$$
+
+and the same unit-vector construction applies.
+
+Selective attraction can later add a target direction $\mathbf{b}_i^{\text{attract}}(t)$:
+
+$$
+\mathbf{b}_i^{\text{target}}(t)
 =
-d_{\text{baseline}}+g_{\text{agitation}}A_i(t)
+\operatorname{normalize}
+\left(
+\mathbf{b}_i^{\text{Brownian}}(t)
++
+g_i^{\text{attract}}\mathbf{b}_i^{\text{attract}}(t)
+\right)
 $$
 
-Here:
+where $g_i^{\text{attract}}\geq0$ controls the strength of attraction relative to Brownian steering. For the first motion experiment, $g_i^{\text{attract}}=0$.
 
-- $d_{\text{baseline}}>0$ is the movement distance afforded by normal operation.
-- $g_{\text{agitation}}\geq 0$ is the additional distance gained from one unit of agitation.
-- $A_i(t)=1-S_i(t)$ is the Node's agitation.
+The target velocity is:
 
-This function does not add noise to the movement magnitude. Stability and agitation determine a tuned desired distance, while the seeded angular sample determines direction.
+$$
+\mathbf{v}_i^{\text{target}}(t)
+=
+v_i^{\text{desired}}(t)
+\mathbf{b}_i^{\text{target}}(t)
+$$
 
-Before motion, compulsory leakage is reserved:
+A Node therefore retains prior direction, experiences only bounded angular perturbation, and can later change course toward compatible neighbors. This reduces random restructuring while preserving reproducible Brownian exploration.
+
+### Motion Energy and Speed Limiting
+
+Compulsory leakage is reserved before motion:
 
 $$
 L_i^{\text{compulsory}}(t)
@@ -124,7 +195,7 @@ L_i^{\text{compulsory}}(t)
 l_{\min}+A_i(t)l_{\text{unstable}}
 $$
 
-The energy available for motion is:
+The energy available for movement is:
 
 $$
 B_i^{\text{motion}}(t)
@@ -132,19 +203,20 @@ B_i^{\text{motion}}(t)
 \max\left(0,E_i(t)-L_i^{\text{compulsory}}(t)-B_i^{\text{safety}}\right)
 $$
 
-where $B_i^{\text{safety}}\geq 0$ is an optional energy reserve retained after compulsory leakage. The first experiment may set $B_i^{\text{safety}}=0$.
+where $B_i^{\text{safety}}\geq0$ is an optional energy reserve retained after compulsory leakage.
 
-The desired movement cost is:
+The desired motion cost is:
 
 $$
 K_i^{\text{desired}}(t)
 =
-k_{\text{motion}}d_i^{\text{desired}}(t)
+k_{\text{motion}}
+\lVert\mathbf{v}_i^{\text{target}}(t)\rVert
 $$
 
-where $k_{\text{motion}}>0$ is the energy cost per position unit of realized movement.
+where $k_{\text{motion}}>0$ is the energy cost per position unit moved.
 
-If the desired cost exceeds the available movement energy, the movement is shortened:
+If the desired cost exceeds the available movement energy, the target velocity is shortened uniformly:
 
 $$
 r_i(t)
@@ -155,26 +227,20 @@ r_i(t)
 \right)
 $$
 
-The realized movement distance and displacement are:
+The realized velocity is:
 
 $$
-d_i^{\text{realized}}(t)
+\mathbf{v}_i(t+1)
 =
-r_i(t)d_i^{\text{desired}}(t)
+r_i(t)\mathbf{v}_i^{\text{target}}(t)
 $$
 
-$$
-\mathbf{u}_i(t)
-=
-d_i^{\text{realized}}(t)\mathbf{a}_i(t)
-$$
-
-The position update is:
+and the position update is:
 
 $$
 \mathbf{x}_i(t+1)
 =
-\mathbf{x}_i(t)+\mathbf{u}_i(t)
+\mathbf{x}_i(t)+\mathbf{v}_i(t+1)
 $$
 
 The realized motion cost is:
@@ -195,10 +261,13 @@ L_i^{\text{compulsory}}(t)
 K_i^{\text{realized}}(t)
 $$
 
-This formulation separates three effects:
+### Consequences
 
-1. $d_{\text{baseline}}$ gives every active Node a baseline movement allowance.
-2. $g_{\text{agitation}}$ adds movement demand as stability decreases.
-3. $B_i^{\text{motion}}$ determines how much desired movement the Node's remaining energy can support after compulsory leakage and its optional safety reserve.
+1. $v_{\text{baseline}}$ gives every active Node baseline motion.
+2. $g_{\text{agitation}}$ increases desired speed as stability decreases.
+3. $\rho_i$ controls persistence of prior velocity.
+4. $\theta_{\max}$ controls the severity of random steering.
+5. Available energy limits velocity but does not create negative energy.
+6. Realized velocity determines both position and motion cost.
 
-Stable Nodes have lower agitation and lower unstable leakage, so they generally retain more energy for movement. Highly agitated Nodes demand more movement but impose greater compulsory leakage and may therefore realize less movement. The seeded angle supplies spatial exploration without making movement magnitude independent of Node state.
+Stable Nodes combine lower leakage with controlled, persistent motion. Highly agitated Nodes can demand more speed and produce larger mandatory movement leakage, potentially losing energy more quickly. Later, attraction and compatibility terms can be added to the target-velocity calculation without replacing the velocity and Brownian-motion system.
