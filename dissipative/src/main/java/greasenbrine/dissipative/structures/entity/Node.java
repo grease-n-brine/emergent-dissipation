@@ -1,5 +1,6 @@
 package greasenbrine.dissipative.structures.entity;
 
+import greasenbrine.dissipative.motion.BrownianSteering;
 import greasenbrine.dissipative.motion.JitterSpeedCalculator;
 import greasenbrine.dissipative.structures.Entity;
 import greasenbrine.dissipative.structures.spatial.BiPosition;
@@ -20,11 +21,43 @@ public class Node extends Entity {
     private double baselineJitterSpeed;
     private double jitterSpeedGain;
     private double maximumJitterSpeed;
+    private BrownianSteering steering;
+    private long steeringSeed;
+    private double maximumTurnAngle;
     private boolean dormant;
+
+    public Node() {
+        steeringSeed = 0L;
+        maximumTurnAngle = Math.PI / 6;
+        steering = new BrownianSteering(steeringSeed, maximumTurnAngle);
+    }
 
     @Override
     public void update() {
-        // TODO: Implement Node behavior.
+        if (dormant) {
+            velocityX = 0;
+            velocityY = 0;
+            return;
+        }
+
+        double leakage = getLeakagePerTick();
+        energy = Math.max(0, energy - leakage);
+
+        if (energy == 0) {
+            dormant = true;
+            velocityX = 0;
+            velocityY = 0;
+            return;
+        }
+
+        double jitterSpeed = getJitterSpeed();
+        double[] direction = steering.getDirection(velocityX, velocityY);
+
+        velocityX = direction[0] * jitterSpeed;
+        velocityY = direction[1] * jitterSpeed;
+
+        position.setX(position.getX() + velocityX);
+        position.setY(position.getY() + velocityY);
     }
 
     public Map<String, Object> toDictionaryMap() {
@@ -42,6 +75,8 @@ public class Node extends Entity {
         nodeDict.put("baselineJitterSpeed", baselineJitterSpeed);
         nodeDict.put("jitterSpeedGain", jitterSpeedGain);
         nodeDict.put("maximumJitterSpeed", maximumJitterSpeed);
+        nodeDict.put("steeringSeed", steeringSeed);
+        nodeDict.put("maximumTurnAngle", maximumTurnAngle);
         nodeDict.put("dormant", dormant);
         
         return nodeDict;
@@ -192,6 +227,22 @@ public class Node extends Entity {
     public void setMaximumJitterSpeed(double maximumJitterSpeed) {
         assert maximumJitterSpeed >= 0 : "Maximum jitter speed must be non-negative";
         this.maximumJitterSpeed = maximumJitterSpeed;
+    }
+
+    public long getSteeringSeed() {
+        return steeringSeed;
+    }
+
+    public void setSteeringSeed(long steeringSeed) {
+        this.steeringSeed = steeringSeed;
+    }
+
+    public double getMaximumTurnAngle() {
+        return maximumTurnAngle;
+    }
+
+    public void setMaximumTurnAngle(double maximumTurnAngle) {
+        this.maximumTurnAngle = maximumTurnAngle;
     }
 
     public boolean isDormant() {
