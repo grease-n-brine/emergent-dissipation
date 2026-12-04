@@ -8,9 +8,16 @@ public class Node extends Entity {
     private double energy;
     private double stabilityFactor;
     private BiPosition position;
-    
+    private double velocityX;
+    private double velocityY;
+    private double energySoftLimit;
+    private double baseLeakageRate;
+    private double unstableLeakageRate;
+    private boolean dormant;
+    private Node[] withinRangeNodes;
+
     @Override
     public void update() {
-        // TODO
+        // TODO: Implement Node behavior.
     }
 }
