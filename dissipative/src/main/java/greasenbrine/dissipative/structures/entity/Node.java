@@ -1,6 +1,7 @@
 package greasenbrine.dissipative.structures.entity;
 
 import greasenbrine.dissipative.structures.Entity;
+import greasenbrine.dissipative.structures.motion.JitterSpeedCalculator;
 import greasenbrine.dissipative.structures.spatial.BiPosition;
 import java.util.HashMap;
 import java.util.Map;
@@ -16,6 +17,9 @@ public class Node extends Entity {
     private double energySoftLimit;
     private double baseLeakageRate;
     private double instabilityLeakageGain;
+    private double baselineJitterSpeed;
+    private double jitterSpeedGain;
+    private double maximumJitterSpeed;
     private boolean dormant;
 
     @Override
@@ -35,6 +39,9 @@ public class Node extends Entity {
         nodeDict.put("energySoftLimit", energySoftLimit);
         nodeDict.put("baseLeakageRate", baseLeakageRate);
         nodeDict.put("instabilityLeakageGain", instabilityLeakageGain);
+        nodeDict.put("baselineJitterSpeed", baselineJitterSpeed);
+        nodeDict.put("jitterSpeedGain", jitterSpeedGain);
+        nodeDict.put("maximumJitterSpeed", maximumJitterSpeed);
         nodeDict.put("dormant", dormant);
         
         return nodeDict;
@@ -48,6 +55,19 @@ public class Node extends Entity {
         double leakage = (baseLeakageRate + getAgitation() * instabilityLeakageGain);
         
         return leakage;
+    }
+
+    public double getRelativeLeakage() {
+        return JitterSpeedCalculator.calculateRelativeLeakage(getLeakagePerTick(),
+                                                              energySoftLimit);
+    }
+
+    public double getJitterSpeed() {
+        return JitterSpeedCalculator.calculate(getLeakagePerTick(),
+                                               energySoftLimit,
+                                               baselineJitterSpeed,
+                                               jitterSpeedGain,
+                                               maximumJitterSpeed);
     }
 
     public double getAgitation() {
@@ -145,6 +165,33 @@ public class Node extends Entity {
     public void setInstabilityLeakageGain(double instabilityLeakageGain) {
         assert instabilityLeakageGain >= 0 : "Instability leakage gain must be non-negative";
         this.instabilityLeakageGain = instabilityLeakageGain;
+    }
+
+    public double getBaselineJitterSpeed() {
+        return baselineJitterSpeed;
+    }
+
+    public void setBaselineJitterSpeed(double baselineJitterSpeed) {
+        assert baselineJitterSpeed >= 0 : "Baseline jitter speed must be non-negative";
+        this.baselineJitterSpeed = baselineJitterSpeed;
+    }
+
+    public double getJitterSpeedGain() {
+        return jitterSpeedGain;
+    }
+
+    public void setJitterSpeedGain(double jitterSpeedGain) {
+        assert jitterSpeedGain >= 0 : "Jitter speed gain must be non-negative";
+        this.jitterSpeedGain = jitterSpeedGain;
+    }
+
+    public double getMaximumJitterSpeed() {
+        return maximumJitterSpeed;
+    }
+
+    public void setMaximumJitterSpeed(double maximumJitterSpeed) {
+        assert maximumJitterSpeed >= 0 : "Maximum jitter speed must be non-negative";
+        this.maximumJitterSpeed = maximumJitterSpeed;
     }
 
     public boolean isDormant() {
