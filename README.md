@@ -65,9 +65,7 @@ For each Node $i$ at tick $t$, the Node state consists of:
 
 Agitation is the complement of stability:
 
-$$
-A_i(t)=1-S_i(t)
-$$
+$$ A_i(t)=1-S_i(t) $$
 
 Agitated Nodes expend energy more quickly and thus move around more and may choose to expend energy to seek bonds as a way to regulate their energy.
 
@@ -75,19 +73,13 @@ Agitated Nodes expend energy more quickly and thus move around more and may choo
 
 Every active Node incurs baseline leakage of its own internal energy. Stability-modulated leakage for each node *i* at tick *t* is defined in this framework as:
 
-$$
-L_i(t)=\left(l_{\min}+A_i(t)l_{\text{unstable}}\right)
-$$
+$$ L_i(t)=\left(l_{\min}+A_i(t)l_{\text{unstable}}\right) $$
 
 where $l_{\min}\geq 0$ and $l_{\text{unstable}}>0$ are leakage coefficients measured in energy units per tick. Multiplication by the dimensionless agitation factor does not change the unit of the compulsory leakage term.
 
 A Node that reaches zero energy enters a dormant state:
 
-$$
-E_i(t+\Delta t)=0
-\;\Rightarrow\;
-\text{Node }i\text{ becomes dormant}
-$$
+$$ E_i(t+1)=0 \;\Rightarrow\; \text{Node }i\text{ becomes dormant} $$
 
 Dormant Nodes do not have the energy to move, form bonds, or exchange any. Externally applied energy can bring a dormant Node back to an operational state, which will be defined subsequently.
 
@@ -95,45 +87,27 @@ Dormant Nodes do not have the energy to move, form bonds, or exchange any. Exter
 
 Leakage does not represent energy that disappears without purpose. A portion of stability-modulated leakage pays for maintaining activity and for realized movement.
 
-The first experiment utilizing Nodes uses a two-dimensional continuous state space:
+The first experiment uses a two-dimensional continuous state space:
 
-$$
-\mathbf{x}_i(t)=
-\begin{bmatrix}x_i(t)\\y_i(t)\end{bmatrix}
-\in\mathbb{R}^2
-$$
+$$ \mathbf{x}_i(t)=(x_i(t),y_i(t))^{\top}\in\mathbb{R}^{2} $$
 
 Each Node also stores velocity:
 
-$$
-\mathbf{v}_i(t)=
-\begin{bmatrix}v_{i,x}(t)\\v_{i,y}(t)\end{bmatrix}
-\in\mathbb{R}^2
-$$
+$$ \mathbf{v}_i(t)=(v_{i,x}(t),v_{i,y}(t))^{\top}\in\mathbb{R}^{2} $$
 
-Velocity provides directional persistence.  Persistent motion potentially makes room for attraction mechanics and eventual bond formation a coherent structure to act upon.
+Velocity provides directional persistence. Persistent motion potentially makes room for attraction mechanics and eventual bond formation a coherent structure to act upon.
 
 ### Leakage-Dependent Jitter Speed
 
 After calculating its stability-modulated leakage, the Node calculates leakage relative to its soft energy limit:
 
-$$
-q_i(t)
-=
-\frac{L_i(t)}{E_i^{\text{soft}}}
-$$
+$$ q_i(t)=\frac{L_i(t)}{E_i^{\text{soft}}} $$
 
 where $L_i(t)$ and $E_i^{\text{soft}}$ are both measured in energy units. The resulting relative leakage $q_i(t)$ is dimensionless.
 
 Jitter speed is a direct gain-tuned function of relative leakage:
 
-$$
-v_i^{\text{jitter}}(t)
-=
-v_{\text{baseline}}
-+
-g_{\text{jitter}}q_i(t)
-$$
+$$ v_i^{\text{jitter}}(t)=v_{\text{baseline}}+g_{\text{jitter}}q_i(t) $$
 
 where:
 
@@ -143,13 +117,7 @@ where:
 
 The speed can be bounded by:
 
-$$
-v_i^{\text{jitter}}(t)
-=
-\min\left(v_{\max},
-v_{\text{baseline}}+g_{\text{jitter}}q_i(t)
-\right)
-$$
+$$ v_i^{\text{jitter}}(t)=\min\left(v_{\max},v_{\text{baseline}}+g_{\text{jitter}}q_i(t)\right) $$
 
 Motion does not consume additional energy. Leakage determines the energy retained by the Node and simultaneously determines the magnitude of its spatial jitter.
 
@@ -157,71 +125,41 @@ Motion does not consume additional energy. Leakage determines the energy retaine
 
 At each tick, a seeded angular perturbation is sampled relative to the current heading:
 
-$$
-\theta_i^{\text{noise}}(t)\sim U(-\theta_{\max},\theta_{\max})
-$$
+$$ \theta_i^{\text{noise}}(t)\sim U(-\theta_{\max},\theta_{\max}) $$
 
 The parameter $\theta_{\max}\in[0,\pi]$ limits how sharply a Node can turn in one tick. A small value produces persistent directional motion. A large value produces more irregular motion.
 
-If the Node has velocity, its current heading is:
+If the Node has velocity, its current heading is the four-quadrant angle of the velocity vector:
 
-$$
-\phi_i(t)
-=
-\operatorname{atan2}
-\left(v_{i,y}(t),v_{i,x}(t)\right)
-$$
+$$ \phi_i(t)=\arctan\left(v_{i,y}(t),v_{i,x}(t)\right) $$
 
 The proposed Brownian heading is:
 
-$$
-\phi_i^{\text{Brownian}}(t)
-=
-\phi_i(t)+\theta_i^{\text{noise}}(t)
-$$
+$$ \phi_i^{\text{Brownian}}(t)=\phi_i(t)+\theta_i^{\text{noise}}(t) $$
 
 Its unit direction vector is:
 
-$$
-\mathbf{b}_i^{\text{Brownian}}(t)
-=
-\begin{bmatrix}
-\cos\phi_i^{\text{Brownian}}(t)\\
-\sin\phi_i^{\text{Brownian}}(t)
-\end{bmatrix}
-$$
+$$ \mathbf{b}_i^{\text{Brownian}}(t)=(\cos\phi_i^{\text{Brownian}}(t),\sin\phi_i^{\text{Brownian}}(t))^{\top} $$
 
 If the Node has no velocity, it uses a fresh seeded heading:
 
-$$
-\phi_i^{\text{Brownian}}(t)\sim U(0,2\pi)
-$$
+$$ \phi_i^{\text{Brownian}}(t)\sim U(0,2\pi) $$
 
 and the same unit-vector construction applies.
 
-Selective attraction can later add a target direction $\mathbf{b}_i^{\text{attract}}(t)$:
+Selective attraction can later add a target direction $\mathbf{b}_i^{\text{attract}}(t)$. The combined vector is:
 
-$$
-\mathbf{b}_i^{\text{target}}(t)
-=
-\operatorname{normalize}
-\left(
-\mathbf{b}_i^{\text{Brownian}}(t)
-+
-g_i^{\text{attract}}\mathbf{b}_i^{\text{attract}}(t)
-\right)
-$$
+$$ \mathbf{w}_i^{\text{target}}(t)=\mathbf{b}_i^{\text{Brownian}}(t)+g_i^{\text{attract}}\mathbf{b}_i^{\text{attract}}(t) $$
+
+It is normalized by dividing it by its Euclidean magnitude:
+
+$$ \mathbf{b}_i^{\text{target}}(t)=\frac{\mathbf{w}_i^{\text{target}}(t)}{\lVert\mathbf{w}_i^{\text{target}}(t)\rVert} $$
 
 where $g_i^{\text{attract}}\geq0$ controls the strength of attraction relative to Brownian steering. For the first motion experiment, $g_i^{\text{attract}}=0$.
 
 The target velocity is:
 
-$$
-\mathbf{v}_i^{\text{target}}(t)
-=
-v_i^{\text{jitter}}(t)
-\mathbf{b}_i^{\text{target}}(t)
-$$
+$$ \mathbf{v}_i^{\text{target}}(t)=v_i^{\text{jitter}}(t)\mathbf{b}_i^{\text{target}}(t) $$
 
 A Node therefore retains prior direction, experiences bounded angular perturbation, and later may change course toward compatible neighbors. This reduces random restructuring while preserving reproducible Brownian exploration.
 
@@ -229,47 +167,27 @@ A Node therefore retains prior direction, experiences bounded angular perturbati
 
 The Node first determines its total leakage:
 
-$$
-L_i(t)
-=
-l_{\min}+A_i(t)l_{\text{unstable}}
-$$
+$$ L_i(t)=l_{\min}+A_i(t)l_{\text{unstable}} $$
 
 It also calculates relative leakage:
 
-$$
-q_i(t)
-=
-\frac{L_i(t)}{E_i^{\text{soft}}}
-$$
+$$ q_i(t)=\frac{L_i(t)}{E_i^{\text{soft}}} $$
 
 Relative leakage is dimensionless and expresses the Node's energy loss against the scale of its soft energy limit.
 
 The Node subtracts leakage from its current energy once:
 
-$$
-E_i(t+1)
-=
-\max\left(0,E_i(t)-L_i(t)\right)
-$$
+$$ E_i(t+1)=\max\left(0,E_i(t)-L_i(t)\right) $$
 
 Movement is not an additional energy expense. It does not subtract another term from $E_i(t+1)$.
 
 The target velocity is derived from the leakage-generated jitter speed:
 
-$$
-\mathbf{v}_i(t+1)
-=
-\mathbf{v}_i^{\text{target}}(t)
-$$
+$$ \mathbf{v}_i(t+1)=\mathbf{v}_i^{\text{target}}(t) $$
 
 and the position update is:
 
-$$
-\mathbf{x}_i(t+1)
-=
-\mathbf{x}_i(t)+\mathbf{v}_i(t+1)
-$$
+$$ \mathbf{x}_i(t+1)=\mathbf{x}_i(t)+\mathbf{v}_i(t+1) $$
 
 If $E_i(t+1)=0$, the Node becomes dormant. A dormant Node retains its position, has zero velocity, does not move or leak, and detaches from existing connections.
 
@@ -290,12 +208,7 @@ A cluster $C(t)$ is a connected set of active Nodes at tick $t$. Once a cluster 
 
 The cluster centroid is:
 
-$$
-\mathbf{x}_C(t)
-=
-\frac{1}{|C(t)|}
-\sum_{i\in C(t)}\mathbf{x}_i(t)
-$$
+$$ \mathbf{x}_C(t)=\frac{1}{|C(t)|}\sum_{i\in C(t)}\mathbf{x}_i(t) $$
 
 The centroid is measured in position units. Its velocity can be calculated using three candidate formulations.
 
@@ -303,12 +216,7 @@ The centroid is measured in position units. Its velocity can be calculated using
 
 The equal-weight mean velocity is:
 
-$$
-\mathbf{v}_C^{\text{mean}}(t)
-=
-\frac{1}{|C(t)|}
-\sum_{i\in C(t)}\mathbf{v}_i(t)
-$$
+$$ \mathbf{v}_C^{\text{mean}}(t)=\frac{1}{|C(t)|}\sum_{i\in C(t)}\mathbf{v}_i(t) $$
 
 Every active member contributes equally, regardless of energy or stability. This is the simplest cluster-motion measure and is measured in position units per tick.
 
@@ -316,12 +224,7 @@ Every active member contributes equally, regardless of energy or stability. This
 
 The energy-weighted mean velocity is:
 
-$$
-\mathbf{v}_C^{\text{energy}}(t)
-=
-\frac{\sum_{i\in C(t)}E_i(t)\mathbf{v}_i(t)}
-{\sum_{i\in C(t)}E_i(t)}
-$$
+$$ \mathbf{v}_C^{\text{energy}}(t)=\frac{\sum_{i\in C(t)}E_i(t)\mathbf{v}_i(t)}{\sum_{i\in C(t)}E_i(t)} $$
 
 Nodes with more stored energy contribute more to cluster motion. The denominator is the total cluster energy, measured in energy units, so the resulting ratio is in position units per tick.
 
@@ -331,12 +234,7 @@ This formulation makes a high-energy leader more influential while preventing cl
 
 The stability-weighted mean velocity is:
 
-$$
-\mathbf{v}_C^{\text{stability}}(t)
-=
-\frac{\sum_{i\in C(t)}S_i(t)\mathbf{v}_i(t)}
-{\sum_{i\in C(t)}S_i(t)}
-$$
+$$ \mathbf{v}_C^{\text{stability}}(t)=\frac{\sum_{i\in C(t)}S_i(t)\mathbf{v}_i(t)}{\sum_{i\in C(t)}S_i(t)} $$
 
 Nodes with higher stability contribute more to cluster motion. Because $S_i(t)$ is dimensionless, the resulting ratio remains measured in position units per tick.
 
@@ -344,22 +242,13 @@ This formulation makes the regulated portion of a cluster more influential than 
 
 A combined energy-and-stability weighting can also be tested:
 
-$$
-\mathbf{v}_C^{\text{combined}}(t)
-=
-\frac{\sum_{i\in C(t)}E_i(t)S_i(t)\mathbf{v}_i(t)}
-{\sum_{i\in C(t)}E_i(t)S_i(t)}
-$$
+$$ \mathbf{v}_C^{\text{combined}}(t)=\frac{\sum_{i\in C(t)}E_i(t)S_i(t)\mathbf{v}_i(t)}{\sum_{i\in C(t)}E_i(t)S_i(t)} $$
 
 The product weighting requires both stored energy and stability. It is a possible fourth avenue derived from the second and third options, rather than a replacement for them.
 
-The vector sum
+The vector sum:
 
-$$
-\mathbf{p}_C(t)
-=
-\sum_{i\in C(t)}\mathbf{v}_i(t)
-$$
+$$ \mathbf{p}_C(t)=\sum_{i\in C(t)}\mathbf{v}_i(t) $$
 
 can be recorded separately as cluster momentum. It scales with both cluster size and member velocity, whereas the mean and weighted formulations describe the average direction and speed of a cluster independent of its member count.
 
@@ -374,37 +263,25 @@ Before implementation, the project may select one primary cluster-motion measure
 
 If a Node $i$ reaches zero energy during an update of cluster $C(t)$:
 
-$$
-E_i(t+1)=0
-$$
+$$ E_i(t+1)=0 $$
 
 The Node becomes dormant and is removed from the operational cluster membership:
 
-$$
-i\notin C(t+1)
-$$
+$$ i\notin C(t+1) $$
 
 At the moment dormancy begins, all existing connections incident to $i$ are removed:
 
-$$
-(i,j)\in B(t)
-\quad\Rightarrow\quad
-(i,j)\notin B(t+1)
-$$
+$$ (i,j)\in B(t) \quad\Rightarrow\quad (i,j)\notin B(t+1) $$
 
 for every neighbor $j$.
 
 The detached Node is not removed from the spatial system. It remains at its current position:
 
-$$
-\mathbf{x}_i(t+1)=\mathbf{x}_i(t)
-$$
+$$ \mathbf{x}_i(t+1)=\mathbf{x}_i(t) $$
 
 and its velocity is set to zero:
 
-$$
-\mathbf{v}_i(t+1)=\mathbf{0}
-$$
+$$ \mathbf{v}_i(t+1)=\mathbf{0} $$
 
 Dormancy is therefore a local energetic state, not node deletion. The dormant Node remains in the environment as a fixed, inactive spatial object until an externally applied energy source reactivates it through a future rule.
 
