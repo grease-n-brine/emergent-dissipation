@@ -1,6 +1,5 @@
 package greasenbrine.dissipative.entity;
 
-import greasenbrine.dissipative.Entity;
 import greasenbrine.dissipative.motion.JitterSpeedCalculator;
 import greasenbrine.dissipative.structures.spatial.BiPosition;
 import java.util.HashMap;
