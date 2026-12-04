@@ -1,6 +1,6 @@
 package greasenbrine.dissipative.motion;
 
-import greasenbrine.dissipative.math.AngleMath;
+import greasenbrine.dissipative.math.Coordinate;
 import greasenbrine.dissipative.math.UniformRandom;
 
 public final class BrownianSteering {
@@ -29,20 +29,20 @@ public final class BrownianSteering {
 
         if (currentSpeed > 0) {
             // Convert the existing 2D velocity vector into an angle in radians.
-            heading = AngleMath.getHeading(velocityX, velocityY);
+            heading = Coordinate.getHeading(velocityX, velocityY);
 
             if (maximumTurnAngle > 0) {
                 // The turn is sampled uniformly from [-maximumTurnAngle, maximumTurnAngle).
                 double turn = random.nextDouble(-maximumTurnAngle, maximumTurnAngle);
-                heading = AngleMath.normalize(heading + turn);
+                heading = Coordinate.normalize(heading + turn);
             }
         } else {
             // A stopped Node has no heading, so choose a fresh uniform angle in [0, 2pi).
-            heading = random.nextDouble(0, AngleMath.FULL_TURN);
+            heading = random.nextDouble(0, Coordinate.FULL_TURN);
         }
 
         // The returned vector is unit length and contains [xDirection, yDirection].
-        return AngleMath.getDirection(heading);
+        return Coordinate.getDirection(heading);
     }
 
     public double[] getDirectionWithAttraction(double velocityX,

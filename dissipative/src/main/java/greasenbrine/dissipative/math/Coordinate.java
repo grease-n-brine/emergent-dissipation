@@ -1,9 +1,9 @@
 package greasenbrine.dissipative.math;
 
-public final class AngleMath {
+public final class Coordinate {
     public static final double FULL_TURN = Math.PI * 2;
 
-    private AngleMath() {
+    private Coordinate() {
     }
 
     public static double normalize(double angle) {
