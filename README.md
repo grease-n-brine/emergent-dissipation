@@ -84,7 +84,7 @@ where $l_{\min}\geq 0$ and $l_{\text{unstable}}>0$ are leakage coefficients meas
 A Node that reaches zero energy enters a dormant state:
 
 $$
-E_i(t+\Delta t)=0
+E_i(t+1)=0
 \;\Rightarrow\;
 \text{Node }i\text{ becomes dormant}
 $$
@@ -163,13 +163,10 @@ $$
 
 The parameter $\theta_{\max}\in[0,\pi]$ limits how sharply a Node can turn in one tick. A small value produces persistent directional motion. A large value produces more irregular motion.
 
-If the Node has velocity, its current heading is:
+If the Node has velocity, its current heading is the four-quadrant angle of the velocity vector:
 
 $$
-\phi_i(t)
-=
-\operatorname{atan2}
-\left(v_{i,y}(t),v_{i,x}(t)\right)
+\phi_i(t)=\arctan\left(v_{i,y}(t),v_{i,x}(t)\right)
 $$
 
 The proposed Brownian heading is:
@@ -199,17 +196,23 @@ $$
 
 and the same unit-vector construction applies.
 
-Selective attraction can later add a target direction $\mathbf{b}_i^{\text{attract}}(t)$:
+Selective attraction can later add a target direction $\mathbf{b}_i^{\text{attract}}(t)$. The combined vector is:
+
+$$
+\mathbf{w}_i^{\text{target}}(t)
+=
+\mathbf{b}_i^{\text{Brownian}}(t)
++
+g_i^{\text{attract}}\mathbf{b}_i^{\text{attract}}(t)
+$$
+
+It is normalized by dividing it by its Euclidean magnitude:
 
 $$
 \mathbf{b}_i^{\text{target}}(t)
 =
-\operatorname{normalize}
-\left(
-\mathbf{b}_i^{\text{Brownian}}(t)
-+
-g_i^{\text{attract}}\mathbf{b}_i^{\text{attract}}(t)
-\right)
+\frac{\mathbf{w}_i^{\text{target}}(t)}
+{\lVert\mathbf{w}_i^{\text{target}}(t)\rVert}
 $$
 
 where $g_i^{\text{attract}}\geq0$ controls the strength of attraction relative to Brownian steering. For the first motion experiment, $g_i^{\text{attract}}=0$.
