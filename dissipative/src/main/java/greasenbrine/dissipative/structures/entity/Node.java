@@ -15,7 +15,7 @@ public class Node extends Entity {
     private double velocityY;
     private double energySoftLimit;
     private double baseLeakageRate;
-    private double unstableLeakageRate;
+    private double instabilityLeakageGain;
     private boolean dormant;
 
     @Override
@@ -34,10 +34,19 @@ public class Node extends Entity {
         nodeDict.put("velocityY", velocityY);
         nodeDict.put("energySoftLimit", energySoftLimit);
         nodeDict.put("baseLeakageRate", baseLeakageRate);
-        nodeDict.put("unstableLeakageRate", unstableLeakageRate);
+        nodeDict.put("instabilityLeakageGain", instabilityLeakageGain);
         nodeDict.put("dormant", dormant);
         
         return nodeDict;
+    }
+
+    public double getLeakagePerTick() {
+        double leakage = (baseLeakageRate + getAgitation() * instabilityLeakageGain);
+        return leakage;
+    }
+
+    public double getAgitation() {
+        return (1 - stabilityFactor);
     }
 
     // boilerplate getters and setters
@@ -114,12 +123,12 @@ public class Node extends Entity {
         this.baseLeakageRate = baseLeakageRate;
     }
 
-    public double getUnstableLeakageRate() {
-        return unstableLeakageRate;
+    public double getInstabilityLeakageGain() {
+        return instabilityLeakageGain;
     }
 
-    public void setUnstableLeakageRate(double unstableLeakageRate) {
-        this.unstableLeakageRate = unstableLeakageRate;
+    public void setInstabilityLeakageGain(double instabilityLeakageGain) {
+        this.instabilityLeakageGain = instabilityLeakageGain;
     }
 
     public boolean isDormant() {
