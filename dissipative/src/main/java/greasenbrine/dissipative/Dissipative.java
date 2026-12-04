@@ -4,6 +4,9 @@
 
 package greasenbrine.dissipative;
 
+import greasenbrine.dissipative.ui.SimulationWindow;
+import javax.swing.SwingUtilities;
+
 /**
  *
  * @author nepsauce
@@ -11,6 +14,9 @@ package greasenbrine.dissipative;
 public class Dissipative {
 
     public static void main(String[] args) {
-        System.out.println("Hello World!");
+        SwingUtilities.invokeLater(() -> {
+            SimulationWindow window = new SimulationWindow();
+            window.start();
+        });
     }
 }
