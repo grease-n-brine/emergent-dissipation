@@ -46,6 +46,7 @@ public class Node extends Entity {
         assert instabilityLeakageGain >= 0 : "Instability leakage gain must be non-negative";
         
         double leakage = (baseLeakageRate + getAgitation() * instabilityLeakageGain);
+        
         return leakage;
     }
 
