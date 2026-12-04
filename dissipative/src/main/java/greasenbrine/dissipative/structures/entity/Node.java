@@ -41,6 +41,10 @@ public class Node extends Entity {
     }
 
     public double getLeakagePerTick() {
+        assert stabilityFactor >= 0 && stabilityFactor <= 1 : "Stability factor must be between 0 and 1";
+        assert baseLeakageRate >= 0 : "Base leakage rate must be non-negative";
+        assert instabilityLeakageGain >= 0 : "Instability leakage gain must be non-negative";
+        
         double leakage = (baseLeakageRate + getAgitation() * instabilityLeakageGain);
         return leakage;
     }
@@ -56,6 +60,7 @@ public class Node extends Entity {
     }
 
     public void setId(int id) {
+        assert id >= 0 : "ID must be non-negative";
         this.id = id;
     }
 
@@ -64,6 +69,7 @@ public class Node extends Entity {
     }
 
     public void setClusterID(int clusterID) {
+        assert clusterID >= 0 : "Cluster ID must be non-negative";
         this.clusterID = clusterID;
     }
 
@@ -72,6 +78,11 @@ public class Node extends Entity {
     }
 
     public void setEnergy(double energy) {
+        assert energy >= 0 : "Energy must be non-negative";
+
+        if (energy == 0) {
+            setDormant(true);
+        }
         this.energy = energy;
     }
 
@@ -80,6 +91,7 @@ public class Node extends Entity {
     }
 
     public void setStabilityFactor(double stabilityFactor) {
+        assert stabilityFactor >= 0 && stabilityFactor <= 1 : "Stability factor must be between 0 and 1";
         this.stabilityFactor = stabilityFactor;
     }
 
@@ -112,6 +124,7 @@ public class Node extends Entity {
     }
 
     public void setEnergySoftLimit(double energySoftLimit) {
+        assert energySoftLimit >= 0 : "Energy soft limit must be non-negative";
         this.energySoftLimit = energySoftLimit;
     }
 
@@ -120,6 +133,7 @@ public class Node extends Entity {
     }
 
     public void setBaseLeakageRate(double baseLeakageRate) {
+        assert baseLeakageRate >= 0 : "Base leakage rate must be non-negative";
         this.baseLeakageRate = baseLeakageRate;
     }
 
@@ -128,6 +142,7 @@ public class Node extends Entity {
     }
 
     public void setInstabilityLeakageGain(double instabilityLeakageGain) {
+        assert instabilityLeakageGain >= 0 : "Instability leakage gain must be non-negative";
         this.instabilityLeakageGain = instabilityLeakageGain;
     }
 
