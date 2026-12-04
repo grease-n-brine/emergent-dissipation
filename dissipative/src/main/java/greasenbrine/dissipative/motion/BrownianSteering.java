@@ -1,10 +1,11 @@
 package greasenbrine.dissipative.motion;
 
-import java.util.SplittableRandom;
+import greasenbrine.dissipative.math.AngleMath;
+import greasenbrine.dissipative.math.UniformRandom;
 
 public final class BrownianSteering {
     // One seeded stream keeps steering reproducible for an experiment.
-    private final SplittableRandom random;
+    private final UniformRandom random;
 
     // Limits a moving Node to bounded angular changes measured in radians.
     private final double maximumTurnAngle;
@@ -13,7 +14,7 @@ public final class BrownianSteering {
         assert maximumTurnAngle >= 0 && maximumTurnAngle <= Math.PI
                 : "Maximum turn angle must be between 0 and pi radians";
 
-        this.random = new SplittableRandom(seed);
+        this.random = new UniformRandom(seed);
         this.maximumTurnAngle = maximumTurnAngle;
     }
 
@@ -28,24 +29,20 @@ public final class BrownianSteering {
 
         if (currentSpeed > 0) {
             // Convert the existing 2D velocity vector into an angle in radians.
-            heading = Math.atan2(velocityY, velocityX);
+            heading = AngleMath.getHeading(velocityX, velocityY);
 
             if (maximumTurnAngle > 0) {
-                // nextDouble() is in [0, 1); scaling and offseting it makes
-                // the turn uniformly distributed in [-maximumTurnAngle, maximumTurnAngle).
-                double turn = (random.nextDouble() * 2 - 1) * maximumTurnAngle;
-                heading = normalizeAngle(heading + turn);
+                // The turn is sampled uniformly from [-maximumTurnAngle, maximumTurnAngle).
+                double turn = random.nextDouble(-maximumTurnAngle, maximumTurnAngle);
+                heading = AngleMath.normalize(heading + turn);
             }
         } else {
             // A stopped Node has no heading, so choose a fresh uniform angle in [0, 2pi).
-            heading = random.nextDouble() * Math.PI * 2;
+            heading = random.nextDouble(0, AngleMath.FULL_TURN);
         }
 
         // The returned vector is unit length and contains [xDirection, yDirection].
-        return new double[]{
-            Math.cos(heading),
-            Math.sin(heading)
-        };
+        return AngleMath.getDirection(heading);
     }
 
     public double[] getDirectionWithAttraction(double velocityX,
@@ -89,18 +86,5 @@ public final class BrownianSteering {
     // Create an independent seeded branch while preserving the same turn limit.
     public BrownianSteering split() {
         return new BrownianSteering(random.nextLong(), maximumTurnAngle);
-    }
-
-    private double normalizeAngle(double angle) {
-        // Maps an angle into [-pi, pi), so different headings remain comparable.
-        double normalized = angle % (Math.PI * 2);
-
-        if (normalized >= Math.PI) {
-            normalized -= Math.PI * 2;
-        } else if (normalized < -Math.PI) {
-            normalized += Math.PI * 2;
-        }
-
-        return normalized;
     }
 }
