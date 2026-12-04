@@ -1,6 +1,7 @@
 package greasenbrine.dissipative.ui;
 
-import greasenbrine.dissipative.simulation.TwoNodeSimulation;
+import greasenbrine.dissipative.config.ExperimentConfig;
+import greasenbrine.dissipative.simulation.NodeSimulation;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -13,15 +14,19 @@ import javax.swing.JPanel;
 import javax.swing.Timer;
 
 public class SimulationWindow extends JFrame {
-    private final TwoNodeSimulation simulation;
+    private final NodeSimulation simulation;
     private final SimulationCanvas canvas;
     private final Timer timer;
     private boolean running;
 
-    public SimulationWindow() {
-        super("Two-Node System");
+    private static final ExperimentConfig CONFIG = new ExperimentConfig();
 
-        simulation = new TwoNodeSimulation();
+    public SimulationWindow() {
+        super(CONFIG.getName());
+
+        simulation = new NodeSimulation(CONFIG,
+                                        CONFIG.getWidth(),
+                                        CONFIG.getHeight());
         canvas = new SimulationCanvas(simulation);
         running = true;
 
