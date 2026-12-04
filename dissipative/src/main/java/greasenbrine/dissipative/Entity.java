@@ -1,4 +1,4 @@
-package greasenbrine.dissipative.structures;
+package greasenbrine.dissipative;
 
 public abstract class Entity {
     public abstract void update();

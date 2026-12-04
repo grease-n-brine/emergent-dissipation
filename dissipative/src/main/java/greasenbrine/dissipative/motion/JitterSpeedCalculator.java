@@ -1,4 +1,4 @@
-package greasenbrine.dissipative.structures.motion;
+package greasenbrine.dissipative.motion;
 
 public final class JitterSpeedCalculator {
     private JitterSpeedCalculator() {
