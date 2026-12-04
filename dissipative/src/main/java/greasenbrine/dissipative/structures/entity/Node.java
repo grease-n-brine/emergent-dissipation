@@ -5,6 +5,7 @@ import greasenbrine.dissipative.structures.spatial.BiPosition;
 
 public class Node extends Entity {
     private int id;
+    private int clusterID;
     private double energy;
     private double stabilityFactor;
     private BiPosition position;
@@ -14,7 +15,6 @@ public class Node extends Entity {
     private double baseLeakageRate;
     private double unstableLeakageRate;
     private boolean dormant;
-    private Node[] withinRangeNodes;
 
     @Override
     public void update() {
