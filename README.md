@@ -87,13 +87,13 @@ Dormant Nodes do not have the energy to move, form bonds, or exchange any. Exter
 
 Leakage does not represent energy that disappears without purpose. A portion of stability-modulated leakage pays for maintaining activity and for realized movement.
 
-The first experiment utilizing Nodes uses a two-dimensional continuous state space:
+The first experiment uses a two-dimensional continuous state space:
 
-$$ \mathbf{x}_i(t)=\begin{bmatrix}x_i(t)\\y_i(t)\end{bmatrix}\in\mathbb{R}^2 $$
+$$ \mathbf{x}_i(t)=(x_i(t),y_i(t))^{\top}\in\mathbb{R}^{2} $$
 
 Each Node also stores velocity:
 
-$$ \mathbf{v}_i(t)=\begin{bmatrix}v_{i,x}(t)\\v_{i,y}(t)\end{bmatrix}\in\mathbb{R}^2 $$
+$$ \mathbf{v}_i(t)=(v_{i,x}(t),v_{i,y}(t))^{\top}\in\mathbb{R}^{2} $$
 
 Velocity provides directional persistence. Persistent motion potentially makes room for attraction mechanics and eventual bond formation a coherent structure to act upon.
 
@@ -139,7 +139,7 @@ $$ \phi_i^{\text{Brownian}}(t)=\phi_i(t)+\theta_i^{\text{noise}}(t) $$
 
 Its unit direction vector is:
 
-$$ \mathbf{b}_i^{\text{Brownian}}(t)=\begin{bmatrix}\cos\phi_i^{\text{Brownian}}(t)\\\sin\phi_i^{\text{Brownian}}(t)\end{bmatrix} $$
+$$ \mathbf{b}_i^{\text{Brownian}}(t)=(\cos\phi_i^{\text{Brownian}}(t),\sin\phi_i^{\text{Brownian}}(t))^{\top} $$
 
 If the Node has no velocity, it uses a fresh seeded heading:
 
