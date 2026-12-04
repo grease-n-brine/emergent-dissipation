@@ -235,6 +235,7 @@ public class Node extends Entity {
 
     public void setSteeringSeed(long steeringSeed) {
         this.steeringSeed = steeringSeed;
+        steering = new BrownianSteering(steeringSeed, maximumTurnAngle);
     }
 
     public double getMaximumTurnAngle() {
@@ -242,7 +243,11 @@ public class Node extends Entity {
     }
 
     public void setMaximumTurnAngle(double maximumTurnAngle) {
+        assert maximumTurnAngle >= 0 && maximumTurnAngle <= Math.PI
+                : "Maximum turn angle must be between 0 and pi radians";
+
         this.maximumTurnAngle = maximumTurnAngle;
+        steering = new BrownianSteering(steeringSeed, maximumTurnAngle);
     }
 
     public boolean isDormant() {
