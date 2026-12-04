@@ -23,7 +23,7 @@ public class Node extends Entity {
         // TODO: Implement Node behavior.
     }
 
-    public Map<String, Object> toDict() {
+    public Map<String, Object> toDictionaryMap() {
         Map<String, Object> nodeDict = new HashMap<>();
         nodeDict.put("id", id);
         nodeDict.put("clusterID", clusterID);
