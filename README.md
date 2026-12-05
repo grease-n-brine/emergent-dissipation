@@ -179,7 +179,7 @@ The Node subtracts leakage from its current energy once:
 
 $$ E_i(t+1)=\max\left(0,E_i(t)-L_i(t)\right) $$
 
-Movement is not an additional energy expense. It does not subtract another term from $E_i(t+1)$.
+Movement is not an additional energy expense. It does not subtract another term from $E_i(t+1)$, as for this expriment, cumulative energy in the system is kept constant (except for a few notable instances).
 
 The target velocity is derived from the leakage-generated jitter speed:
 
@@ -201,6 +201,57 @@ If $E_i(t+1)=0$, the Node becomes dormant. A dormant Node retains its position, 
 6. Movement never creates negative energy or subtracts a second motion cost.
 
 Stable Nodes combine lower leakage with controlled, persistent motion. Highly agitated Nodes have greater leakage and therefore greater relative leakage, producing faster jitter and losing energy more quickly. Later, attraction and compatibility terms can alter the target direction without changing the leakage-generated speed rule.
+
+## Partner Selection and Bond Affinity
+
+Bond formation begins with spatial proximity. A candidate pair $(i,j)$ is considered only when:
+
+$$ \lVert\mathbf{x}_i(t)-\mathbf{x}_j(t)\rVert\leq r_{\text{bond}} $$
+
+where $r_{\text{bond}}>0$ is the maximum proximity for partner selection.
+
+The fractional energy of Node $i$ is:
+
+$$ f_i(t)=\frac{E_i(t)}{E_i^{\text{soft}}} $$
+
+A Node is most suitable for a bond near a preferred fractional energy $\mu$. Its charge-readiness term is:
+
+$$ R_i(t)=\exp\left(-\left(\frac{f_i(t)-\mu}{\tau}\right)^2\right) $$
+
+where:
+
+- $\mu\in(0,1)$ is the preferred fractional charge.
+- $\tau>0$ controls how strictly Nodes must remain near $\mu$.
+- $R_i(t)$ approaches $1$ near moderate preferred charge.
+- $R_i(t)$ approaches $0$ near depleted or oversaturated states.
+
+The partner affinity of Nodes $i$ and $j$ is:
+
+$$ A_{ij}(t)=R_i(t)R_j(t)\left(1-|f_i(t)-f_j(t)|\right)\left(1-|S_i(t)-S_j(t)|\right) $$
+
+The factors represent:
+
+1. Moderate, usable charge for both Nodes.
+2. Symmetric fractional energy for stable exchange.
+3. Similar stability, preventing strongly agitated Nodes from bonding arbitrarily.
+
+A bond candidate is accepted when:
+
+$$ A_{ij}(t)>A_{\text{bond}} $$
+
+where $A_{\text{bond}}\in[0,1]$ is the bond-affinity threshold.
+
+Bond formation still requires enough energy for both participants:
+
+$$ E_i(t)>B_i(t),\qquad E_j(t)>B_j(t) $$
+
+The stability-dependent formation cost is:
+
+$$ B_i(t)=B_{\max}-S_i(t)(B_{\max}-B_{\min}) $$
+
+with $0\leq B_{\min}<B_{\max}$.
+
+These rules establish moderate-charge symmetry as the primary partner-selection model. Exact equal stability is not required, and complementary stability is not assumed. Bond formation rewards nearby Nodes that can exchange efficiently without placing the pair into a depleted or oversaturated state.
 
 ## Cluster Motion
 
