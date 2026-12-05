@@ -179,7 +179,7 @@ The Node subtracts leakage from its current energy once:
 
 $$ E_i(t+1)=\max\left(0,E_i(t)-L_i(t)\right) $$
 
-Movement is not an additional energy expense. It does not subtract another term from $E_i(t+1)$.
+Movement is not an additional energy expense. It does not subtract another term from $E_i(t+1)$, as for this expriment, cumulative energy in the system is kept constant (except for a few notable instances).
 
 The target velocity is derived from the leakage-generated jitter speed:
 
