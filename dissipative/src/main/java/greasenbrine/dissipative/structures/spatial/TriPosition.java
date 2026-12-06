@@ -11,4 +11,19 @@ public class TriPosition extends Position {
     public double[] getPosition() {
         return new double[]{x, y, z};
     }
+
+    @Override
+    public double getX() {
+        return x;
+    }
+
+    @Override
+    public double getY() {
+        return y;
+    }
+    
+    @Override
+    public double getZ() {
+        return z;
+    }
 }

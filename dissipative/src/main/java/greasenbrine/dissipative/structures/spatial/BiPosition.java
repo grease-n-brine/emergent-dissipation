@@ -14,6 +14,7 @@ public class BiPosition extends Position {
         this.y = y;
     }
 
+    @Override
     public double getX() {
         return x;
     }
@@ -22,6 +23,7 @@ public class BiPosition extends Position {
         this.x = x;
     }
 
+    @Override
     public double getY() {
         return y;
     }
@@ -38,5 +40,12 @@ public class BiPosition extends Position {
     @Override
     public double[] getPosition() {
         return new double[]{x, y};
+    }
+
+    // Unsupported operations, throwing placeholder exceptions
+
+    @Override
+    public double getZ() {
+        throw new UnsupportedOperationException("Not supported yet.");
     }
 }
