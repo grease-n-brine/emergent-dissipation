@@ -23,6 +23,20 @@ public class ProximityCluster extends Cluster {
 
     public ArrayList<Long> returnProximityEntityIDs(Entity e, double radius) {
         ArrayList<Long> ids = new ArrayList<>();
+        double ex = e.getPosition().getX();
+        double ey = e.getPosition().getY();
+
+        for (Entity entity : entities) {
+            if (entity == e) {
+                continue;
+            }
+            double dx = entity.getPosition().getX() - ex;
+            double dy = entity.getPosition().getY() - ey;
+            
+            if (dx * dx + dy * dy <= radius * radius) {
+                ids.add(entity.getId());
+            }
+        }
         
         return ids;
     }
