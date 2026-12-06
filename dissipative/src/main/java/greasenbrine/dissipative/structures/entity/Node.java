@@ -8,8 +8,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class Node extends Entity {
-    private int id;
-    private int clusterID;
+    private long id;
+    private long clusterID;
     private double energy;
     private double stabilityFactor;
     private BiPosition position;
@@ -111,20 +111,20 @@ public class Node extends Entity {
 
     // boilerplate getters and setters
 
-    public int getId() {
+    public long getId() {
         return id;
     }
 
-    public void setId(int id) {
+    public void setId(long id) {
         assert id >= 0 : "ID must be non-negative";
         this.id = id;
     }
 
-    public int getClusterID() {
+    public long getClusterID() {
         return clusterID;
     }
 
-    public void setClusterID(int clusterID) {
+    public void setClusterID(long clusterID) {
         assert clusterID >= 0 : "Cluster ID must be non-negative";
         this.clusterID = clusterID;
     }
