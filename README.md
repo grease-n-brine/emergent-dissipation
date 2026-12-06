@@ -253,9 +253,45 @@ with $0\leq B_{\min}<B_{\max}$.
 
 These rules establish moderate-charge symmetry as the primary partner-selection model. Exact equal stability is not required, and complementary stability is not assumed. Bond formation rewards nearby Nodes that can exchange efficiently without placing the pair into a depleted or oversaturated state.
 
+## True Cluster as a Collective Entity
+
+After bond candidacy and acceptance, cluster membership is not treated as a strict one-to-one interaction table. A True Cluster is treated as a single collective entity whose members are connected by reachability, not by complete pairwise adjacency.
+
+Two Nodes $i$ and $j$ are in the same True Cluster at tick $t$ when there exists a bond path:
+
+$$ i=n_0 \leftrightarrow n_1 \leftrightarrow \cdots \leftrightarrow n_k=j $$
+
+where each adjacent pair is an accepted bond at tick $t$. Direct bonding between every pair of members is not required.
+
+Operationally, each True Cluster is represented as:
+
+- a member set $C(t)$,
+- a cluster-level state (such as centroid, pooled indicators, and aggregate velocity),
+- cluster rules that can affect members without requiring direct one-edge coupling for every interaction.
+
+This establishes cluster identity as a collective object with internal topology, rather than a complete graph of pairwise ties.
+
+## Distance-Attenuated Intra-Cluster Transfer
+
+After a True Cluster exists, energy redistribution inside that cluster can be modeled as a collective mechanism with absolute-distance attenuation.
+
+For source Node $i$ and destination Node $j$ within the same cluster, we can define absolute distance:
+
+$$ d_{ij}(t)=\lVert\mathbf{x}_i(t)-\mathbf{x}_j(t)\rVert $$
+
+And, define transfer attenuation weight:
+
+$$ w_{ij}(t)=\exp\left(-\beta_d\,d_{ij}(t)\right),\qquad \beta_d\geq 0 $$
+
+For a proposed transfer amount $\Delta E_{i\rightarrow j}^{\text{raw}}(t)$, the effective delivered amount is:
+
+$$ \Delta E_{i\rightarrow j}^{\text{eff}}(t)=w_{ij}(t)\,\Delta E_{i\rightarrow j}^{\text{raw}}(t) $$
+
+This mechanism allows a cluster to behave cohesively without requiring each member pair to hold a direct one-step exchange bond at all times. Proximity influences transfer quality through attenuation.
+
 ## Cluster Motion
 
-A cluster $C(t)$ is a connected set of active Nodes at tick $t$. Once a cluster exists, it can be described by its centroid and by the vector sum or mean of its member velocities.
+A cluster $C(t)$ is a connected set of active Nodes at tick $t$ and is treated as a collective entity after membership is established. Once a cluster exists, it can be described by its centroid and by the vector sum or mean of its member velocities.
 
 The cluster centroid is:
 
