@@ -1,5 +1,14 @@
 package greasenbrine.dissipative.relativity.cluster;
 
-public class ProximityCluster {
-    
+import greasenbrine.dissipative.relativity.Cluster;
+import greasenbrine.dissipative.structures.Entity;
+
+public class ProximityCluster extends Cluster {
+    private long id;
+    private Entity[] entities;
+
+    @Override
+    public Entity[] getEntities() {
+        return entities;
+    }
 }
