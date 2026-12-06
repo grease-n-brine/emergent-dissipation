@@ -4,7 +4,7 @@
 
 package greasenbrine.dissipative;
 
-import greasenbrine.dissipative.ui.SimulationWindow;
+import greasenbrine.dissipative.ui.simulation.SimulationFrame;
 import javax.swing.SwingUtilities;
 
 /**
@@ -15,8 +15,8 @@ public class Dissipative {
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
-            SimulationWindow window = new SimulationWindow();
-            window.start();
+            SimulationFrame frame = new SimulationFrame();
+            frame.start();
         });
     }
 }

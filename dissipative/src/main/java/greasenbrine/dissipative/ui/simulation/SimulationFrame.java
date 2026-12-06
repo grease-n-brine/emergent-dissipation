@@ -1,4 +1,4 @@
-package greasenbrine.dissipative.ui;
+package greasenbrine.dissipative.ui.simulation;
 
 import greasenbrine.dissipative.config.ExperimentConfig;
 import greasenbrine.dissipative.simulation.NodeSimulation;
@@ -13,21 +13,21 @@ import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.Timer;
 
-public class SimulationWindow extends JFrame {
+public class SimulationFrame extends JFrame {
     private final NodeSimulation simulation;
-    private final SimulationCanvas canvas;
+    private final NodeFieldPanel nodeFieldPanel;
     private final Timer timer;
     private boolean running;
 
     private static final ExperimentConfig CONFIG = new ExperimentConfig();
 
-    public SimulationWindow() {
+    public SimulationFrame() {
         super(CONFIG.getName());
 
         simulation = new NodeSimulation(CONFIG,
                                         CONFIG.getWidth(),
                                         CONFIG.getHeight());
-        canvas = new SimulationCanvas(simulation);
+        nodeFieldPanel = new NodeFieldPanel(simulation);
         running = true;
 
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -49,27 +49,27 @@ public class SimulationWindow extends JFrame {
         stepButton.addActionListener(event -> {
             if (!running) {
                 simulation.update();
-                canvas.repaint();
+                nodeFieldPanel.repaint();
             }
         });
 
         JButton resetButton = createButton("Reset");
         resetButton.addActionListener(event -> {
             simulation.reset();
-            canvas.repaint();
+            nodeFieldPanel.repaint();
         });
 
         controls.add(pauseButton);
         controls.add(stepButton);
         controls.add(resetButton);
 
-        add(canvas, BorderLayout.CENTER);
+        add(nodeFieldPanel, BorderLayout.CENTER);
         add(controls, BorderLayout.SOUTH);
 
         timer = new Timer(40, event -> {
             if (running) {
                 simulation.update();
-                canvas.repaint();
+                nodeFieldPanel.repaint();
             }
         });
         timer.start();

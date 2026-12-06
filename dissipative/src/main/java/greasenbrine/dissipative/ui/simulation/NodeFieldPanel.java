@@ -1,4 +1,4 @@
-package greasenbrine.dissipative.ui;
+package greasenbrine.dissipative.ui.simulation;
 
 import greasenbrine.dissipative.simulation.NodeSimulation;
 import greasenbrine.dissipative.structures.entity.Node;
@@ -9,13 +9,13 @@ import java.awt.RenderingHints;
 import java.util.List;
 import javax.swing.JPanel;
 
-public class SimulationCanvas extends JPanel {
+public class NodeFieldPanel extends JPanel {
     private static final Color NODE = new Color(58, 63, 68);
     private static final Color DORMANT_NODE = new Color(160, 162, 158);
 
     private final NodeSimulation simulation;
 
-    public SimulationCanvas(NodeSimulation simulation) {
+    public NodeFieldPanel(NodeSimulation simulation) {
         this.simulation = simulation;
         setBackground(new Color(250, 250, 247));
         setOpaque(true);
