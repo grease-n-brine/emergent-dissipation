@@ -24,38 +24,7 @@ public class ProximityCluster extends Cluster {
     }
 
     public long[] returnProximityEntityIDs(Entity e, double radius) {
-        if (!(e instanceof Node targetNode) || entities == null || radius < 0) {
-            return new long[0];
-        }
-
-        if (targetNode.getPosition() == null) {
-            return new long[0];
-        }
-
-        double targetX = targetNode.getPosition().getX();
-        double targetY = targetNode.getPosition().getY();
-        double radiusSquared = radius * radius;
-
-        List<Long> matches = new ArrayList<>();
-        for (Entity entity : entities) {
-            if (!(entity instanceof Node node) || node == targetNode
-                    || node.getPosition() == null) {
-                continue;
-            }
-
-            double dx = node.getPosition().getX() - targetX;
-            double dy = node.getPosition().getY() - targetY;
-            double distanceSquared = dx * dx + dy * dy;
-            if (distanceSquared <= radiusSquared) {
-                matches.add(node.getId());
-            }
-        }
-
-        long[] ids = new long[matches.size()];
-        for (int i = 0; i < matches.size(); i++) {
-            ids[i] = matches.get(i);
-        }
-
+        
         return ids;
     }
 
