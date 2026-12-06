@@ -31,7 +31,8 @@ This repository is structured around pursuing that breakthrough without assuming
 - **Selective Attraction:** Nodes experience graded pull toward other nodes whose properties (opposite energy gradients, or compatible state) help move them toward stability. This creates a direct tension between random exploration and selective cohesion.
 
 ### 4. Connection Formation, Pruning & Dormancy
-- **Cluster Formation:** A node can combine with any number of nodes to hopefully form structures.
+- **True Cluster Formation:** Nodes can form persistent, directly connected units that act as free-floating collective entities in the substrate.
+- **Proximity Cluster Formation:** True Clusters can participate in temporary spatial neighborhoods that identify nearby units and candidate interactions without automatically merging or permanently connecting them.
 
 # Mathematical Definitions
 
