@@ -2,9 +2,7 @@ package greasenbrine.dissipative.relativity.cluster;
 
 import greasenbrine.dissipative.relativity.Cluster;
 import greasenbrine.dissipative.structures.Entity;
-import greasenbrine.dissipative.structures.entity.Node;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.ArrayList; 
 
 public class ProximityCluster extends Cluster {
     private final long id;
@@ -23,7 +21,8 @@ public class ProximityCluster extends Cluster {
         this.entities = entities;
     }
 
-    public long[] returnProximityEntityIDs(Entity e, double radius) {
+    public ArrayList<Long> returnProximityEntityIDs(Entity e, double radius) {
+        ArrayList<Long> ids = new ArrayList<>();
         
         return ids;
     }
