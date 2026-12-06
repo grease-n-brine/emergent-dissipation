@@ -203,19 +203,19 @@ If $E_i(t+1)=0$, the Node becomes dormant. A dormant Node retains its position, 
 
 Stable Nodes combine lower leakage with controlled, persistent motion. Highly agitated Nodes have greater leakage and therefore greater relative leakage, producing faster jitter and losing energy more quickly. Later, attraction and compatibility terms can alter the target direction without changing the leakage-generated speed rule.
 
-## Partner Selection and Bond Affinity
+## Partner Selection and Initial Bond Affinity
 
-Bond formation begins with spatial proximity. A candidate pair $(i,j)$ is considered only when:
+Initial bond formation begins with spatial proximity. This stage bootstraps clusters from currently unbound or unclustered Nodes. A candidate pair $(i,j)$ is considered only when:
 
 $$ \lVert\mathbf{x}_i(t)-\mathbf{x}_j(t)\rVert\leq r_{\text{bond}} $$
 
-where $r_{\text{bond}}>0$ is the maximum proximity for partner selection.
+where $r_{\text{bond}}>0$ is the maximum proximity for initial partner selection.
 
 The fractional energy of Node $i$ is:
 
 $$ f_i(t)=\frac{E_i(t)}{E_i^{\text{soft}}} $$
 
-A Node is most suitable for a bond near a preferred fractional energy $\mu$. Its charge-readiness term is:
+A Node is most suitable for an initial bond near a preferred fractional energy $\mu$. Its charge-readiness term is:
 
 $$ R_i(t)=\exp\left(-\left(\frac{f_i(t)-\mu}{\tau}\right)^2\right) $$
 
@@ -226,7 +226,7 @@ where:
 - $R_i(t)$ approaches $1$ near moderate preferred charge.
 - $R_i(t)$ approaches $0$ near depleted or oversaturated states.
 
-The partner affinity of Nodes $i$ and $j$ is:
+The initial pair affinity of Nodes $i$ and $j$ is:
 
 $$ A_{ij}(t)=R_i(t)R_j(t)\left(1-|f_i(t)-f_j(t)|\right)\left(1-|S_i(t)-S_j(t)|\right) $$
 
@@ -236,13 +236,13 @@ The factors represent:
 2. Symmetric fractional energy for stable exchange.
 3. Similar stability, preventing strongly agitated Nodes from bonding arbitrarily.
 
-A bond candidate is accepted when:
+An initial bond candidate is accepted when:
 
 $$ A_{ij}(t)>A_{\text{bond}} $$
 
-where $A_{\text{bond}}\in[0,1]$ is the bond-affinity threshold.
+where $A_{\text{bond}}\in[0,1]$ is the initial bond-affinity threshold.
 
-Bond formation still requires enough energy for both participants:
+Initial bond formation still requires enough energy for both participants:
 
 $$ E_i(t)>B_i(t),\qquad E_j(t)>B_j(t) $$
 
@@ -252,134 +252,124 @@ $$ B_i(t)=B_{\max}-S_i(t)(B_{\max}-B_{\min}) $$
 
 with $0\leq B_{\min}<B_{\max}$.
 
-These rules establish moderate-charge symmetry as the primary partner-selection model. Exact equal stability is not required, and complementary stability is not assumed. Bond formation rewards nearby Nodes that can exchange efficiently without placing the pair into a depleted or oversaturated state.
+These rules are used only to initiate a True Cluster. Pair affinity does not remain the permanent description of relationships inside an established cluster.
 
 ## True Cluster as a Collective Entity
 
-After bond candidacy and acceptance, cluster membership is not treated as a strict one-to-one interaction table. A True Cluster is treated as a single collective entity whose members are connected by reachability, not by complete pairwise adjacency.
+After Nodes enter a True Cluster, they are represented and evaluated as a collective entity. Direct pairwise bonds are not retained as the primary source of cluster identity or affinity. The cluster stores an aggregate affinity value and applies that value consistently to its members.
 
-Two Nodes $i$ and $j$ are in the same True Cluster at tick $t$ when there exists a bond path:
+Operationally, each True Cluster contains:
 
-$$ i=n_0 \leftrightarrow n_1 \leftrightarrow \cdots \leftrightarrow n_k=j $$
+- cluster identity $C(t)$,
+- the member set currently assigned to that cluster,
+- aggregate fractional energy $f_C(t)$,
+- aggregate stability $S_C(t)$,
+- aggregate affinity $A_C(t)$,
+- cluster position and aggregate velocity,
+- cluster rules that affect the collective rather than isolated pairings.
 
-where each adjacent pair is an accepted bond at tick $t$. Direct bonding between every pair of members is not required.
+The aggregate fractional energy of cluster $C$ is:
 
-Operationally, each True Cluster is represented as:
+$$ f_C(t)=\frac{\sum_{i\in C(t)}E_i(t)}{\sum_{i\in C(t)}E_i^{\text{soft}}} $$
 
-- a member set $C(t)$,
-- a cluster-level state (such as centroid, pooled indicators, and aggregate velocity),
-- cluster rules that can affect members without requiring direct one-edge coupling for every interaction.
+The aggregate stability is:
 
-This establishes cluster identity as a collective object with internal topology, rather than a complete graph of pairwise ties.
+$$ S_C(t)=\frac{1}{|C(t)|}\sum_{i\in C(t)}S_i(t) $$
 
-## Distance-Attenuated Intra-Cluster Transfer
+The cluster charge-readiness term is:
 
-After a True Cluster exists, energy redistribution inside that cluster can be modeled as a collective mechanism with absolute-distance attenuation.
+$$ R_C(t)=\exp\left(-\left(\frac{f_C(t)-\mu}{\tau}\right)^2\right) $$
 
-For source Node $i$ and destination Node $j$ within the same cluster, we can define absolute distance:
+Internal heterogeneity is represented by fractional-energy and stability dispersion:
 
-$$ d_{ij}(t)=\lVert\mathbf{x}_i(t)-\mathbf{x}_j(t)\rVert $$
+$$ \sigma_C^f(t)=\sqrt{\frac{1}{|C(t)|}\sum_{i\in C(t)}\left(f_i(t)-f_C(t)\right)^2} $$
 
-And, define transfer attenuation weight:
+$$ \sigma_C^S(t)=\sqrt{\frac{1}{|C(t)|}\sum_{i\in C(t)}\left(S_i(t)-S_C(t)\right)^2} $$
 
-$$ w_{ij}(t)=\exp\left(-\beta_d\,d_{ij}(t)\right),\qquad \beta_d\geq 0 $$
+The persistent aggregate cluster affinity is:
 
-For a proposed transfer amount $\Delta E_{i\rightarrow j}^{\text{raw}}(t)$, the effective delivered amount is:
+$$ A_C(t)=R_C(t)\left(1-\min(1,\sigma_C^f(t))\right)\left(1-\min(1,\sigma_C^S(t))\right) $$
 
-$$ \Delta E_{i\rightarrow j}^{\text{eff}}(t)=w_{ij}(t)\,\Delta E_{i\rightarrow j}^{\text{raw}}(t) $$
+where $A_C(t)\in[0,1]$. A cohesive cluster has similar fractional energy and stability. Greater dispersion reduces collective affinity without requiring specific member-to-member affinity calculations.
 
-This mechanism allows a cluster to behave cohesively without requiring each member pair to hold a direct one-step exchange bond at all times. Proximity influences transfer quality through attenuation.
+The aggregate cluster affinity is recalculated after cluster membership or Node state changes. It is not an average of stored pair affinities.
 
-## Cluster Motion
+## Cluster Attachment and Separation
 
-A cluster $C(t)$ is a connected set of active Nodes at tick $t$ and is treated as a collective entity after membership is established. Once a cluster exists, it can be described by its centroid and by the vector sum or mean of its member velocities.
+When an external Node $j$ is evaluated for attachment, it is compared with the cluster rather than with one arbitrary member:
 
-The cluster centroid is:
+$$ \lVert\mathbf{x}_j(t)-\mathbf{x}_C(t)\rVert\leq r_{\text{cluster}} $$
+
+The Node-to-cluster affinity is:
+
+$$ A_{jC}(t)=R_j(t)R_C(t)\left(1-|f_j(t)-f_C(t)|\right)\left(1-|S_j(t)-S_C(t)|\right) $$
+
+Attachment occurs when:
+
+$$ A_{jC}(t)>A_{\text{cluster}} $$
+
+where $A_{\text{cluster}}\in[0,1]$ is the collective attachment threshold.
+
+For cluster-to-cluster attachment, each cluster is represented by its aggregate state:
+
+$$ A_{CD}(t)=R_C(t)R_D(t)\left(1-|f_C(t)-f_D(t)|\right)\left(1-|S_C(t)-S_D(t)|\right) $$
+
+The resulting threshold is $A_{CD}(t)>A_{\text{cluster}}$. The clusters merge by combining their member sets and recomputing $f_C$, $S_C$, dispersion, and $A_C$ for the resulting collective.
+
+## Two-Level Cluster Hierarchy
+
+The system distinguishes persistent True Clusters from temporary Proximity Clusters.
+
+### True Clusters as Free-Floating Units
+
+A True Cluster is a persistent collective of directly connected Nodes that moves as a unit through the substrate. A True Cluster $C(t)$ contains:
+
+- A cluster identity $C$ and a member set containing all active Nodes assigned to that identity.
+- Direct internal bonds $B_C(t)$ among selected member Nodes.
+- A centroid $\mathbf{x}_C(t)$ and an aggregate velocity $\mathbf{v}_C(t)$.
+- Aggregate energy $E_C(t)$, aggregate fractional energy $f_C(t)$, aggregate stability $S_C(t)$, and cluster affinity $A_C(t)$.
+
+The aggregate energy of a True Cluster is:
+
+$$ E_C(t)=\sum_{i\in C(t)}E_i(t) $$
+
+Direct bonds provide the internal support structure of the True Cluster. They allow the member Nodes to share transfer, support, and collective regulation capabilities that an isolated Node does not possess. The bonds do not need to form a complete graph; a small cluster can contain direct edges while some member pairs remain non-neighboring.
+
+Once formed, True Clusters are the primary moving units of the spatial model. Their centroid represents the collective position:
 
 $$ \mathbf{x}_C(t)=\frac{1}{|C(t)|}\sum_{i\in C(t)}\mathbf{x}_i(t) $$
 
-The centroid is measured in position units. Its velocity can be calculated using three candidate formulations.
+Their aggregate velocity is derived from member velocities using one of the cluster-motion rules defined below. The selected aggregate velocity gives the True Cluster a coherent direction while member-level Brownian steering preserves local variation.
 
-### 1. Mean Member Velocity
+A cluster of only two Nodes is a valid True Cluster. A larger True Cluster can therefore be viewed as a brace or support unit composed of several tightly related Nodes, rather than as a replacement for each member Node.
 
-The equal-weight mean velocity is:
+### Proximity Clusters as Temporary Interaction Neighborhoods
 
-$$ \mathbf{v}_C^{\text{mean}}(t)=\frac{1}{|C(t)|}\sum_{i\in C(t)}\mathbf{v}_i(t) $$
+A Proximity Cluster is a temporary spatial grouping used to discover interactions between True Clusters. It is not persistent membership and does not create a direct bond between the True Clusters it contains.
 
-Every active member contributes equally, regardless of energy or stability. This is the simplest cluster-motion measure and is measured in position units per tick.
+For True Cluster $C(t)$, the proximity neighborhood is:
 
-### 2. Energy-Weighted Mean Velocity
+$$ P_C(t)=\left\{D(t):C(t)\neq D(t),\;\lVert\mathbf{x}_C(t)-\mathbf{x}_D(t)\rVert\leq r_{\text{proximity}}\right\} $$
 
-The energy-weighted mean velocity is:
+where $r_{\text{proximity}}>0$ is the maximum distance for observing another True Cluster.
 
-$$ \mathbf{v}_C^{\text{energy}}(t)=\frac{\sum_{i\in C(t)}E_i(t)\mathbf{v}_i(t)}{\sum_{i\in C(t)}E_i(t)} $$
+A Proximity Cluster can contain any number of True Clusters located within the same spatial region. It is recalculated at each tick and serves as a candidate set for:
 
-Nodes with more stored energy contribute more to cluster motion. The denominator is the total cluster energy, measured in energy units, so the resulting ratio is in position units per tick.
+- True Cluster-to-True Cluster attraction or repulsion.
+- Energy exchange or support transfer.
+- Collective bond or merger evaluation.
+- Stability and affinity comparison.
+- Observation of local crowding or sparse regions.
 
-This formulation makes a high-energy leader more influential while preventing cluster size from directly determining the mean direction. A cluster with zero total energy has no velocity under this definition.
+Membership in a Proximity Cluster does not imply that True Clusters share a cluster ID, merge their member sets, or establish direct bonds. Their internal identities remain independent until an explicit attachment rule is accepted.
 
-### 3. Stability-Weighted Mean Velocity
+### Interaction Boundary
 
-The stability-weighted mean velocity is:
+True Clusters interact with one another through their Proximity Clusters. The interaction boundary is:
 
-$$ \mathbf{v}_C^{\text{stability}}(t)=\frac{\sum_{i\in C(t)}S_i(t)\mathbf{v}_i(t)}{\sum_{i\in C(t)}S_i(t)} $$
+1. Spatial distance identifies candidate True Clusters.
+2. Aggregate position and aggregate velocity describe their collective motion.
+3. Cluster affinity and compatibility determine the strength of interaction.
+4. Only an accepted collective interaction changes bonds or cluster membership.
 
-Nodes with higher stability contribute more to cluster motion. Because $S_i(t)$ is dimensionless, the resulting ratio remains measured in position units per tick.
-
-This formulation makes the regulated portion of a cluster more influential than unstable, rapidly changing members.
-
-A combined energy-and-stability weighting can also be tested:
-
-$$ \mathbf{v}_C^{\text{combined}}(t)=\frac{\sum_{i\in C(t)}E_i(t)S_i(t)\mathbf{v}_i(t)}{\sum_{i\in C(t)}E_i(t)S_i(t)} $$
-
-The product weighting requires both stored energy and stability. It is a possible fourth avenue derived from the second and third options, rather than a replacement for them.
-
-The vector sum:
-
-$$ \mathbf{p}_C(t)=\sum_{i\in C(t)}\mathbf{v}_i(t) $$
-
-can be recorded separately as cluster momentum. It scales with both cluster size and member velocity, whereas the mean and weighted formulations describe the average direction and speed of a cluster independent of its member count.
-
-Before implementation, the project may select one primary cluster-motion measure and retain the remaining measures as comparison metrics. The candidate measures are not assumed to be interchangeable:
-
-- Equal mean velocity measures collective direction symmetrically.
-- Energy weighting emphasizes stored resources.
-- Stability weighting emphasizes regulated members.
-- Combined weighting emphasizes members that are both energetic and stable.
-
-## Cluster Dormancy and Bond Detachment
-
-If a Node $i$ reaches zero energy during an update of cluster $C(t)$:
-
-$$ E_i(t+1)=0 $$
-
-The Node becomes dormant and is removed from the operational cluster membership:
-
-$$ i\notin C(t+1) $$
-
-At the moment dormancy begins, all existing connections incident to $i$ are removed:
-
-$$ (i,j)\in B(t) \quad\Rightarrow\quad (i,j)\notin B(t+1) $$
-
-for every neighbor $j$.
-
-The detached Node is not removed from the spatial system. It remains at its current position:
-
-$$ \mathbf{x}_i(t+1)=\mathbf{x}_i(t) $$
-
-and its velocity is set to zero:
-
-$$ \mathbf{v}_i(t+1)=\mathbf{0} $$
-
-Dormancy is therefore a local energetic state, not node deletion. The dormant Node remains in the environment as a fixed, inactive spatial object until an externally applied energy source reactivates it through a future rule.
-
-While dormant:
-
-- It does not contribute to cluster centroid or cluster-motion calculations.
-- It does not contribute energy, stability, momentum, or velocity to the cluster.
-- It does not move or leak energy.
-- It does not accept or initiate bond formation.
-- It does not exchange energy along existing connections.
-- It retains its most recent stability value until reactivation is explicitly defined.
-
-Its spatial position remains available to future environmental drive, reactivation, attraction, and bond-formation mechanisms.
+This hierarchy separates spatial encounter from permanent collective identity. A True Cluster is persistent and directly connected; a Proximity Cluster is temporary and spatially observed.
