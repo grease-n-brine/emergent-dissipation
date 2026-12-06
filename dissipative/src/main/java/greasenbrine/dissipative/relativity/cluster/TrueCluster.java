@@ -16,7 +16,7 @@ public class TrueCluster extends Cluster {
 
     @Override
     public Entity[] getEntities() {
-        return (Entity[]) members.values().toArray(new Entity[0]);
+        return (Entity[]) members.values().toArray(Entity[]::new);
     }
     public void addMember(Entity e) {
         members.put(e.getId(), e);
