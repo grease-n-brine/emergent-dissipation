@@ -1,5 +1,14 @@
 package greasenbrine.dissipative.relativity.cluster;
 
-public class TrueCluster {
-    
+import greasenbrine.dissipative.relativity.Cluster;
+import greasenbrine.dissipative.structures.Entity;
+
+public class TrueCluster extends Cluster {
+    private long id;
+    private Entity[] entities;
+
+    @Override
+    public Entity[] getEntities() {
+        return entities;
+    }
 }
