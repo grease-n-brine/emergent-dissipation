@@ -4,7 +4,7 @@ import greasenbrine.dissipative.relativity.Cluster;
 import greasenbrine.dissipative.structures.Entity;
 
 public class ProximityCluster extends Cluster {
-    private long id;
+    private final long id;
     private Entity[] entities;
 
     @Override
