@@ -111,6 +111,7 @@ public class Node extends Entity {
 
     // boilerplate getters and setters
 
+    @Override
     public long getId() {
         return id;
     }
@@ -151,6 +152,7 @@ public class Node extends Entity {
         this.stabilityFactor = stabilityFactor;
     }
 
+    @Override
     public BiPosition getPosition() {
         return position;
     }
