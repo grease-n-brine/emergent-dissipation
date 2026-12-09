@@ -15,7 +15,7 @@ public class ProximityCluster extends Cluster {
 
     @Override
     public Entity[] getEntities() {
-        return entities.toArray(new Entity[0]);
+        return entities.toArray(Entity[]::new);
     }
 
     public void setEntities(Entity[] entities) {
