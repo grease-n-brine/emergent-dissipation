@@ -82,7 +82,6 @@ public final class ExperimentConfig {
         properties.putIfAbsent("reactivation_threshold", "10.0");
         properties.putIfAbsent("maximum_samples", "300");
         properties.putIfAbsent("cluster_direction_gain", "0.75");
-        properties.putIfAbsent("cluster_stability_gain", "0.25");
         properties.putIfAbsent("cluster_leakage_retention", "0.65");
         properties.putIfAbsent("stability_conversion_cost", "25.0");
         properties.putIfAbsent("cluster_radius", "48.0");
@@ -129,19 +128,19 @@ public final class ExperimentConfig {
     }
 
     public double getInstabilityLeakageGain() {
-        return getDouble("instability_leakage_gain", 0.35, 0.0);
+        return getDouble("instability_leakage_gain", 0.20, 0.0);
     }
 
     public double getBaselineJitterSpeed() {
-        return getDouble("baseline_jitter_speed", 1.2, 0.0);
+        return getDouble("baseline_jitter_speed", 2.5, 0.0);
     }
 
     public double getJitterSpeedGain() {
-        return getDouble("jitter_speed_gain", 4.0, 0.0);
+        return getDouble("jitter_speed_gain", 5.0, 0.0);
     }
 
     public double getMaximumJitterSpeed() {
-        return getDouble("maximum_jitter_speed", 8.0, 0.0);
+        return getDouble("maximum_jitter_speed", 10.0, 0.0);
     }
 
     public double getMaximumTurnAngle() {
@@ -172,10 +171,6 @@ public final class ExperimentConfig {
 
     public double getClusterDirectionGain() {
         return getDouble("cluster_direction_gain", 0.75, 0.0);
-    }
-
-    public double getClusterStabilityGain() {
-        return getDouble("cluster_stability_gain", 0.25, 0.0);
     }
 
     public double getClusterLeakageRetention() {
