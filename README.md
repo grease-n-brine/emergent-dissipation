@@ -164,7 +164,7 @@ The centroid attraction direction is:
 $$
 \mathbf{b}_i^{\text{center}}(t)
 =
-\operatorname{normalize}\left(\mathbf{x}_C(t)-\mathbf{x}_i(t)\right)
+{normalize}\left(\mathbf{x}_C(t)-\mathbf{x}_i(t)\right)
 $$
 
 Brownian heading is first combined with centroid attraction using the stability-scaled center gain $g_{\text{center}}S_i^{\text{eff}}(t)$, and the cluster heading is then blended using $g_{\text{cluster}}$. This allows a cluster to gather while retaining seed-dependent Brownian variation:
