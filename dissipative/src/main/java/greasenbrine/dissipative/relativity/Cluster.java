@@ -14,6 +14,8 @@ public class Cluster {
     private double leakageScale;
     private double directionX;
     private double directionY;
+    private double centerX;
+    private double centerY;
 
     public Cluster(long id) {
         this.id = id;
@@ -62,6 +64,14 @@ public class Cluster {
 
     public double getDirectionY() {
         return directionY;
+    }
+
+    public double getCenterX() {
+        return centerX;
+    }
+
+    public double getCenterY() {
+        return centerY;
     }
 
     public void recalculateAggregate(double clusterLeakageRetention) {
@@ -127,6 +137,29 @@ public class Cluster {
             directionX = 0;
             directionY = 0;
         }
+
+        double weightedCenterX = 0;
+        double weightedCenterY = 0;
+        double centerWeight = 0;
+
+        for (Entity entity : members.values()) {
+            if (!(entity instanceof Node node) || node.isDormant()) {
+                continue;
+            }
+
+            double weight = node.getEffectiveStability();
+            weightedCenterX += weight * node.getPosition().getX();
+            weightedCenterY += weight * node.getPosition().getY();
+            centerWeight += weight;
+        }
+
+        if (centerWeight > 0) {
+            centerX = weightedCenterX / centerWeight;
+            centerY = weightedCenterY / centerWeight;
+        } else {
+            centerX = 0;
+            centerY = 0;
+        }
     }
 
     public void applyClusterLeakage(double minimumLeakage,
@@ -174,5 +207,7 @@ public class Cluster {
         leakageScale = 1;
         directionX = 0;
         directionY = 0;
+        centerX = 0;
+        centerY = 0;
     }
 }
