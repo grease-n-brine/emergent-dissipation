@@ -76,7 +76,19 @@ public final class ExperimentConfig {
         properties.putIfAbsent("jitter_speed_gain", "4.0");
         properties.putIfAbsent("maximum_jitter_speed", "8.0");
         properties.putIfAbsent("maximum_turn_angle", "1.0471975511965976");
+        properties.putIfAbsent("transfer_radius", "24.0");
+        properties.putIfAbsent("transfer_amount", "2.0");
+        properties.putIfAbsent("donor_floor", "20.0");
+        properties.putIfAbsent("reactivation_threshold", "10.0");
         properties.putIfAbsent("maximum_samples", "300");
+        properties.putIfAbsent("bond_radius", "24.0");
+        properties.putIfAbsent("bond_threshold", "0.80");
+        properties.putIfAbsent("minimum_participation_energy", "20.0");
+        properties.putIfAbsent("cluster_direction_gain", "0.75");
+        properties.putIfAbsent("cluster_stability_gain", "0.25");
+        properties.putIfAbsent("cluster_leakage_retention", "0.65");
+        properties.putIfAbsent("stability_conversion_cost", "25.0");
+        properties.putIfAbsent("cluster_radius", "48.0");
     }
 
     public String getName() {
@@ -141,8 +153,56 @@ public final class ExperimentConfig {
                          0.0);
     }
 
+    public double getTransferRadius() {
+        return getDouble("transfer_radius", 24.0, 0.0);
+    }
+
+    public double getTransferAmount() {
+        return getDouble("transfer_amount", 2.0, 0.0);
+    }
+
+    public double getDonorFloor() {
+        return getDouble("donor_floor", 20.0, 0.0);
+    }
+
+    public double getReactivationThreshold() {
+        return getDouble("reactivation_threshold", 10.0, 0.0);
+    }
+
     public int getMaximumHistorySamples() {
         return getInt("maximum_samples", 300, 2);
+    }
+
+    public double getBondRadius() {
+        return getDouble("bond_radius", 24.0, 0.0);
+    }
+
+    public double getBondThreshold() {
+        return getDouble("bond_threshold", 0.80, 0.0);
+    }
+
+    public double getMinimumParticipationEnergy() {
+        return getDouble("minimum_participation_energy", 20.0, 0.0);
+    }
+
+    public double getClusterDirectionGain() {
+        return getDouble("cluster_direction_gain", 0.75, 0.0);
+    }
+
+    public double getClusterStabilityGain() {
+        return getDouble("cluster_stability_gain", 0.25, 0.0);
+    }
+
+    public double getClusterLeakageRetention() {
+        return getDouble("cluster_leakage_retention", 0.65, 0.0);
+    }
+
+    public double getStabilityConversionCost() {
+        return getDouble("stability_conversion_cost", 25.0, 0.0);
+    }
+
+    public double getClusterRadius() {
+        return getDouble("cluster_radius", 48.0, 0.0);
     }
 
     private int getInt(String key, int fallback, int minimum) {
