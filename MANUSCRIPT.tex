@@ -1,0 +1,293 @@
+% !TeX program = lualatex
+% !TeX TXS-program:bibliography = biber
+
+
+% This is the LaTeX template
+% for "Constructions", a very simple
+% modification of the standard 
+% LaTeX article class. The 
+% main.tex file of this template
+% as well as constructions.cls
+% can be used without attribution
+% under the public domain CC-0 license.
+% Bibliography: biblatex-unified (LPPL), processed with Biber.
+
+% Note that the file has to be compiled
+% in LuaLaTeX! If you work in Overleaf,
+% Select LuaLaTeX and TeX Live 2025 in Overleaf settings; it may not already be selected 
+% (you can check this by taking a look at
+% Menu > Compiler). Some LaTeX editors
+% will also recognize the correct
+% compiler automatically because of
+% the "magic command" at the beginning
+% of this script.
+
+% to keep the present file readable, most
+% packages & commands have been relocated
+% to the constructions document class:
+\DocumentMetadata{lang=en-US,pdfversion=2.0,testphase={phase-III,table}}
+\documentclass[]{constructions}
+\hypersetup{pdftitle={Emergent Dissipation: Stability-Modulated Brownian Node Dynamics},pdfauthor={Project Author}}
+
+
+% For the **running head**, please enter a 
+% short title of the paper as well as 
+% the name/s of the author/s here (for
+% papers with more than 2 authors,
+% use First Author et al.). The full
+% title and the full list of authors and
+% affiliations is to be entered below (see
+% "Insert title and author/s").
+
+\fancyhead[LO]{Emergent Dissipation}
+\fancyhead[RE]{Stability-Modulated Node Dynamics}
+\fancyhead[RO, LE]{\thepage}
+
+% Please enter the corresponding author(s) here:
+\newcommand{\correspondingauthor}{[Corresponding author and contact information]}
+
+
+% if you want to customize the
+% hyphenation of individual words,
+% you can do so here. This can be
+% particularly helpful if you get
+% the notorious "overfull hbox"
+% error.
+
+\hyphenation{
+    hy-phe-na-tion
+    num-bered
+}
+
+
+\raggedbottom
+\begin{document}
+
+
+% make sure that first page doesn't
+% have running heads:
+\thispagestyle{plain}
+
+% first page header:
+% DOI and Creative Commons license
+\newcolumntype{Y}{>{\raggedleft\arraybackslash}X}
+
+\begin{flushright}
+\small \textit{Constructions} \\
+\small doi 10.24338/cons-xxx
+\end{flushright}
+
+%\noindent
+%\begin{tabularx}{\textwidth}{XY}
+%\multirow{2}{*}{} & \small{\textit{Constructions} \volume \  (\the\year)} \\
+%& \small{doi{10.24338/cons-xxx}} \\
+%\end{tabularx}
+
+\vspace{30pt}
+\begin{center}
+    \LARGE\headingfont{\textbf{Emergent Dissipation: \linebreak Stability-Modulated Brownian Node Dynamics}}
+\end{center}
+
+\begin{center}
+\vspace{4pt}
+\large
+    \textsuperscript{[Author]} 
+\small
+   \textsuperscript{[Affiliation]} 
+\end{center}
+
+\begin{small}
+\begin{center}
+\vspace{9pt}
+\textbf{Abstract}
+\end{center}
+
+\begin{adjustwidth}{20pt}{20pt}
+\small \noindent This study introduces Emergent Dissipation, a discrete stochastic simulation in which nodes convert energy, stability, spatial motion, dormant recovery, and cluster assembly into coupled local dynamics. Each node has fixed intrinsic stability and movable energy. Stability modulates leakage and Brownian motion, while nodes can transfer energy to dormant neighbors and convert effective stability and energy through symmetric, expensive feasibility checks. Nearby nodes whose aggregate stability reaches one form a complete cluster. Cluster members pool energy and leak as a collective entity. The research thesis is that simple local rules involving scarcity, conversion, and spatial encounter can produce mesoscale organization that is not apparent from the node-level equations alone. This manuscript documents the model, formalizes its main hypotheses, and defines the observational and analytical outputs required to evaluate emergence.
+\end{adjustwidth}
+\end{small}
+
+
+
+
+\vspace{10pt}
+\section{Introduction}\label{sec:introduction}
+
+Emergent systems are difficult to characterize when collective organization is produced by simple local interactions. Emergent Dissipation examines this problem in a two-dimensional node system with fixed stability, recoverable energy, stochastic motion, spatial encounter, and cluster formation. The project asks whether a small set of coupled mechanisms can generate persistent spatial or energetic structures without prescribing those structures in advance.
+
+The simulation distinguishes intrinsic stability from effective stability. Intrinsic stability remains fixed and controls a node's baseline response to dissipation. Effective stability can change through energy-stability conversion. The node uses effective stability to determine agitation, leakage, and motion. Energy determines whether the node remains active and whether conversion or transfer is feasible.
+
+\section{Research Thesis}\label{sec:thesis}
+
+The central thesis is that emergent organization will result from three coupled pressures:
+
+\begin{enumerate}
+    \item \textbf{Dissipation pressure:} stability-dependent leakage reduces node energy at different rates.
+    \item \textbf{Conversion pressure:} energy and stability can be exchanged symmetrically at an expensive cost.
+    \item \textbf{Collective pressure:} nearby nodes can pool stability and energy when their combined stability reaches one.
+\end{enumerate}
+
+The model does not assume a preferred spatial pattern or impose global clustering. A cluster becomes complete only when an effective-range candidate set has aggregate stability greater than or equal to one and the associated conversions remain feasible.
+
+\section{Model Scope}\label{sec:model-scope}
+
+The first experiment includes node leakage, dormancy, dormant-node recovery, Brownian steering, wall reflection, stability-energy conversion, and collective cluster leakage. Nodes move independently unless included in a cluster. Cluster formation is spatially bounded by an effective range, while final membership depends on aggregate stability and conversion feasibility.
+
+The experiment does not define a pairwise affinity model, complete graph, external energy injection, or unbounded cluster hierarchy. These features are outside the present model because they would obscure the relationship between fixed stability, movable energy, conversion feasibility, and collective persistence.
+
+\section{Hypotheses}\label{sec:hypotheses}
+
+\begin{enumerate}
+    \item Highly stable nodes will remain active longer and move more slowly than highly agitated nodes.
+    \item Nodes will experience heterogeneous trajectories because the seeded Brownian heading, fixed stability, and stability-dependent leakage are sampled and applied locally.
+    \item Dormant-node recovery will preserve some low-energy nodes and reduce the effective extinction rate under sufficiently dense spatial encounters.
+    \item Feasible stability-energy conversions will increase the frequency of complete clusters when candidate nodes have compatible aggregate stability and sufficient energy capacity.
+    \item Complete clusters will retain pooled energy longer than the corresponding independently operating nodes because aggregate stability reduces cluster leakage.
+    \item Spatial cluster persistence will depend on the effective range, conversion cost, transfer rules, and the distribution of intrinsic stability.
+\end{enumerate}
+
+\section{Node Dynamics}\label{sec:node-dynamics}
+
+Let $S_i(t)\in[0,1]$ denote intrinsic stability, $S_i^{\mathrm{eff}}(t)$ effective stability, $E_i(t)$ energy, $\mathbf{x}_i(t)$ position, and $\mathbf{v}_i(t)$ velocity. Agitation is
+
+\[
+A_i(t)=1-S_i^{\mathrm{eff}}(t).
+\]
+
+The node leakage per tick is
+
+\[
+L_i(t)=l_{\min}+A_i(t)l_{\mathrm{unstable}},
+\]
+
+and energy is updated by
+
+\[
+E_i(t+1)=\max\left(0,E_i(t)-L_i(t)\right).
+\]
+
+A node that reaches zero energy becomes dormant. It retains its position and zeroes its velocity. An active node can donate energy to a dormant node within the transfer range if the donor remains above its configured donor floor.
+
+Jitter speed is a direct function of effective agitation:
+
+\[
+v_i^{\mathrm{jitter}}(t)=\min\left(v_{\max},v_{\mathrm{base}}+A_i(t)g_{\mathrm{motion}}\right).
+\]
+
+At each tick, a seeded angular perturbation is sampled from $U(-\theta_{\max},\theta_{\max})$ and added to the current heading. The resulting unit direction $\mathbf{b}_i(t)$ determines the new velocity and position:
+
+\[
+\mathbf{v}_i(t+1)=v_i^{\mathrm{jitter}}(t)\mathbf{b}_i(t),
+\qquad
+\mathbf{x}_i(t+1)=\mathbf{x}_i(t)+\mathbf{v}_i(t+1).
+\]
+
+\section{Stability-Energy Conversion}\label{sec:conversion}
+
+Conversions preserve a symmetric unit cost $k_{S\leftrightarrow E}$. A node can shed stability $\Delta S_i(t)>0$ and gain energy according to
+
+\[
+S_i^{\mathrm{eff}}(t+1)=S_i^{\mathrm{eff}}(t)-\Delta S_i(t),
+\]
+
+\[
+E_i(t+1)=\min\left(E_i^{\mathrm{soft}},E_i(t)+k_{S\leftrightarrow E}\Delta S_i(t)\right).
+\]
+
+A node can spend energy to gain stability according to
+
+\[
+\Delta S_i(t)=\frac{\Delta E_i(t)}{k_{S\leftrightarrow E}},
+\]
+
+\[
+S_i^{\mathrm{eff}}(t+1)=\min\left(1,S_i^{\mathrm{eff}}(t)+\Delta S_i(t)\right),
+\qquad
+E_i(t+1)=E_i(t)-\Delta E_i(t).
+\]
+
+A conversion is feasible only when the node has sufficient stability, sufficient energy, or sufficient soft-capacity headroom for the selected direction. The conversion cost is therefore a barrier rather than an infinite resource pump.
+
+\section{Cluster Formation}\label{sec:cluster-formation}
+
+Nodes within the cluster effective range $r_{\mathrm{cluster}}$ form candidate sets. Membership is then evaluated by aggregate effective stability and conversion feasibility. A candidate set is complete when
+
+\[
+S_C(t)=\sum_{i\in C(t)}S_i^{\mathrm{eff}}(t)\geq1.
+\]
+
+A nearby node may purchase part of the remaining stability gap $G_C(t)=1-S_C^{\mathrm{before}}(t)$ when it has sufficient energy:
+
+\[
+\Delta S_i(t)=\min\left(1-S_i^{\mathrm{eff}}(t),G_C(t),\frac{E_i(t)}{k_{S\leftrightarrow E}}\right).
+\]
+
+A complete cluster pools energy,
+
+\[
+E_C(t)=\sum_{i\in C(t)}E_i(t),
+\]
+
+and uses aggregate stability to determine cluster agitation and leakage:
+
+\[
+A_C(t)=1-S_C(t),
+\qquad
+L_C(t)=l_{\min}+A_C(t)l_{\mathrm{unstable}}.
+\]
+
+Complete clusters incur only baseline leakage. Cluster motion uses stability-weighted member headings, allowing higher-stability members to influence the collective direction more strongly.
+
+\section{Experimental Analysis}\label{sec:analysis}
+
+The analysis will compare parameter configurations through reproducible seeded runs. Primary outputs include active-node count, dormant-node count, pooled cluster energy, cluster membership size, aggregate cluster stability, mean leakage, position dispersion, and cluster persistence.
+
+Secondary outputs include reactivation events, stability-conversion events, conversion volume, member membership changes, heading persistence, and the distribution of effective stability. These measurements will allow the model to distinguish random persistence from organized cluster behavior.
+
+The initial exploratory analysis should establish whether complete clusters occur reliably, whether they retain energy longer than isolated nodes, and whether conversion frequency predicts cluster formation or dissolution.
+
+\section*{Obligatory declarations}
+
+To meet the requirements of pertinent publication ethics standards, we kindly ask you to add the following declarations at the end of your paper:
+
+\begin{itemize}
+    \item \textbf{Conflict of interest statement:} Typically, there will be no conflict of interest to state. If this is the case, just write something like ``The author/s has/have no competing interests to declare."
+    \item \textbf{Data availability statement:} If you have analyzed data, please add a link to a public repository in line with our \href{https://constructions.journals.hhu.de/about}{Open Data Policy}. 
+    \item \textbf{Ethics statement:} If you work with sensitive data (including, but not limited to, experiments involving underage participants or data from clinical populations), please add an ethics statement. 
+
+    
+\end{itemize}
+
+\section*{Conflict of interest statement}
+
+The authors declare none. % change if necessary
+
+\section*{Data availability statement}
+
+The data and analysis scripts for the present paper are available at [[ADD LINK]].
+
+\vspace{5pt}
+\noindent Please note our \href{https://constructions.journals.hhu.de/about}{Open Data Policy}. Authors are required to make data and analysis scripts publicly available unless they cannot be published for important reasons (e.g. due to ethical considerations). We recommend a general-purpose repository such as \href{https://osf.io/}{OSF} or subject-specific repositories such as \href{https://dataverse.no/dataverse/trolling}{TroLLing}. The data should already be shared in the peer-review stage. Some repositories, such as OSF, offer the possibility to generate anonymous view-only links. If this is not an option, you can also upload your data and analysis scripts for review in our submission system and add the repository link afterwards.
+
+\section*{Ethics statement}
+\textit{(Delete if not applicable)}
+
+\noindent The present study was reviewed and approved by [[Full name and affiliation of ethics committee, date and/or reference number of ethics vote]]. All participants provided their written informed consent to participate in this study.
+
+\section*{License}
+\doclicenseIcon \doclicenseText
+\vspace{11pt}
+
+\noindent \textit{Constructions} uses the CC-BY (``By Attribution") license by default, i.e. everyone can copy, share, and build upon your paper, given that they give proper attribution. If you prefer a more restrictive license, you can change it in the constructions.cls file, e.g. to
+\begin{itemize}
+    \item CC-BY-SA (``Share alike"), i.e. any derivative work has to use the same or a compatible license;
+    \item CC-BY-ND (``No derivatives"), i.e. sharing adapted versions is not permitted under this license.
+\end{itemize}
+
+\noindent See the \href{https://creativecommons.org/}{Creative Commons website} for more information about the different licenses.
+
+If necessary, please add statements about elements that are excluded from the CC license as described in Section \ref{sec:reusing}.
+
+\printbibliography[title={References}]
+
+\end{document}

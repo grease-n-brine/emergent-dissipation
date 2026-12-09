@@ -71,12 +71,20 @@ public final class ExperimentConfig {
         properties.putIfAbsent("minimum_stability", "0.20");
         properties.putIfAbsent("maximum_stability", "0.95");
         properties.putIfAbsent("base_leakage_rate", "0.12");
-        properties.putIfAbsent("instability_leakage_gain", "0.35");
-        properties.putIfAbsent("baseline_jitter_speed", "1.2");
-        properties.putIfAbsent("jitter_speed_gain", "4.0");
-        properties.putIfAbsent("maximum_jitter_speed", "8.0");
+        properties.putIfAbsent("instability_leakage_gain", "0.20");
+        properties.putIfAbsent("baseline_jitter_speed", "2.5");
+        properties.putIfAbsent("jitter_speed_gain", "5.0");
+        properties.putIfAbsent("maximum_jitter_speed", "10.0");
         properties.putIfAbsent("maximum_turn_angle", "1.0471975511965976");
+        properties.putIfAbsent("transfer_radius", "24.0");
+        properties.putIfAbsent("transfer_amount", "2.0");
+        properties.putIfAbsent("donor_floor", "20.0");
+        properties.putIfAbsent("reactivation_threshold", "10.0");
         properties.putIfAbsent("maximum_samples", "300");
+        properties.putIfAbsent("cluster_direction_gain", "0.75");
+        properties.putIfAbsent("cluster_leakage_retention", "0.65");
+        properties.putIfAbsent("stability_conversion_cost", "25.0");
+        properties.putIfAbsent("cluster_radius", "48.0");
     }
 
     public String getName() {
@@ -120,19 +128,19 @@ public final class ExperimentConfig {
     }
 
     public double getInstabilityLeakageGain() {
-        return getDouble("instability_leakage_gain", 0.35, 0.0);
+        return getDouble("instability_leakage_gain", 0.20, 0.0);
     }
 
     public double getBaselineJitterSpeed() {
-        return getDouble("baseline_jitter_speed", 1.2, 0.0);
+        return getDouble("baseline_jitter_speed", 2.5, 0.0);
     }
 
     public double getJitterSpeedGain() {
-        return getDouble("jitter_speed_gain", 4.0, 0.0);
+        return getDouble("jitter_speed_gain", 5.0, 0.0);
     }
 
     public double getMaximumJitterSpeed() {
-        return getDouble("maximum_jitter_speed", 8.0, 0.0);
+        return getDouble("maximum_jitter_speed", 10.0, 0.0);
     }
 
     public double getMaximumTurnAngle() {
@@ -141,8 +149,40 @@ public final class ExperimentConfig {
                          0.0);
     }
 
+    public double getTransferRadius() {
+        return getDouble("transfer_radius", 24.0, 0.0);
+    }
+
+    public double getTransferAmount() {
+        return getDouble("transfer_amount", 2.0, 0.0);
+    }
+
+    public double getDonorFloor() {
+        return getDouble("donor_floor", 20.0, 0.0);
+    }
+
+    public double getReactivationThreshold() {
+        return getDouble("reactivation_threshold", 10.0, 0.0);
+    }
+
     public int getMaximumHistorySamples() {
         return getInt("maximum_samples", 300, 2);
+    }
+
+    public double getClusterDirectionGain() {
+        return getDouble("cluster_direction_gain", 0.75, 0.0);
+    }
+
+    public double getClusterLeakageRetention() {
+        return getDouble("cluster_leakage_retention", 0.65, 0.0);
+    }
+
+    public double getStabilityConversionCost() {
+        return getDouble("stability_conversion_cost", 25.0, 0.0);
+    }
+
+    public double getClusterRadius() {
+        return getDouble("cluster_radius", 48.0, 0.0);
     }
 
     private int getInt(String key, int fallback, int minimum) {

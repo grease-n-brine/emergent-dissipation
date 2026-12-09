@@ -3,32 +3,40 @@ package greasenbrine.dissipative.relativity;
 import greasenbrine.dissipative.structures.entity.Node;
 
 public final class BondAffinity {
-    private final double preferredFraction;
-    private final double tolerance;
-
-    public BondAffinity(double preferredFraction, double tolerance) {
-        this.preferredFraction = preferredFraction;
-        this.tolerance = tolerance;
+    public BondAffinity() {
     }
 
     public double calculate(Node first, Node second) {
-        // TODO: Calculate pair affinity.
-        return 0;
+        if (first == null || second == null
+                || first.isDormant() || second.isDormant()) {
+            return 0;
+        }
+
+        double difference = Math.abs(first.getStabilityFactor()
+                                     - second.getStabilityFactor());
+        return 1 - Math.min(1, difference);
     }
 
-    public boolean canBond(Node first, Node second, double radius,
-                           double affinityThreshold) {
-        // TODO: Check dormancy, distance, and affinity threshold.
-        return false;
-    }
+    public boolean canBond(Node first, Node second,
+                           double radius,
+                           double affinityThreshold,
+                           double minimumParticipationEnergy) {
+        if (first == null || second == null
+                || first.isDormant() || second.isDormant()
+                || first.getPosition() == null
+                || second.getPosition() == null
+                || radius < 0
+                || first.getEnergy() < minimumParticipationEnergy
+                || second.getEnergy() < minimumParticipationEnergy) {
+            return false;
+        }
 
-    private double getFractionalEnergy(Node node) {
-        // TODO: Return node energy divided by its soft energy limit.
-        return 0;
-    }
+        double dx = first.getPosition().getX()
+                  - second.getPosition().getX();
+        double dy = first.getPosition().getY()
+                  - second.getPosition().getY();
 
-    private double getReadiness(double fractionalEnergy) {
-        // TODO: Calculate readiness around preferredFraction.
-        return 0;
+        return dx * dx + dy * dy <= radius * radius
+                && calculate(first, second) > affinityThreshold;
     }
 }

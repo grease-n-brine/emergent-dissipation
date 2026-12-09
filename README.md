@@ -1,375 +1,294 @@
-# Emergent Dissipation: Stability-Modulated Dissipation, Selective Attraction in Stochastic Node Dynamics
+# Emergent Dissipation: Stability-Modulated Brownian Node Dynamics
 
-A toy simulation in Java investigating whether minimal local rules (Brownian perturbation, stability-dependent energy leakage, selective attraction toward stabilizing neighbors, and utility-driven edge formation and pruning) can yield emergent mesoscale structures that are richer and harder to summarize than the bare equations suggest on the surface.
+A Java simulation investigating whether stability-dependent leakage, energy-stability conversion, and cluster assembly produce emergent spatial organization.
 
-This project is built as an evolving research codebase with adaptive metrics and progressive system complexity. Every experiment is designed either to surface an emergent phenomenon worth reporting or to sharpen the instruments used to objectively detect one.
+The model is intentionally small:
 
----
+1. Nodes have intrinsic stability and energy.
+2. Stability determines leakage and motion.
+3. Nodes may convert stability into energy or energy into stability.
+4. Every node checks whether a conversion is possible.
+5. Nodes assemble clusters whose available stability reaches $1$.
+6. Clusters pool energy and leak as one collective entity.
 
-## Research Thesis & The Emergence Bet
+## Research Thesis
 
-On paper, the local rules are intentionally plain: a node wanders under Brownian noise, leaks energy at a rate tied to its internal stability, pulls gently toward compatible or stabilizing neighbors, and forms or sheds links under local budget pressure. Yet coupled nonlinear systems often cross thresholds where simple local primitives produce unexpected global organization, such as filaments, branching channels, metastable clusters, rhythmic oscillations, or abrupt phase shifts.
+The system asks whether a limited, deterministic conversion rule can allow clusters to emerge through feasibility alone. Nearby nodes form candidate sets, then stability and energy capacity determine whether the aggregate reaches $1$. The exchange is symmetric:
 
-This repository is structured around pursuing that breakthrough without assuming it is even possible to begin with in this scope and framing.
+- Stability $\rightarrow$ energy: stability is consumed and energy is generated.
+- Energy $\rightarrow$ stability: energy is consumed and stability is generated.
 
----
+Both directions use the same conversion cost. Conversion is expensive, so one stability unit is not freely interchangeable with one energy unit.
 
-## Core Mechanics
+## Per-Tick Execution Pipeline
 
-### 1. Node & Interaction Domain
-- **Node State & Relations:** Nodes carry internal state (such as energy, stability, or local attributes) and optional spatial coordinates or neighbor relations depending on the active experiment. Where spatial or temporal dimensions are used, interactions may be bounded by proximity, reach, internal stability and arbitrary properties that abstractly represent a gradient from positive to negative.
-- **Flexible Structure:** Rather than locking every run into a fixed spatial-temporal network assumption, interaction rules can stay abstract or incorporate space and time only where they serve the search for emergent structures.
+```text
+Configuration
+  ↓
+Node state
+  ↓
+Dissipation → remaining energy + dormancy
+  ↓
+Conversion check → stability or energy capacity permits exchange
+  ↓
+Motion → jitter speed + Brownian heading
+  ↓
+Spatial update → position + boundary reflection
+  ↓
+Dormant recovery → active nodes transfer energy
+  ↓
+Cluster check → aggregate stability reaches 1
+  ↓
+Cluster update → pooled energy + collective leakage
+```
 
-### 2. Energy, Capacity & Stability-Modulated Decay
-- **Energy as Primary Driver:** Energy drives activity, state transitions, attraction, and connection dynamics across the system. These external injections push large amounts of energy into specific regions or nodes, potentially driving a trajectory to maximize stability as unstable structures decay energy at unsustainable rates before being able to form any meaningful structure and are therefore pruned out of the system when they lose all energy.
-- **Node Energy Capacity:** Each node has a soft cap around how much energy it can hold, as it may resist applied energy by trying to form connections that dissipate energy efficiently. Energy cannot float around as a substate, it is only an internal dial of each node. Energy can also be directly transferred between two nodes of close proximity.
-- **Internal Stability:** An arbitrary bounded metric on each node whose primary role is governing how fast its energy decays.  
-- **Stability-Modulated Decay:** Every entity incurs a baseline decay rate per tick scaled by its internal stability.
+## Mathematical Definitions
 
-### 3. Stochastic Diffusion & Selective Attraction
-- **Stochastic Perturbation:** A seeded `SplittableRandom` stream drives reproducible random motion or state jitter each step, continuously moving nodes around across time.
-- **Selective Attraction:** Nodes experience graded pull toward other nodes whose properties (opposite energy gradients, or compatible state) help move them toward stability. This creates a direct tension between random exploration and selective cohesion.
+### Units and Conventions
 
-### 4. Connection Formation, Pruning & Dormancy
-- **True Cluster Formation:** Nodes can form persistent, directly connected units that act as free-floating collective entities in the substrate.
-- **Proximity Cluster Formation:** True Clusters can participate in temporary spatial neighborhoods that identify nearby units and candidate interactions without automatically merging or permanently connecting them.
-
-# Mathematical Definitions
-
-## Units and Conventions
-
-The first experiment uses a discrete, dimensioned simulation rather than a continuously timed physical model.
-
-- **Tick:** one update cycle; the state at tick $t$ advances to $t+1$.
-- **Position:** arbitrary Cartesian simulation units, denoted by `position units`.
-- **Distance:** Euclidean position units.
+- **Tick:** one update cycle; state at tick $t$ advances to $t+1$.
+- **Position:** Cartesian position units.
 - **Velocity:** position units per tick.
-- **Energy:** arbitrary internal currency units, denoted by `energy units`.
-- **Leakage:** energy units per tick.
-- **Relative leakage:** dimensionless, calculated as $L_i/E_i^{\text{soft}}$.
-- **Stability and agitation:** dimensionless values in $[0,1]$.
+- **Energy:** arbitrary energy units.
+- **Stability:** dimensionless value in $[0,1]$.
+- **Conversion cost:** energy units per stability unit.
 - **Angles:** radians.
-- **Random samples:** generated by the seeded random stream.
+- **Transfer radius:** position units.
+- **Cluster effective range:** position units.
 
-A parameter or variable is dimensionally valid only when both sides of an equation use compatible units. Relative leakage is dimensionless because both its numerator and denominator are measured in energy units.
+### Node State
 
-## Node State
+For Node $i$ at tick $t$:
 
-For each Node $i$ at tick $t$, the Node state consists of:
+- Intrinsic stability $S_i(t) \in [0,1]$.
+- Effective stability $S_i^{\text{eff}}(t) \in [0,1]$.
+- Energy $E_i(t) \geq 0$.
+- Soft energy capacity $E_i^{\text{soft}}>0$.
+- Position $\mathbf{x}_i(t) \in \mathbb{R}^2$.
+- Velocity $\mathbf{v}_i(t) \in \mathbb{R}^2$.
 
-- Energy $E_i(t) \geq 0$, measured in energy units and used for existence, motion, and bonding.
-- Stability $S_i(t) \in [0,1]$, dimensionless; $S_i(t)=1$ is maximally stable and $S_i(t)=0$ is maximally unstable.
-- Soft energy limit $E_i^{\text{soft}}>0$, measured in energy units and representing the preferred upper bound on stored energy.
-- Position $\mathbf{x}_i(t) \in \mathbb{R}^2$, measured in Cartesian position units.
-- Velocity $\mathbf{v}_i(t) \in \mathbb{R}^2$, measured in position units per tick.
-- Bond set $N_i(t)$, containing the Nodes to which $i$ is currently connected.
+Intrinsic and effective stability need not be equal. A node may receive stability by spending energy or generate energy by shedding stability.
 
-Agitation is the complement of stability:
+Agitation is:
 
-$$ A_i(t)=1-S_i(t) $$
+$$A_i(t)=1-S_i^{\text{eff}}(t)$$
 
-Agitated Nodes expend energy more quickly and thus move around more and may choose to expend energy to seek bonds as a way to regulate their energy.
+A node with lower effective stability is more agitated, loses energy faster, and moves faster.
 
-## Existence, Leakage, and Dormancy
+### Energy, Leakage, Dormancy, and Conversion
 
-Every active Node incurs baseline leakage of its own internal energy. Stability-modulated leakage for each node *i* at tick *t* is defined in this framework as:
+A node loses energy according to effective stability:
 
-$$ L_i(t)=\left(l_{\min}+A_i(t)l_{\text{unstable}}\right) $$
+$$L_i(t)=l_{\min}+A_i(t)l_{\text{unstable}}$$
 
-where $l_{\min}\geq 0$ and $l_{\text{unstable}}>0$ are leakage coefficients measured in energy units per tick. Multiplication by the dimensionless agitation factor does not change the unit of the compulsory leakage term.
+$$E_i(t+1)=\max\left(0,E_i(t)-L_i(t)\right)$$
 
-A Node that reaches zero energy enters a dormant state:
+If energy reaches zero, the node becomes dormant.
 
-$$ E_i(t+1)=0 \;\Rightarrow\; \text{Node }i\text{ becomes dormant} $$
+Every active node checks two symmetric conversions using the same conversion cost $k_{S\leftrightarrow E}$.
 
-Dormant Nodes do not have the energy to move, form bonds, or exchange any. Externally applied energy can bring a dormant Node back to an operational state, which will be defined subsequently.
+#### Stability to Energy
 
-## Motion as an Energy-Driven Leakage Mechanism
+A node may shed stability $\Delta S_i(t)>0$ only if it leaves enough effective stability for the node and does not exceed the soft energy capacity:
 
-Leakage does not represent energy that disappears without purpose. A portion of stability-modulated leakage pays for maintaining activity and for realized movement.
+$$S_i^{\text{eff}}(t+1)=S_i^{\text{eff}}(t)-\Delta S_i(t)$$
 
-The first experiment uses a two-dimensional continuous state space:
+$$E_i(t+1)=\min\left(E_i^{\text{soft}},E_i(t)+k_{S\leftrightarrow E}\Delta S_i(t)\right)$$
 
-$$ \mathbf{x}_i(t)=(x_i(t),y_i(t))^{\top}\in\mathbb{R}^{2} $$
+Shedding stability is useful when a node needs energy and can spare stability. It is bounded by both current stability and soft-capacity headroom.
 
-Each Node also stores velocity:
+#### Energy to Stability
 
-$$ \mathbf{v}_i(t)=(v_{i,x}(t),v_{i,y}(t))^{\top}\in\mathbb{R}^{2} $$
+A node may spend energy to gain effective stability:
 
-Velocity provides directional persistence. Persistent motion potentially makes room for attraction mechanics and eventual bond formation a coherent structure to act upon.
+$$\Delta S_i(t)=\frac{\Delta E_i(t)}{k_{S\leftrightarrow E}}$$
 
-### Leakage-Dependent Jitter Speed
+$$E_i(t+1)=E_i(t)-\Delta E_i(t)$$
 
-After calculating its stability-modulated leakage, the Node calculates leakage relative to its soft energy limit:
+$$S_i^{\text{eff}}(t+1)=\min\left(1,S_i^{\text{eff}}(t)+\Delta S_i(t)\right)$$
 
-$$ q_i(t)=\frac{L_i(t)}{E_i^{\text{soft}}} $$
+This conversion is feasible only when the node has enough energy and is below maximum effective stability. The conversion cost is the same in both directions; spending stability to gain energy or spending energy to gain stability uses the same unit cost.
 
-where $L_i(t)$ and $E_i^{\text{soft}}$ are both measured in energy units. The resulting relative leakage $q_i(t)$ is dimensionless.
+A candidate set can close a stability gap through feasible energy-to-stability conversion. If the aggregate candidate stability is $0.80$, a node may spend energy to buy $0.20$ stability, provided the required energy is available and effective stability remains at or below $1$.
 
-Jitter speed is a direct gain-tuned function of relative leakage:
+### Motion
 
-$$ v_i^{\text{jitter}}(t)=v_{\text{baseline}}+g_{\text{jitter}}q_i(t) $$
+Jitter speed depends directly on agitation:
 
-where:
+$$v_i^{\text{jitter}}(t)=\min\left(v_{\max},v_{\text{base}}+A_i(t)g_{\text{motion}}\right)$$
 
-- $v_{\text{baseline}}>0$ is the baseline speed in position units per tick.
-- $g_{\text{jitter}}\geq0$ is the speed gain in position units per tick per unit of relative leakage.
-- $E_i^{\text{soft}}$ is the soft energy limit.
+At each tick, seeded angular noise perturbs the current heading:
 
-The speed can be bounded by:
+$$\theta_i^{\text{noise}}(t)\sim U(-\theta_{\max},\theta_{\max})$$
 
-$$ v_i^{\text{jitter}}(t)=\min\left(v_{\max},v_{\text{baseline}}+g_{\text{jitter}}q_i(t)\right) $$
+$$\phi_i^{\text{Brownian}}(t)=\phi_i(t)+\theta_i^{\text{noise}}(t)$$
 
-Motion does not consume additional energy. Leakage determines the energy retained by the Node and simultaneously determines the magnitude of its spatial jitter.
+The resulting position update is:
 
-### Seeded Brownian Steering
+$$\mathbf{b}_i^{\text{Brownian}}(t)=\left(\cos\phi_i^{\text{Brownian}}(t),\sin\phi_i^{\text{Brownian}}(t)\right)^{\top}$$
 
-At each tick, a seeded angular perturbation is sampled relative to the current heading:
+$$\mathbf{v}_i(t+1)=v_i^{\text{jitter}}(t)\mathbf{b}_i^{\text{Brownian}}(t)$$
 
-$$ \theta_i^{\text{noise}}(t)\sim U(-\theta_{\max},\theta_{\max}) $$
+$$\mathbf{x}_i(t+1)=\mathbf{x}_i(t)+\mathbf{v}_i(t+1)$$
 
-The parameter $\theta_{\max}\in[0,\pi]$ limits how sharply a Node can turn in one tick. A small value produces persistent directional motion. A large value produces more irregular motion.
+Movement incurs no additional energy cost. A Node reflects off the simulation boundary by reversing the velocity component normal to the boundary.
 
-If the Node has velocity, its current heading is the four-quadrant angle of the velocity vector:
+### Cluster Formation
 
-$$ \phi_i(t)=\arctan\left(v_{i,y}(t),v_{i,x}(t)\right) $$
+A cluster first requires nodes to be within a shared effective range:
 
-The proposed Brownian heading is:
+$$\lVert\mathbf{x}_i(t)-\mathbf{x}_j(t)\rVert\leq r_{\text{cluster}}$$
 
-$$ \phi_i^{\text{Brownian}}(t)=\phi_i(t)+\theta_i^{\text{noise}}(t) $$
+The radius identifies candidate nodes; it does not determine cluster completion. Candidate nodes are then evaluated by their effective stability and feasible conversions.
 
-Its unit direction vector is:
+A cluster is complete when its candidate set reaches aggregate stability $1$:
 
-$$ \mathbf{b}_i^{\text{Brownian}}(t)=(\cos\phi_i^{\text{Brownian}}(t),\sin\phi_i^{\text{Brownian}}(t))^{\top} $$
+$$S_C(t)=\sum_{i\in C(t)}S_i^{\text{eff}}(t)$$
 
-If the Node has no velocity, it uses a fresh seeded heading:
+$$S_C(t)\geq1$$
 
-$$ \phi_i^{\text{Brownian}}(t)\sim U(0,2\pi) $$
+Nodes outside the effective range are not candidates. Nodes inside the range remain candidates only if their energy and effective-stability capacity permit the required conversion.
 
-and the same unit-vector construction applies.
+A candidate node may buy stability when:
 
-Selective attraction can later add a target direction $\mathbf{b}_i^{\text{attract}}(t)$. The combined vector is:
+$$E_i(t)\geq k_{S\leftrightarrow E}\Delta S_i(t)$$
 
-$$ \mathbf{w}_i^{\text{target}}(t)=\mathbf{b}_i^{\text{Brownian}}(t)+g_i^{\text{attract}}\mathbf{b}_i^{\text{attract}}(t) $$
+and:
 
-It is normalized by dividing it by its Euclidean magnitude:
+$$S_i^{\text{eff}}(t)+\Delta S_i(t)\leq1$$
 
-$$ \mathbf{b}_i^{\text{target}}(t)=\frac{\mathbf{w}_i^{\text{target}}(t)}{\lVert\mathbf{w}_i^{\text{target}}(t)\rVert} $$
+The remaining cluster gap is:
 
-where $g_i^{\text{attract}}\geq0$ controls the strength of attraction relative to Brownian steering.
+$$G_C(t)=1-S_C^{\text{before}}(t)$$
 
-The target velocity is:
+Feasible candidates contribute only enough stability to fill that gap:
 
-$$ \mathbf{v}_i^{\text{target}}(t)=v_i^{\text{jitter}}(t)\mathbf{b}_i^{\text{target}}(t) $$
+$$\Delta S_i(t)=\min\left(1-S_i^{\text{eff}}(t),G_C(t),\frac{E_i(t)}{k_{S\leftrightarrow E}}\right)$$
 
-A Node therefore retains prior direction, experiences bounded angular perturbation, and later may change course toward compatible neighbors. This reduces random restructuring while preserving reproducible Brownian exploration.
+For example, a $0.40$, $0.40$, and $0.20$ set is complete without conversion. If a candidate set sums to $0.80$, a nearby node may buy $0.20$ stability only if it has enough energy to spend. If feasible:
 
-### Leakage and Position Update
+$$0.80+0.20=1$$
 
-The Node first determines its total leakage:
+Candidate nodes that cannot close the gap do not create a complete cluster. Cluster membership follows effective stability and energy feasibility.
 
-$$ L_i(t)=l_{\min}+A_i(t)l_{\text{unstable}} $$
+### Cluster Energy and Leakage
 
-It also calculates relative leakage:
+A cluster pools member energy:
 
-$$ q_i(t)=\frac{L_i(t)}{E_i^{\text{soft}}} $$
+$$E_C(t)=\sum_{i\in C(t)}E_i(t)$$
 
-Relative leakage is dimensionless and expresses the Node's energy loss against the scale of its soft energy limit.
+Cluster soft capacity is:
 
-The Node subtracts leakage from its current energy once:
+$$E_C^{\text{soft}}(t)=\sum_{i\in C(t)}E_i^{\text{soft}}$$
 
-$$ E_i(t+1)=\max\left(0,E_i(t)-L_i(t)\right) $$
+Cluster aggregate stability is:
 
-Movement is not an additional energy expense. It does not subtract another term from $E_i(t+1)$, as for this expriment, cumulative energy in the system is kept constant (except for a few notable instances).
+$$S_C(t)=\min\left(1,\sum_{i\in C(t)}S_i^{\text{eff}}(t)\right)$$
 
-The target velocity is derived from the leakage-generated jitter speed:
+Cluster agitation is:
 
-$$ \mathbf{v}_i(t+1)=\mathbf{v}_i^{\text{target}}(t) $$
+$$A_C(t)=1-S_C(t)$$
 
-and the position update is:
+The cluster leaks as one entity:
 
-$$ \mathbf{x}_i(t+1)=\mathbf{x}_i(t)+\mathbf{v}_i(t+1) $$
+$$L_C(t)=l_{\min}+A_C(t)l_{\text{unstable}}$$
 
-If $E_i(t+1)=0$, the Node becomes dormant. A dormant Node retains its position, has zero velocity, does not move or leak, and detaches from existing connections.
+A complete cluster with $S_C=1$ incurs only baseline leakage. Cluster energy is updated once:
 
-### Consequences
+$$E_C(t+1)=\max\left(0,E_C(t)-L_C(t)\right)$$
 
-1. $v_{\text{baseline}}$ gives every active Node baseline jitter.
-2. $g_{\text{jitter}}$ increases speed with relative leakage.
-3. $\theta_{\max}$ controls the severity of random steering.
-4. Stability affects leakage, which determines jitter and remaining energy.
-5. A smaller $E_i^{\text{soft}}$ produces larger relative leakage and more jitter for the same absolute loss.
-6. Movement never creates negative energy or subtracts a second motion cost.
+Cluster heading is stability-weighted:
 
-Stable Nodes combine lower leakage with controlled, persistent motion. Highly agitated Nodes have greater leakage and therefore greater relative leakage, producing faster jitter and losing energy more quickly. Later, attraction and compatibility terms can alter the target direction without changing the leakage-generated speed rule.
+$$\mathbf{b}_C(t)=\operatorname{normalize}\left(\sum_{i\in C(t)}S_i^{\text{eff}}(t)\frac{\mathbf{v}_i(t)}{\lVert\mathbf{v}_i(t)\rVert}\right)$$
 
-## Partner Selection and Initial Bond Affinity
+A complete cluster persists because it combines stability for lower leakage and pools energy in one collective entity.
 
-Initial bond formation begins with spatial proximity. This stage bootstraps clusters from currently unbound or unclustered Nodes. A candidate pair $(i,j)$ is considered only when:
+The cluster mechanism is feasibility-driven. Nearby nodes are candidates, and a complete cluster requires enough stability, enough energy to execute a conversion, and sufficient aggregate capacity.
 
-$$ \lVert\mathbf{x}_i(t)-\mathbf{x}_j(t)\rVert\leq r_{\text{bond}} $$
+## Variable Reference
 
-where $r_{\text{bond}}>0$ is the maximum proximity for initial partner selection.
+The following variables separate experiment configuration from node state and derived dynamics.
 
-The fractional energy of Node $i$ is:
+### Experiment Configuration
 
-$$ f_i(t)=\frac{E_i(t)}{E_i^{\text{soft}}} $$
+| Variable | Default | Role |
+|---|---:|---|
+| `name` | `V1-Node` | Identifies the experiment configuration. |
+| `node_count` | `50` | Sets the initial number of Nodes. |
+| `random_seed` | `7302026` | Reproduces seeded positions and steering decisions. |
+| `width` | `900` | Sets the initial horizontal field extent. |
+| `height` | `560` | Sets the initial vertical field extent. |
+| `initial_energy` | `100` | Sets each Node's initial energy. |
+| `soft_energy_limit` | `100` | Sets each Node's preferred energy bound and maximum normal storage value. |
+| `minimum_stability` | `0.20` | Sets the lowest initially sampled intrinsic stability. |
+| `maximum_stability` | `0.95` | Sets the highest initially sampled intrinsic stability. |
+| `base_leakage_rate` | `0.12` | Sets the minimum energy loss incurred per tick. |
+| `instability_leakage_gain` | `0.20` | Converts Node agitation into additional leakage. |
+| `baseline_jitter_speed` | `2.5` | Sets the minimum motion speed for an active Node. |
+| `jitter_speed_gain` | `5.0` | Determines how strongly agitation increases motion speed. |
+| `maximum_jitter_speed` | `10.0` | Caps Node motion speed. |
+| `maximum_turn_angle` | `1.0471975511965976` | Limits each Brownian turn to approximately $60^\circ$. |
+| `transfer_radius` | `24.0` | Sets the spatial range for dormant-Node energy transfer. |
+| `transfer_amount` | `2.0` | Sets the energy amount attempted by one transfer. |
+| `donor_floor` | `20.0` | Prevents a donor from transferring below this energy level. |
+| `reactivation_threshold` | `10.0` | Sets the minimum received energy required for activation. |
+| `maximum_samples` | `300` | Sets the maximum retained history sample count. |
+| `cluster_direction_gain` | `0.75` | Controls how strongly cluster heading biases member motion. |
+| `cluster_leakage_retention` | `0.65` | Controls the strength of cluster leakage reduction. |
+| `stability_conversion_cost` | `25.0` | Sets the same energy cost for gaining or shedding one stability unit. |
+| `cluster_radius` | `48.0` | Sets the effective spatial range used to identify cluster candidates. |
 
-A Node is most suitable for an initial bond near a preferred fractional energy $\mu$. Its charge-readiness term is:
+### Node State
 
-$$ R_i(t)=\exp\left(-\left(\frac{f_i(t)-\mu}{\tau}\right)^2\right) $$
+| Variable | Type | Interaction |
+|---|---|---|
+| $S_i(t)$ | Intrinsic stability | Fixed for a Node; lower stability increases agitation, leakage, and jitter speed. |
+| $S_i^{\text{eff}}(t)$ | Effective stability | Intrinsic stability modified by energy-stability conversion. |
+| $E_i(t)$ | Energy | Decreases through leakage and conversion; can increase through transfer or stability shedding. |
+| $E_i^{\text{soft}}$ | Soft energy capacity | Caps normal stored energy and provides the maximum transfer or storage bound. |
+| $\mathbf{x}_i(t)$ | Position | Determines spatial encounters and candidate cluster membership. |
+| $\mathbf{v}_i(t)$ | Velocity | Combines Brownian heading and cluster heading; determines the position update. |
+| $A_i(t)$ | Agitation | Equals $1-S_i^{\text{eff}}(t)$ and raises both leakage and jitter speed. |
+| $L_i(t)$ | Leakage | Equals $l_{\min}+A_i(t)l_{\text{unstable}}$ and subtracts from node energy. |
 
-where:
+### Conversion and Cluster Variables
 
-- $\mu\in(0,1)$ is the preferred fractional charge.
-- $\tau>0$ controls how strictly Nodes must remain near $\mu$.
-- $R_i(t)$ approaches $1$ near moderate preferred charge.
-- $R_i(t)$ approaches $0$ near depleted or oversaturated states.
+| Variable | Meaning and interaction |
+|---|---|
+| $k_{S\leftrightarrow E}$ | Symmetric conversion cost. $k_{S\leftrightarrow E}\Delta S$ energy is required to gain $\Delta S$ stability, and the same factor determines energy recovery from shed stability. |
+| $\Delta S_i(t)$ | Stability gained or shed by one conversion check. |
+| $r_{\text{transfer}}$ | Maximum distance for dormant-node recovery. |
+| $r_{\text{cluster}}$ | Effective cluster range; it identifies candidates but does not by itself complete a cluster. |
+| $G_C(t)$ | Remaining cluster stability gap: $G_C(t)=1-S_C^{\text{before}}(t)$. |
+| $S_C(t)$ | Aggregate stability of nearby candidates or a cluster, capped at $1$. |
+| $A_C(t)$ | Cluster agitation: $A_C(t)=1-S_C(t)$. |
+| $L_C(t)$ | Cluster leakage: $l_{\min}+A_C(t)l_{\text{unstable}}$. |
+| $E_C(t)$ | Pooled cluster energy: $\sum_{i\in C(t)}E_i(t)$. |
+| $E_C^{\text{soft}}$ | Pooled cluster capacity: $\sum_{i\in C(t)}E_i^{\text{soft}}$. |
+| $\mathbf{b}_C(t)$ | Stability-weighted aggregate cluster heading. |
 
-The initial pair affinity of Nodes $i$ and $j$ is:
+The main relationships are:
 
-$$ A_{ij}(t)=R_i(t)R_j(t)\left(1-|f_i(t)-f_j(t)|\right)\left(1-|S_i(t)-S_j(t)|\right) $$
+$$
+S_i^{\text{eff}}\uparrow
+\Rightarrow A_i\downarrow
+\Rightarrow L_i\downarrow,\;v_i^{\text{jitter}}\downarrow
+$$
 
-The factors represent:
+$$
+E_i\uparrow
+\Rightarrow \text{energy-to-stability conversion becomes more feasible}
+$$
 
-1. Moderate, usable charge for both Nodes.
-2. Symmetric fractional energy for stable exchange.
-3. Similar stability, preventing strongly agitated Nodes from bonding arbitrarily.
+$$
+S_i^{\text{eff}}\downarrow
+\Rightarrow \text{stability-to-energy conversion becomes more feasible at existing stability headroom}
+$$
 
-An initial bond candidate is accepted when:
+$$
+S_C\uparrow
+\Rightarrow A_C\downarrow
+\Rightarrow L_C\downarrow
+$$
 
-$$ A_{ij}(t)>A_{\text{bond}} $$
-
-where $A_{\text{bond}}\in[0,1]$ is the initial bond-affinity threshold.
-
-Initial bond formation still requires enough energy for both participants:
-
-$$ E_i(t)>B_i(t),\qquad E_j(t)>B_j(t) $$
-
-The stability-dependent formation cost is:
-
-$$ B_i(t)=B_{\max}-S_i(t)(B_{\max}-B_{\min}) $$
-
-with $0\leq B_{\min}<B_{\max}$.
-
-These rules are used only to initiate a True Cluster. Pair affinity does not remain the permanent description of relationships inside an established cluster.
-
-## True Cluster as a Collective Entity
-
-After Nodes enter a True Cluster, they are represented and evaluated as a collective entity. Direct pairwise bonds are not retained as the primary source of cluster identity or affinity. The cluster stores an aggregate affinity value and applies that value consistently to its members.
-
-Operationally, each True Cluster contains:
-
-- cluster identity $C(t)$,
-- the member set currently assigned to that cluster,
-- aggregate fractional energy $f_C(t)$,
-- aggregate stability $S_C(t)$,
-- aggregate affinity $A_C(t)$,
-- cluster position and aggregate velocity,
-- cluster rules that affect the collective rather than isolated pairings.
-
-The aggregate fractional energy of cluster $C$ is:
-
-$$ f_C(t)=\frac{\sum_{i\in C(t)}E_i(t)}{\sum_{i\in C(t)}E_i^{\text{soft}}} $$
-
-The aggregate stability is:
-
-$$ S_C(t)=\frac{1}{|C(t)|}\sum_{i\in C(t)}S_i(t) $$
-
-The cluster charge-readiness term is:
-
-$$ R_C(t)=\exp\left(-\left(\frac{f_C(t)-\mu}{\tau}\right)^2\right) $$
-
-Internal heterogeneity is represented by fractional-energy and stability dispersion:
-
-$$ \sigma_C^f(t)=\sqrt{\frac{1}{|C(t)|}\sum_{i\in C(t)}\left(f_i(t)-f_C(t)\right)^2} $$
-
-$$ \sigma_C^S(t)=\sqrt{\frac{1}{|C(t)|}\sum_{i\in C(t)}\left(S_i(t)-S_C(t)\right)^2} $$
-
-The persistent aggregate cluster affinity is:
-
-$$ A_C(t)=R_C(t)\left(1-\min(1,\sigma_C^f(t))\right)\left(1-\min(1,\sigma_C^S(t))\right) $$
-
-where $A_C(t)\in[0,1]$. A cohesive cluster has similar fractional energy and stability. Greater dispersion reduces collective affinity without requiring specific member-to-member affinity calculations.
-
-The aggregate cluster affinity is recalculated after cluster membership or Node state changes. It is not an average of stored pair affinities.
-
-## Cluster Attachment and Separation
-
-When an external Node $j$ is evaluated for attachment, it is compared with the cluster rather than with one arbitrary member:
-
-$$ \lVert\mathbf{x}_j(t)-\mathbf{x}_C(t)\rVert\leq r_{\text{cluster}} $$
-
-The Node-to-cluster affinity is:
-
-$$ A_{jC}(t)=R_j(t)R_C(t)\left(1-|f_j(t)-f_C(t)|\right)\left(1-|S_j(t)-S_C(t)|\right) $$
-
-Attachment occurs when:
-
-$$ A_{jC}(t)>A_{\text{cluster}} $$
-
-where $A_{\text{cluster}}\in[0,1]$ is the collective attachment threshold.
-
-For cluster-to-cluster attachment, each cluster is represented by its aggregate state:
-
-$$ A_{CD}(t)=R_C(t)R_D(t)\left(1-|f_C(t)-f_D(t)|\right)\left(1-|S_C(t)-S_D(t)|\right) $$
-
-The resulting threshold is $A_{CD}(t)>A_{\text{cluster}}$. The clusters merge by combining their member sets and recomputing $f_C$, $S_C$, dispersion, and $A_C$ for the resulting collective.
-
-## Two-Level Cluster Hierarchy
-
-The system distinguishes persistent True Clusters from temporary Proximity Clusters.
-
-### True Clusters as Free-Floating Units
-
-A True Cluster is a persistent collective of directly connected Nodes that moves as a unit through the substrate. A True Cluster $C(t)$ contains:
-
-- A cluster identity $C$ and a member set containing all active Nodes assigned to that identity.
-- Direct internal bonds $B_C(t)$ among selected member Nodes.
-- A centroid $\mathbf{x}_C(t)$ and an aggregate velocity $\mathbf{v}_C(t)$.
-- Aggregate energy $E_C(t)$, aggregate fractional energy $f_C(t)$, aggregate stability $S_C(t)$, and cluster affinity $A_C(t)$.
-
-The aggregate energy of a True Cluster is:
-
-$$ E_C(t)=\sum_{i\in C(t)}E_i(t) $$
-
-Direct bonds provide the internal support structure of the True Cluster. They allow the member Nodes to share transfer, support, and collective regulation capabilities that an isolated Node does not possess. The bonds do not need to form a complete graph; a small cluster can contain direct edges while some member pairs remain non-neighboring.
-
-Once formed, True Clusters are the primary moving units of the spatial model. Their centroid represents the collective position:
-
-$$ \mathbf{x}_C(t)=\frac{1}{|C(t)|}\sum_{i\in C(t)}\mathbf{x}_i(t) $$
-
-Their aggregate velocity is derived from member velocities using one of the cluster-motion rules defined below. The selected aggregate velocity gives the True Cluster a coherent direction while member-level Brownian steering preserves local variation.
-
-A cluster of only two Nodes is a valid True Cluster. A larger True Cluster can therefore be viewed as a brace or support unit composed of several tightly related Nodes, rather than as a replacement for each member Node.
-
-### Proximity Clusters as Temporary Interaction Neighborhoods
-
-A Proximity Cluster is a temporary spatial grouping used to discover interactions between True Clusters. It is not persistent membership and does not create a direct bond between the True Clusters it contains.
-
-For True Cluster $C(t)$, the proximity neighborhood is:
-
-$$ P_C(t)=\left\{D(t):C(t)\neq D(t),\;\lVert\mathbf{x}_C(t)-\mathbf{x}_D(t)\rVert\leq r_{\text{proximity}}\right\} $$
-
-where $r_{\text{proximity}}>0$ is the maximum distance for observing another True Cluster.
-
-A Proximity Cluster can contain any number of True Clusters located within the same spatial region. It is recalculated at each tick and serves as a candidate set for:
-
-- True Cluster-to-True Cluster attraction or repulsion.
-- Energy exchange or support transfer.
-- Collective bond or merger evaluation.
-- Stability and affinity comparison.
-- Observation of local crowding or sparse regions.
-
-Membership in a Proximity Cluster does not imply that True Clusters share a cluster ID, merge their member sets, or establish direct bonds. Their internal identities remain independent until an explicit attachment rule is accepted.
-
-### Interaction Boundary
-
-True Clusters interact with one another through their Proximity Clusters. The interaction boundary is:
-
-1. Spatial distance identifies candidate True Clusters.
-2. Aggregate position and aggregate velocity describe their collective motion.
-3. Cluster affinity and compatibility determine the strength of interaction.
-4. Only an accepted collective interaction changes bonds or cluster membership.
-
-This hierarchy separates spatial encounter from permanent collective identity. A True Cluster is persistent and directly connected; a Proximity Cluster is temporary and spatially observed.
+Higher energy supports stability conversion, stability reduces motion and leakage, and pooled cluster stability reduces collective leakage. The cluster effective range controls candidate selection, while aggregate stability and conversion feasibility determine whether a cluster is complete.
