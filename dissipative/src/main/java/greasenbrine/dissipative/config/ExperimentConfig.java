@@ -13,13 +13,31 @@ public final class ExperimentConfig {
     public ExperimentConfig() {
         properties = new Properties();
 
-        Path configPath = findConfigPath();
-
-        if (configPath != null) {
-            load(configPath);
+        Path overridePath = findExternalOverride();
+        if (overridePath != null) {
+            load(overridePath);
+        } else {
+            loadResource("/config/V1-Node.ini");
         }
 
         applyDefaults();
+    }
+
+    private void loadResource(String resourceName) {
+        try (InputStream input = ExperimentConfig.class
+                .getResourceAsStream(resourceName)) {
+            if (input == null) {
+                throw new IllegalStateException(
+                        "Could not find packaged experiment configuration: "
+                                + resourceName);
+            }
+            properties.load(input);
+        } catch (IOException exception) {
+            throw new IllegalStateException(
+                    "Could not load packaged experiment configuration: "
+                            + resourceName,
+                    exception);
+        }
     }
 
     private void load(Path configPath) {
@@ -28,34 +46,6 @@ public final class ExperimentConfig {
         } catch (IOException exception) {
             throw new IllegalStateException(
                     "Could not load experiment configuration: " + configPath,
-                    exception);
-        }
-
-        normalizeSectionedKeys(configPath);
-    }
-
-    private void normalizeSectionedKeys(Path configPath) {
-        try {
-            for (String line : Files.readAllLines(configPath)) {
-                String trimmed = line.trim();
-
-                if (trimmed.isEmpty()
-                        || trimmed.startsWith("#")
-                        || trimmed.startsWith(";")
-                        || trimmed.startsWith("[")) {
-                    continue;
-                }
-
-                int separator = trimmed.indexOf('=');
-                if (separator > 0) {
-                    String key = trimmed.substring(0, separator).trim();
-                    String value = trimmed.substring(separator + 1).trim();
-                    properties.setProperty(key, value);
-                }
-            }
-        } catch (IOException exception) {
-            throw new IllegalStateException(
-                    "Could not parse experiment configuration: " + configPath,
                     exception);
         }
     }
@@ -222,23 +212,16 @@ public final class ExperimentConfig {
         return Math.max(0.0, Math.min(1.0, value));
     }
 
-    private Path findConfigPath() {
+    private Path findExternalOverride() {
+        String userDir = System.getProperty("user.dir");
         Path[] candidates = {
-            Paths.get("dissipative", "config", "V1-Node.ini"),
-            Paths.get("config", "V1-Node.ini")
+            Paths.get(userDir, "config", "V1-Node.ini")
         };
 
         for (Path candidate : candidates) {
             if (Files.isRegularFile(candidate)) {
                 return candidate;
             }
-        }
-
-        String userDir = System.getProperty("user.dir");
-        Path configPath = Paths.get(userDir, "V1-Node.ini");
-
-        if (Files.isRegularFile(configPath)) {
-            return configPath;
         }
 
         return null;
