@@ -74,7 +74,7 @@ public class SimulationFrame extends JFrame {
         });
         timer.start();
 
-        setSize(960, 620);
+        setSize(CONFIG.getWidth(), CONFIG.getHeight() + 60);
         setLocationRelativeTo(null);
     }
 

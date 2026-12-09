@@ -10,7 +10,6 @@ import java.util.List;
 import javax.swing.JPanel;
 
 public class NodeFieldPanel extends JPanel {
-    private static final Color NODE = new Color(58, 63, 68);
     private static final Color DORMANT_NODE = new Color(160, 162, 158);
 
     private final NodeSimulation simulation;
@@ -49,9 +48,18 @@ public class NodeFieldPanel extends JPanel {
 
         int x = (int) node.getPosition().getX();
         int y = (int) node.getPosition().getY();
-        int radius = node.isDormant() ? 4 : 6;
+        int radius;
 
-        g.setColor(node.isDormant() ? DORMANT_NODE : NODE);
+        if (node.isDormant()) {
+            radius = 4;
+            g.setColor(DORMANT_NODE);
+        } else {
+            double stability = node.getEffectiveStability();
+            float hue = (float) (0.62 - 0.62 * stability);
+            radius = 5 + (int) Math.round(3 * stability);
+            g.setColor(Color.getHSBColor(hue, 0.58f, 0.72f));
+        }
+
         g.fillOval(x - radius, y - radius, radius * 2, radius * 2);
     }
 }
