@@ -55,6 +55,8 @@ public final class NodeSimulation {
     }
 
     public void update() {
+        applyExternalEnergyGradient();
+
         for (Node node : nodes) {
             node.applyLowEnergyStabilityShedding(
                     config.getDonorFloor());
@@ -106,20 +108,24 @@ public final class NodeSimulation {
         double x = node.getPosition().getX();
         double y = node.getPosition().getY();
 
-        if (x < margin) {
-            x = margin;
-            node.setVelocityX(Math.abs(node.getVelocityX()));
-        } else if (x > width - margin) {
-            x = width - margin;
-            node.setVelocityX(-Math.abs(node.getVelocityX()));
+        while (x < margin || x > width - margin) {
+            if (x < margin) {
+                x = 2 * margin - x;
+                node.setVelocityX(Math.abs(node.getVelocityX()));
+            } else {
+                x = 2 * (width - margin) - x;
+                node.setVelocityX(-Math.abs(node.getVelocityX()));
+            }
         }
 
-        if (y < margin) {
-            y = margin;
-            node.setVelocityY(Math.abs(node.getVelocityY()));
-        } else if (y > height - margin) {
-            y = height - margin;
-            node.setVelocityY(-Math.abs(node.getVelocityY()));
+        while (y < margin || y > height - margin) {
+            if (y < margin) {
+                y = 2 * margin - y;
+                node.setVelocityY(Math.abs(node.getVelocityY()));
+            } else {
+                y = 2 * (height - margin) - y;
+                node.setVelocityY(-Math.abs(node.getVelocityY()));
+            }
         }
 
         node.getPosition().set(x, y);
@@ -308,10 +314,14 @@ public final class NodeSimulation {
 
             for (Node member : component) {
                 member.setClusterMotion(
-                        0.0,
+                        cluster.getLeakageScale(),
                         cluster.getDirectionX(),
                         cluster.getDirectionY(),
-                        config.getClusterDirectionGain());
+                        config.getClusterDirectionGain(),
+                        cluster.getCenterX(),
+                        cluster.getCenterY(),
+                        config.getClusterCenterGain()
+                                * member.getEffectiveStability());
             }
         }
     }
@@ -333,6 +343,34 @@ public final class NodeSimulation {
 
         if (firstRoot != secondRoot) {
             parent.put(secondRoot, firstRoot);
+        }
+    }
+
+    private void applyExternalEnergyGradient() {
+        double gain = config.getExternalEnergyGain();
+        double radius = config.getEnergyGradientRadius();
+
+        if (gain <= 0 || radius <= 0) {
+            return;
+        }
+
+        double centerX = width / 2.0;
+        double centerY = height / 2.0;
+
+        for (Node node : nodes) {
+            if (node.isDormant() || node.getPosition() == null) {
+                continue;
+            }
+
+            double dx = node.getPosition().getX() - centerX;
+            double dy = node.getPosition().getY() - centerY;
+            double normalizedDistanceSquared
+                    = (dx * dx + dy * dy) / (radius * radius);
+            double gradient = Math.exp(-normalizedDistanceSquared);
+
+            node.setEnergy(Math.min(
+                    node.getEnergySoftLimit(),
+                    node.getEnergy() + gain * gradient));
         }
     }
 
