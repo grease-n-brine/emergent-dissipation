@@ -199,7 +199,7 @@ $$E_C(t+1)=\max\left(0,E_C(t)-L_C(t)\right)$$
 
 Cluster heading is stability-weighted:
 
-$$\mathbf{b}_C(t)=\{normalize}\left(\sum_{i\in C(t)}S_i^{\text{eff}}(t)\frac{\mathbf{v}_i(t)}{\lVert\mathbf{v}_i(t)\rVert}\right)$$
+$$\mathbf{b}_C(t)={normalize}\left(\sum_{i\in C(t)}S_i^{\text{eff}}(t)\frac{\mathbf{v}_i(t)}{\lVert\mathbf{v}_i(t)\rVert}\right)$$
 
 A complete cluster persists because it combines stability for lower leakage and pools energy in one collective entity.
 
