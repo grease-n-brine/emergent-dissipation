@@ -181,6 +181,23 @@ public class Node extends Entity {
         return true;
     }
 
+    public void applyLowEnergyStabilityShedding(double energyThreshold) {
+        if (dormant || effectiveStabilityFactor <= stabilityFactor
+                || energy >= energyThreshold
+                || energySoftLimit <= 0
+                || stabilityConversionCost <= 0) {
+            return;
+        }
+
+        double stabilityToShed = Math.min(
+                effectiveStabilityFactor - stabilityFactor,
+                (energySoftLimit - energy) / stabilityConversionCost);
+
+        if (stabilityToShed > 0) {
+            shedStability(stabilityToShed);
+        }
+    }
+
     // boilerplate getters and setters
 
     @Override

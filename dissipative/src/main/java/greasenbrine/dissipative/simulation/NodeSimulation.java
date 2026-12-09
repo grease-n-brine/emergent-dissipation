@@ -1,7 +1,7 @@
 package greasenbrine.dissipative.simulation;
 
 import greasenbrine.dissipative.config.ExperimentConfig;
-import greasenbrine.dissipative.relativity.cluster.TrueCluster;
+import greasenbrine.dissipative.relativity.Cluster;
 import greasenbrine.dissipative.structures.entity.Node;
 import greasenbrine.dissipative.structures.spatial.BiPosition;
 import java.util.ArrayList;
@@ -17,7 +17,7 @@ public final class NodeSimulation {
     private final ExperimentConfig config;
     private final List<Node> nodes;
 
-    private final Map<Long, TrueCluster> clusters;
+    private final Map<Long, Cluster> clusters;
     private long nextClusterID;
 
     private SplittableRandom random;
@@ -55,7 +55,18 @@ public final class NodeSimulation {
     }
 
     public void update() {
+        for (Node node : nodes) {
+            node.applyLowEnergyStabilityShedding(
+                    config.getDonorFloor());
+        }
+
         updateClusters();
+
+        for (Cluster cluster : clusters.values()) {
+            cluster.applyClusterLeakage(
+                    config.getBaseLeakageRate(),
+                    config.getInstabilityLeakageGain());
+        }
 
         for (Node node : nodes) {
             node.update();
@@ -284,7 +295,7 @@ public final class NodeSimulation {
             }
 
             long clusterID = nextClusterID++;
-            TrueCluster cluster = new TrueCluster(clusterID);
+            Cluster cluster = new Cluster(clusterID);
 
             for (Node member : component) {
                 member.setClusterID(clusterID);
@@ -297,7 +308,7 @@ public final class NodeSimulation {
 
             for (Node member : component) {
                 member.setClusterMotion(
-                        cluster.getLeakageScale(),
+                        0.0,
                         cluster.getDirectionX(),
                         cluster.getDirectionY(),
                         config.getClusterDirectionGain());
