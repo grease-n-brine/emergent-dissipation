@@ -2,7 +2,9 @@
 
 > **Project Status: PAUSED.** Simpler, rule-based local and deterministic systems are more interpretable and remain the primary direction for exploration for now in other repositories.
 
-<video src="assets/emergent-dissipation.mp4" controls width="100%"></video>
+![Emergent Dissipation simulation](assets/emergent-dissipation.gif)
+
+[View the MP4 video](assets/emergent-dissipation.mp4)
 
 
 A Java simulation investigating whether stability-dependent leakage, energy-stability conversion, and cluster assembly produce emergent spatial organization.
