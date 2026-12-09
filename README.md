@@ -2,7 +2,7 @@
 
 A Java simulation investigating whether stability-dependent leakage, energy-stability conversion, and cluster assembly produce emergent spatial organization.
 
-The default experiment contains 500 randomly positioned Nodes in a 1200 by 1200 circular field, allowing seeded intrinsic-stability variation to generate diverse local dynamics.
+The default experiment contains 500 randomly positioned Nodes in an 1800 by 1100 field, allowing seeded intrinsic-stability variation to generate diverse local dynamics.
 
 The model is compact:
 
@@ -164,7 +164,7 @@ The centroid attraction direction is:
 $$
 \mathbf{b}_i^{\text{center}}(t)
 =
-{normalize}\left(\mathbf{x}_C(t)-\mathbf{x}_i(t)\right)
+\operatorname{normalize}\left(\mathbf{x}_C(t)-\mathbf{x}_i(t)\right)
 $$
 
 Brownian heading is first combined with centroid attraction using the stability-scaled center gain $g_{\text{center}}S_i^{\text{eff}}(t)$, and the cluster heading is then blended using $g_{\text{cluster}}$. This allows a cluster to gather while retaining seed-dependent Brownian variation:
@@ -288,8 +288,8 @@ The following variables separate experiment configuration from node state and de
 | `name` | `V1-Node` | Identifies the experiment configuration. |
 | `node_count` | `500` | Sets the initial number of Nodes. |
 | `random_seed` | `7302026` | Reproduces seeded positions and steering decisions. |
-| `width` | `1200` | Sets the initial horizontal field extent. |
-| `height` | `1200` | Sets the initial vertical field extent. |
+| `width` | `1800` | Sets the initial horizontal field extent. |
+| `height` | `1100` | Sets the initial vertical field extent. |
 | `initial_energy` | `100` | Sets each Node's initial energy. |
 | `soft_energy_limit` | `100` | Sets each Node's preferred energy bound and maximum normal storage value. |
 | `minimum_stability` | `0.20` | Sets the lowest initially sampled intrinsic stability. |
@@ -372,4 +372,4 @@ Higher energy supports stability conversion, stability reduces motion and leakag
 
 ## Boundary Reflection
 
-The 1200 by 1200 simulation field is circular. A Node crossing the circular boundary is projected back onto the boundary radius, and its velocity is reflected across the local surface normal. This removes rectangular corners and the resulting tendency for Nodes to become trapped along a wall or corner.
+A Node crossing a canvas boundary is mirrored back inside the field, and the corresponding normal velocity component is reversed. The boundary is therefore reflective rather than absorbing or clamping.
