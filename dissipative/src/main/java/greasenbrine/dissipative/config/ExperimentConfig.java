@@ -13,13 +13,31 @@ public final class ExperimentConfig {
     public ExperimentConfig() {
         properties = new Properties();
 
-        Path configPath = findConfigPath();
-
-        if (configPath != null) {
-            load(configPath);
+        Path overridePath = findExternalOverride();
+        if (overridePath != null) {
+            load(overridePath);
+        } else {
+            loadResource("/config/V1-Node.ini");
         }
 
         applyDefaults();
+    }
+
+    private void loadResource(String resourceName) {
+        try (InputStream input = ExperimentConfig.class
+                .getResourceAsStream(resourceName)) {
+            if (input == null) {
+                throw new IllegalStateException(
+                        "Could not find packaged experiment configuration: "
+                                + resourceName);
+            }
+            properties.load(input);
+        } catch (IOException exception) {
+            throw new IllegalStateException(
+                    "Could not load packaged experiment configuration: "
+                            + resourceName,
+                    exception);
+        }
     }
 
     private void load(Path configPath) {
@@ -30,42 +48,14 @@ public final class ExperimentConfig {
                     "Could not load experiment configuration: " + configPath,
                     exception);
         }
-
-        normalizeSectionedKeys(configPath);
-    }
-
-    private void normalizeSectionedKeys(Path configPath) {
-        try {
-            for (String line : Files.readAllLines(configPath)) {
-                String trimmed = line.trim();
-
-                if (trimmed.isEmpty()
-                        || trimmed.startsWith("#")
-                        || trimmed.startsWith(";")
-                        || trimmed.startsWith("[")) {
-                    continue;
-                }
-
-                int separator = trimmed.indexOf('=');
-                if (separator > 0) {
-                    String key = trimmed.substring(0, separator).trim();
-                    String value = trimmed.substring(separator + 1).trim();
-                    properties.setProperty(key, value);
-                }
-            }
-        } catch (IOException exception) {
-            throw new IllegalStateException(
-                    "Could not parse experiment configuration: " + configPath,
-                    exception);
-        }
     }
 
     private void applyDefaults() {
         properties.putIfAbsent("name", "V1-Node");
-        properties.putIfAbsent("node_count", "50");
+        properties.putIfAbsent("node_count", "500");
         properties.putIfAbsent("random_seed", "7302026");
-        properties.putIfAbsent("width", "900");
-        properties.putIfAbsent("height", "560");
+        properties.putIfAbsent("width", "1800");
+        properties.putIfAbsent("height", "1100");
         properties.putIfAbsent("initial_energy", "100");
         properties.putIfAbsent("soft_energy_limit", "100");
         properties.putIfAbsent("minimum_stability", "0.20");
@@ -85,6 +75,9 @@ public final class ExperimentConfig {
         properties.putIfAbsent("cluster_leakage_retention", "0.65");
         properties.putIfAbsent("stability_conversion_cost", "25.0");
         properties.putIfAbsent("cluster_radius", "48.0");
+        properties.putIfAbsent("cluster_center_gain", "0.50");
+        properties.putIfAbsent("external_energy_gain", "0.30");
+        properties.putIfAbsent("energy_gradient_radius", "180.0");
     }
 
     public String getName() {
@@ -92,7 +85,7 @@ public final class ExperimentConfig {
     }
 
     public int getNodeCount() {
-        return getInt("node_count", 50, 1);
+        return getInt("node_count", 500, 1);
     }
 
     public long getRandomSeed() {
@@ -100,11 +93,11 @@ public final class ExperimentConfig {
     }
 
     public int getWidth() {
-        return getInt("width", 900, 1);
+        return getInt("width", 1800, 1);
     }
 
     public int getHeight() {
-        return getInt("height", 560, 1);
+        return getInt("height", 1100, 1);
     }
 
     public double getInitialEnergy() {
@@ -185,6 +178,18 @@ public final class ExperimentConfig {
         return getDouble("cluster_radius", 48.0, 0.0);
     }
 
+    public double getClusterCenterGain() {
+        return getDouble("cluster_center_gain", 0.50, 0.0);
+    }
+
+    public double getExternalEnergyGain() {
+        return getDouble("external_energy_gain", 0.30, 0.0);
+    }
+
+    public double getEnergyGradientRadius() {
+        return getDouble("energy_gradient_radius", 180.0, 0.0);
+    }
+
     private int getInt(String key, int fallback, int minimum) {
         int value;
 
@@ -222,23 +227,16 @@ public final class ExperimentConfig {
         return Math.max(0.0, Math.min(1.0, value));
     }
 
-    private Path findConfigPath() {
+    private Path findExternalOverride() {
+        String userDir = System.getProperty("user.dir");
         Path[] candidates = {
-            Paths.get("dissipative", "config", "V1-Node.ini"),
-            Paths.get("config", "V1-Node.ini")
+            Paths.get(userDir, "config", "V1-Node.ini")
         };
 
         for (Path candidate : candidates) {
             if (Files.isRegularFile(candidate)) {
                 return candidate;
             }
-        }
-
-        String userDir = System.getProperty("user.dir");
-        Path configPath = Paths.get(userDir, "V1-Node.ini");
-
-        if (Files.isRegularFile(configPath)) {
-            return configPath;
         }
 
         return null;

@@ -2,7 +2,9 @@
 
 A Java simulation investigating whether stability-dependent leakage, energy-stability conversion, and cluster assembly produce emergent spatial organization.
 
-The model is intentionally small:
+The default experiment contains 500 randomly positioned Nodes in an 1800 by 1100 field, allowing seeded intrinsic-stability variation to generate diverse local dynamics.
+
+The model is compact:
 
 1. Nodes have intrinsic stability and energy.
 2. Stability determines leakage and motion.
@@ -20,26 +22,39 @@ The system asks whether a limited, deterministic conversion rule can allow clust
 
 Both directions use the same conversion cost. Conversion is expensive, so one stability unit is not freely interchangeable with one energy unit.
 
+## Quick Start
+
+From the repository root, compile every Java source and launch the Swing simulation:
+
+```sh
+rm -rf /tmp/emergent-dissipation-classes
+mkdir -p /tmp/emergent-dissipation-classes
+javac -d /tmp/emergent-dissipation-classes $(find dissipative/src/main/java -name '*.java')
+java -cp /tmp/emergent-dissipation-classes:dissipative/src/main/resources greasenbrine.dissipative.Dissipative
+```
+
+The launch command requires a graphical macOS session. The compiled application loads `dissipative/src/main/resources/config/V1-Node.ini` unless an external `config/V1-Node.ini` override is present in the working directory.
+
 ## Per-Tick Execution Pipeline
 
 ```text
 Configuration
   ↓
-Node state
+Central radial external-energy gradient
   ↓
-Dissipation → remaining energy + dormancy
+Low-energy stability shedding
   ↓
-Conversion check → stability or energy capacity permits exchange
+Cluster identification and feasible stability conversion
   ↓
-Motion → jitter speed + Brownian heading
+Cluster aggregate update + pooled leakage
   ↓
-Spatial update → position + boundary reflection
+Node leakage and dormancy
   ↓
-Dormant recovery → active nodes transfer energy
+Brownian motion + cluster heading + weighted-centroid attraction
   ↓
-Cluster check → aggregate stability reaches 1
+Spatial update + boundary reflection
   ↓
-Cluster update → pooled energy + collective leakage
+Dormant-node energy transfer
 ```
 
 ## Mathematical Definitions
@@ -48,7 +63,7 @@ Cluster update → pooled energy + collective leakage
 
 - **Tick:** one update cycle; state at tick $t$ advances to $t+1$.
 - **Position:** Cartesian position units.
-- **Velocity:** position units per tick.
+- - **Velocity:** position units per tick.
 - **Energy:** arbitrary energy units.
 - **Stability:** dimensionless value in $[0,1]$.
 - **Conversion cost:** energy units per stability unit.
@@ -131,7 +146,48 @@ $$\mathbf{v}_i(t+1)=v_i^{\text{jitter}}(t)\mathbf{b}_i^{\text{Brownian}}(t)$$
 
 $$\mathbf{x}_i(t+1)=\mathbf{x}_i(t)+\mathbf{v}_i(t+1)$$
 
-Movement incurs no additional energy cost. A Node reflects off the simulation boundary by reversing the velocity component normal to the boundary.
+For a complete cluster $C$, the stability-weighted centroid is:
+
+$$
+\mathbf{x}_C(t)=
+\frac{
+\sum_{i\in C(t)}S_i^{\text{eff}}(t)\mathbf{x}_i(t)
+}{
+\sum_{i\in C(t)}S_i^{\text{eff}}(t)
+}
+$$
+
+Each member moves toward this centroid according to `cluster_center_gain`, while effective stability scales its individual attraction. The cluster's aggregate heading and centroid attraction operate as separate biases on seeded Brownian steering.
+
+The centroid attraction direction is:
+
+$$
+\mathbf{b}_i^{\text{center}}(t)
+=
+\operatorname{normalize}\left(\mathbf{x}_C(t)-\mathbf{x}_i(t)\right)
+$$
+
+Brownian heading is first combined with centroid attraction using the stability-scaled center gain $g_{\text{center}}S_i^{\text{eff}}(t)$, and the cluster heading is then blended using $g_{\text{cluster}}$. This allows a cluster to gather while retaining seed-dependent Brownian variation:
+
+$$
+\mathbf{b}_i^{\text{motion}}(t)
+=
+{normalize}\left[
+{normalize}\left(
+\mathbf{b}_i^{\text{Brownian}}(t)
++g_{\text{center}}S_i^{\text{eff}}(t)
+\mathbf{b}_i^{\text{center}}(t)
+\right)
++g_{\text{cluster}}\mathbf{b}_C(t)
+\right]
+$$
+
+$$
+\mathbf{v}_i(t+1)=v_i^{\text{jitter}}(t)
+\mathbf{b}_i^{\text{motion}}(t)
+$$
+
+Movement incurs no additional energy cost.
 
 ### Cluster Formation
 
@@ -199,11 +255,27 @@ $$E_C(t+1)=\max\left(0,E_C(t)-L_C(t)\right)$$
 
 Cluster heading is stability-weighted:
 
-$$\mathbf{b}_C(t)=\{normalize}\left(\sum_{i\in C(t)}S_i^{\text{eff}}(t)\frac{\mathbf{v}_i(t)}{\lVert\mathbf{v}_i(t)\rVert}\right)$$
+$$\mathbf{b}_C(t)={normalize}\left(\sum_{i\in C(t)}S_i^{\text{eff}}(t)\frac{\mathbf{v}_i(t)}{\lVert\mathbf{v}_i(t)\rVert}\right)$$
 
 A complete cluster persists because it combines stability for lower leakage and pools energy in one collective entity.
 
 The cluster mechanism is feasibility-driven. Nearby nodes are candidates, and a complete cluster requires enough stability, enough energy to execute a conversion, and sufficient aggregate capacity.
+
+### External Energy Gradient
+
+The environment supplies additional energy near the canvas center. For a Node position $\mathbf{x}_i$, the central field position is $\mathbf{x}_{source}= (w/2,h/2)$, and the normalized radial gradient is:
+
+$$
+G_i(t)=\exp\left(-\frac{\lVert\mathbf{x}_i(t)-\mathbf{x}_{source}\rVert^2}{r_{gradient}^2}\right)
+$$
+
+Environmental energy is added before node leakage:
+
+$$
+E_i(t)=\min\left(E_i^{\text{soft}},E_i(t)+g_{external}G_i(t)\right)
+$$
+
+Here, $g_{external}$ is the maximum gain at the field center and $r_{gradient}$ determines the distance scale of the gradient.
 
 ## Variable Reference
 
@@ -214,10 +286,10 @@ The following variables separate experiment configuration from node state and de
 | Variable | Default | Role |
 |---|---:|---|
 | `name` | `V1-Node` | Identifies the experiment configuration. |
-| `node_count` | `50` | Sets the initial number of Nodes. |
+| `node_count` | `500` | Sets the initial number of Nodes. |
 | `random_seed` | `7302026` | Reproduces seeded positions and steering decisions. |
-| `width` | `900` | Sets the initial horizontal field extent. |
-| `height` | `560` | Sets the initial vertical field extent. |
+| `width` | `1800` | Sets the initial horizontal field extent. |
+| `height` | `1100` | Sets the initial vertical field extent. |
 | `initial_energy` | `100` | Sets each Node's initial energy. |
 | `soft_energy_limit` | `100` | Sets each Node's preferred energy bound and maximum normal storage value. |
 | `minimum_stability` | `0.20` | Sets the lowest initially sampled intrinsic stability. |
@@ -234,9 +306,12 @@ The following variables separate experiment configuration from node state and de
 | `reactivation_threshold` | `10.0` | Sets the minimum received energy required for activation. |
 | `maximum_samples` | `300` | Sets the maximum retained history sample count. |
 | `cluster_direction_gain` | `0.75` | Controls how strongly cluster heading biases member motion. |
+| `cluster_center_gain` | `0.50` | Controls attraction toward the stability-weighted cluster centroid. |
 | `cluster_leakage_retention` | `0.65` | Controls the strength of cluster leakage reduction. |
 | `stability_conversion_cost` | `25.0` | Sets the same energy cost for gaining or shedding one stability unit. |
 | `cluster_radius` | `48.0` | Sets the effective spatial range used to identify cluster candidates. |
+| `external_energy_gain` | `0.30` | Maximum energy supplied per tick by the central radial gradient. |
+| `energy_gradient_radius` | `180.0` | Controls the spatial falloff of environmental energy around the canvas center. |
 
 ### Node State
 
@@ -247,7 +322,7 @@ The following variables separate experiment configuration from node state and de
 | $E_i(t)$ | Energy | Decreases through leakage and conversion; can increase through transfer or stability shedding. |
 | $E_i^{\text{soft}}$ | Soft energy capacity | Caps normal stored energy and provides the maximum transfer or storage bound. |
 | $\mathbf{x}_i(t)$ | Position | Determines spatial encounters and candidate cluster membership. |
-| $\mathbf{v}_i(t)$ | Velocity | Combines Brownian heading and cluster heading; determines the position update. |
+| $\mathbf{v}_i(t)$ | Velocity | Combines Brownian heading, stability-weighted centroid attraction, and cluster heading; determines the position update. |
 | $A_i(t)$ | Agitation | Equals $1-S_i^{\text{eff}}(t)$ and raises both leakage and jitter speed. |
 | $L_i(t)$ | Leakage | Equals $l_{\min}+A_i(t)l_{\text{unstable}}$ and subtracts from node energy. |
 
@@ -266,6 +341,8 @@ The following variables separate experiment configuration from node state and de
 | $E_C(t)$ | Pooled cluster energy: $\sum_{i\in C(t)}E_i(t)$. |
 | $E_C^{\text{soft}}$ | Pooled cluster capacity: $\sum_{i\in C(t)}E_i^{\text{soft}}$. |
 | $\mathbf{b}_C(t)$ | Stability-weighted aggregate cluster heading. |
+| $\mathbf{x}_C(t)$ | Stability-weighted cluster centroid: $\sum_i S_i^{\text{eff}}\mathbf{x}_i / \sum_i S_i^{\text{eff}}$. |
+| $g_{\text{center}}$ | Cluster-centroid attraction gain; per-member attraction is scaled by effective stability. |
 
 The main relationships are:
 
@@ -292,3 +369,7 @@ S_C\uparrow
 $$
 
 Higher energy supports stability conversion, stability reduces motion and leakage, and pooled cluster stability reduces collective leakage. The cluster effective range controls candidate selection, while aggregate stability and conversion feasibility determine whether a cluster is complete.
+
+## Boundary Reflection
+
+A Node crossing a canvas boundary is mirrored back inside the field, and the corresponding normal velocity component is reversed. The boundary is therefore reflective rather than absorbing or clamping.
