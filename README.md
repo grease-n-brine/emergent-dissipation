@@ -1,30 +1,28 @@
 # Emergent Dissipation: Stability-Modulated Brownian Node Dynamics
 
-A toy simulation in Java studying whether stability-modulated energy leakage, agitation-controlled Brownian motion, dormant-node recovery, and stability-compatible bonds produce emergent spatial organization.
+A toy simulation in Java investigating whether stability-modulated leakage, energy-stability conversion, Brownian motion, dormant-node recovery, and spatial cluster assembly can produce emergent organization.
 
-The model keeps a single causal chain: stability regulates leakage and motion, energy determines survival, position determines encounters, and compatible nodes may form bonds.
+Nodes do not move stability toward arbitrary whole-number states. Intrinsic stability remains fixed. Nodes instead decide whether to contribute, purchase, retain, or shed stability, allowing nearby nodes to assemble clusters whose aggregate stability approaches $1$.
 
 ---
 
 ## Research Thesis
 
-The local rules are intentionally simple. Each node initializes at an intermediate stability value, then spends energy to move toward the nearest whole endpoint, $0$ or $1$. More agitated nodes lose energy and move faster. Active nodes may donate energy to nearby dormant nodes, and compatible nodes may form persistent bonds.
+The local rules are intentionally simple: nodes carry fixed intrinsic stability and movable energy; stability and energy can be exchanged at high cost; nearby nodes can pool stability and energy; and sufficiently stable clusters leak energy more slowly than isolated nodes.
 
-The research question is whether these local rules produce spatial organization that is not apparent from the individual equations.
+The central experiment is whether availability, proximity, willingness, and the energy cost of stability create meaningful structures. The model does not assume that every node is compatible or that every nearby node joins a cluster.
 
 ---
 
 ## Core Mechanics
 
-The model is defined by four forms of state:
+The model has five forms of state:
 
-- **Energy:** determines whether a node is active or dormant.
-- **Stability:** determines leakage, motion speed, and bond compatibility.
-- **Position and velocity:** determine movement and candidate encounters.
-- **Bonds:** represent persistent relationships between compatible nearby nodes.
-- **Clusters:** aggregate bonded nodes into one collective stability and heading state.
-
-The soft energy capacity defines the maximum stored energy and does not control individual motion.
+- **Energy:** determines whether a node remains active and whether it can purchase stability.
+- **Intrinsic stability:** is fixed for a node and measures the stability it can contribute.
+- **Effective stability:** includes purchased stability used by a node or cluster.
+- **Position and velocity:** determine encounters and cluster formation.
+- **Cluster membership:** combines nearby nodes and their available stability and energy.
 
 ## Per-Tick Execution Pipeline
 
@@ -33,64 +31,64 @@ Configuration
   ↓
 Node state
   ↓
-Stability policy   → nearest endpoint + energy cost
+Dissipation policy → intrinsic stability + effective stability
   ↓
-Motion policy      → agitation-controlled speed + heading
+Energy-stability conversion → purchase or shed stability
   ↓
-Spatial update     → position + boundary reflection
+Motion policy → agitation-controlled speed + heading
   ↓
-Interaction policy → dormant-node recovery + pair bonds
+Spatial update → position + boundary reflection
   ↓
-Cluster policy     → pooled energy + weighted heading
+Interaction policy → dormant-node recovery + cluster candidates
+  ↓
+Cluster policy → available stability, pooled energy, and shared leakage
 ```
 
-Dissipation determines survival. Stability quantization determines whether a node spends energy to approach $0$ or $1$. Motion determines exploration. Spatial update determines encounters. Interaction policy applies two local rules: active nodes may revive nearby dormant nodes, and compatible active nodes may form persistent bonds. Cluster policy combines bonded nodes into a collective stability state and a stability-weighted heading.
+Dissipation uses intrinsic and effective stability. Conversion changes stability and energy in opposite directions. Motion determines exploration. Spatial update determines encounters. Interaction policy revives nearby dormant nodes and evaluates cluster candidates. Cluster policy assembles only nodes that are nearby, available, sufficiently energetic, and willing to participate.
 
 # Mathematical Definitions
 
 ## Units and Conventions
 
-The first experiment uses a discrete, bidimensional grid environment.
+The experiment uses a discrete, two-dimensional simulation.
 
-- **Tick:** one update cycle; the state at tick $t$ advances to $t+1$.
-- **Position:** arbitrary Cartesian simulation units, denoted by `position units`.
-- **Distance:** Euclidean position units.
+- **Tick:** one update cycle; state at tick $t$ advances to $t+1$.
+- **Position:** Cartesian position units.
 - **Velocity:** position units per tick.
-- **Energy:** arbitrary internal currency units, denoted by `energy units`.
-- **Leakage:** energy units per tick.
-- **Stability and agitation:** dimensionless values in $[0,1]$.
-- **Stability quantization gain:** dimensionless strength per tick.
-- **Stability quantization cost:** energy units per stability-unit change.
-- **Transfer amount:** energy units per interaction.
-- **Transfer radius:** position units.
-- **Activation and donor thresholds:** energy units.
+- **Energy:** arbitrary energy units.
+- **Stability:** dimensionless values in $[0,1]$ for intrinsic stability.
+- **Purchased stability:** dimensionless stability units retained within a node or cluster.
+- **Transfer radius and cluster radius:** position units.
+- **Energy-to-stability cost:** energy units per stability unit.
+- **Stability-to-energy yield:** energy units per stability unit.
 - **Angles:** radians.
-- **Cluster direction gain:** dimensionless heading weight.
-- **Cluster stability gain:** dimensionless aggregate stability bonus.
-- **Cluster leakage retention:** fraction controlling reduced cluster leakage.
 
 ## Node State
 
 For each active Node $i$ at tick $t$, the state consists of:
 
 - Energy $E_i(t) \geq 0$, measured in energy units.
-- Stability $S_i(t) \in [0,1]$, dimensionless.
-- Soft energy capacity $E_i^{\text{soft}}>0$, used as a maximum reference for transfer and storage.
+- Intrinsic stability $S_i(t) \in [0,1]$, dimensionless and fixed by the node's initial state.
+- Purchased stability $P_i(t) \geq 0$, dimensionless stability acquired through energy conversion.
+- Effective stability $S_i^{\text{eff}}(t)=S_i(t)+P_i(t)$, bounded when used in equations.
+- Soft energy capacity $E_i^{\text{soft}}>0$, used as a storage bound.
 - Position $\mathbf{x}_i(t) \in \mathbb{R}^2$, measured in position units.
 - Velocity $\mathbf{v}_i(t) \in \mathbb{R}^2$, measured in position units per tick.
-- Bond set $N_i(t)$, containing nodes connected to $i$.
+- Cluster membership $C_i(t)$, when the node participates in a cluster.
 
-Agitation is the complement of stability:
+Intrinsic stability does not change toward $0$ or $1$. A node with $S_i=0.17$ remains $0.17$; it can contribute that stability and may also choose to purchase additional stability or shed purchased stability.
 
-$$A_i(t)=1-S_i(t)$$
+Agitation is determined by effective stability:
 
-Agitated nodes expend energy more quickly and use greater jitter speed.
+$$A_i(t)=1-\min\left(1,S_i^{\text{eff}}(t)\right)$$
+
+Purchased stability therefore lowers agitation, leakage, and jitter speed. It has an energy cost and can be converted back into energy when the node chooses to shed it.
 
 ## Existence, Leakage, and Dormancy
 
-For Node $i$, stability defines agitation:
+For Node $i$, effective stability defines agitation:
 
-$$A_i(t)=1-S_i(t)$$
+$$A_i(t)=1-\min\left(1,S_i(t)+P_i(t)\right)$$
 
 Stability-modulated leakage is:
 
@@ -126,7 +124,7 @@ A dormant Node becomes active when its accumulated energy reaches the reactivati
 
 $$E_j(t+1)\geq E_{\text{reactivate}} \Rightarrow j\text{ becomes active}$$
 
-Each Node donates or receives at most once per tick. This rule does not depend on affinity, stability compatibility, or existing bonds. The donor floor prevents an active Node from donating to depletion, and the soft limit prevents a dormant Node from receiving above its capacity.
+Each Node donates or receives at most once per tick. This rule is independent of cluster membership and availability. The donor floor prevents an active Node from donating to depletion, and the soft limit prevents a dormant Node from receiving above its capacity.
 
 ## Brownian Motion
 
@@ -168,102 +166,128 @@ Movement incurs no additional energy cost. A Node reflects off the simulation bo
 
 The Brownian motion remains reproducible by design.
 
-## Pair Compatibility and Bonds
+## Cluster Availability
 
-Pairs within a bonding radius are candidates for a persistent bond.
+A node is eligible for cluster formation when it is active and has sufficient energy to participate. It must also be inside the cluster radius and willing to contribute stability.
 
-A node is eligible to bond only when it is active and has enough energy to participate. The bond decision is otherwise based on stability compatibility:
+Availability is an explicit local state:
 
-$$C_{ij}(t)=1-|S_i(t)-S_j(t)|$$
+$$W_i(t)=1$$
 
-where $C_{ij}(t)\in[0,1]$. Values near $1$ indicate similar stability; values near $0$ indicate strongly different stability.
+when a node participates, and $W_i(t)=0$ when it retains or sheds stability independently. Nodes may change availability as energy or purchased stability changes.
 
-A candidate pair must satisfy:
+A cluster candidate is therefore limited by proximity, availability, energy, and aggregate stability capacity:
 
-$$\lVert\mathbf{x}_i(t)-\mathbf{x}_j(t)\rVert\leq r_{\text{bond}}$$
+$$S_C(t)=\min\left(1,\sum_{i\in C(t)}W_i(t)C_i(t)\right)$$
 
-and:
+No pairwise compatibility score is required. The model combines node contributions directly. Small stability values fill small gaps, while nodes near $1$ can complete a cluster with fewer members.
 
-$$C_{ij}(t)>C_{\text{bond}}$$
+## Energy-Stability Conversion
 
-The pair is accepted only when both nodes are active and remain above the configured minimum participation energy.
+Intrinsic stability $S_i(t)$ is fixed. Purchased stability $P_i(t)$ is additional stability that a node may acquire or shed.
 
-Energy determines whether a node can participate, and stability determines whether the pair is compatible.
+Converting energy into stability is expensive:
 
-## Stability Quantization
+$$\Delta P_i(t)=\frac{\Delta E_i^{E\rightarrow S}(t)}{k_{E\rightarrow S}}$$
 
-Each Node is drawn toward the nearest whole stability value:
+$$E_i(t+1)=E_i(t)-\Delta E_i^{E\rightarrow S}(t)$$
 
-$$T_i(t)=\operatorname{round}(S_i(t))$$
+$$P_i(t+1)=P_i(t)+\Delta P_i(t)$$
 
-where $T_i(t)$ is either $0$ or $1$. The remaining gap is:
+where $k_{E\rightarrow S}>0$ is the energy cost of one stability unit.
 
-$$G_i(t)=|T_i(t)-S_i(t)|$$
+A node may instead shed purchased stability and recover energy:
 
-The Node's fractional energy provides drive:
+$$\Delta E_i^{S\rightarrow E}(t)=k_{S\rightarrow E}\Delta P_i^{\text{shed}}(t)$$
 
-$$D_i(t)=\min\left(1,\frac{E_i(t)}{E_i^{\text{soft}}}\right)$$
+$$P_i(t+1)=P_i(t)-\Delta P_i^{\text{shed}}(t)$$
 
-The proposed stability change is:
+$$E_i(t+1)=\min\left(E_i^{\text{soft}},E_i(t)+\Delta E_i^{S\rightarrow E}(t)\right)$$
 
-$$\Delta S_i(t)=G_i(t)g_{\text{quantize}}D_i(t)$$
+The model is intentionally asymmetric:
 
-where $g_{\text{quantize}}>0$ controls quantization strength. The change is bounded by the available gap and the energy required to realize it:
+$$k_{E\rightarrow S}>k_{S\rightarrow E}$$
 
-$$\Delta S_i(t)=\min\left(G_i(t),\frac{E_i(t)}{c_{\text{quantize}}},G_i(t)g_{\text{quantize}}D_i(t)\right)$$
+Purchasing stability costs more energy than shedding stability recovers. This is a dissipative conversion and preserves energy as a limiting resource.
 
-The cost is:
+## Cluster Formation
 
-$$C_i^{\text{quantize}}(t)=c_{\text{quantize}}\Delta S_i(t)$$
+A cluster candidate contains active nodes within a cluster radius:
 
-The stability update is:
+$$\lVert\mathbf{x}_i(t)-\mathbf{x}_j(t)\rVert\leq r_{\text{cluster}}$$
 
-$$S_i(t+1)=S_i(t)+\operatorname{sign}(T_i(t)-S_i(t))\Delta S_i(t)$$
+A node may participate only when it is active, has enough energy, is available, and is willing to contribute stability.
 
-$$E_i(t+1)=E_i(t)-C_i^{\text{quantize}}(t)$$
+Each available node contributes intrinsic stability and, if purchased, stability it has reserved for the cluster:
 
-A node is allowed to become exactly $0$ or $1$. Stability then remains at that endpoint without further quantization cost.
+$$C_i(t)=S_i(t)+P_i^{C}(t)$$
 
-Nodes that remain fractional do not attain a whole-number endpoint. Their fractional stability can still match nearby nodes through the stability compatibility score, allowing them to participate in bonds while the endpoint nodes act as more stable, lower-agitation anchors.
+For candidate cluster $C$, aggregate stability is:
+
+$$S_C(t)=\min\left(1,\sum_{i\in C(t)}C_i(t)\right)$$
+
+Thus, nodes with stability $0.17$ and $0.83$ combine directly toward a complete cluster:
+
+$$0.17+0.83=1$$
+
+Fractional stability can fill only the remaining gap:
+
+$$C_i^{\text{accepted}}(t)=\min\left(C_i(t),1-S_C^{\text{before}}(t)\right)$$
+
+A cluster reaches its complete state when:
+
+$$S_C(t)=1$$
+
+An incomplete cluster may contain nodes whose stability sum is below $1$. Radius, availability, energy, and willingness determine which nodes enter before the aggregate is complete.
+
+A node that chooses to retain stability can remain outside the cluster. A node that has purchased stability can contribute it, while a node that sheds purchased stability reduces its cluster contribution and converts stability back into energy.
 
 # Interaction and Recovery
 
 Dormant-node recovery is implemented as direct node-to-node energy transfer. It requires proximity, a donor floor, and a recipient activation threshold.
 
-A persistent bond requires proximity, participation energy, and stability compatibility. Compatible bonded nodes form a cluster with aggregate stability, pooled energy, and a stability-weighted heading.
+A cluster requires proximity, participation energy, availability, willingness, and remaining stability capacity. Nodes contribute intrinsic and purchased stability directly.
 
-The complete cycle is: dissipation creates scarcity, motion creates encounters, energy transfer restores activity, compatible proximity creates bonds, and pooled cluster energy reduces collective leakage.
+The complete cycle is: dissipation creates scarcity, motion creates encounters, energy transfer restores activity, nearby nodes contribute stability, and clusters pool energy and reduce collective leakage.
 
 ## Cluster Dynamics
 
-A cluster is a persistent component formed by compatible bonded nodes. It has a member set, aggregate stability, total energy, and a collective heading.
+A cluster is a persistent set of nearby nodes that contribute stability and pool energy. It acts as one collective entity rather than as a separate sum of independently leaking nodes.
 
-The stability-weighted cluster stability is:
+Cluster aggregate energy is:
 
-$$S_C(t)=\frac{\sum_{i\in C(t)}S_i(t)^2}{\sum_{i\in C(t)}S_i(t)}$$
+$$E_C(t)=\sum_{i\in C(t)}E_i(t)$$
 
-The pooled fractional energy of the cluster is:
+Cluster soft capacity is:
 
-$$f_C(t)=\frac{\sum_{i\in C(t)}E_i(t)}{\sum_{i\in C(t)}E_i^{\text{soft}}}$$
+$$E_C^{\text{soft}}(t)=\sum_{i\in C(t)}E_i^{\text{soft}}$$
 
-Pooled energy raises effective cluster stability:
+Cluster aggregate stability is the sum of accepted node contributions, capped at $1$:
 
-$$S_C^{\text{eff}}(t)=\min\left(1,S_C(t)+g_C f_C(t)\right)$$
+$$S_C(t)=\min\left(1,\sum_{i\in C(t)}C_i(t)\right)$$
 
-where $g_C$ controls the aggregate-energy benefit.
+Cluster agitation is:
 
-The cluster member leakage scale is:
+$$A_C(t)=1-S_C(t)$$
 
-$$m_C(t)=\max\left(m_{\min},1-r_C S_C^{\text{eff}}(t)\right)$$
+The complete-cluster leakage is:
 
-where $r_C$ is the cluster leakage-retention gain and $m_{\min}$ prevents cluster leakage from reaching zero. Each member $i$ therefore incurs:
+$$L_C(t)=l_{\min}+A_C(t)l_{\text{unstable}}$$
 
-$$L_i^{C}(t)=m_C(t)L_i(t)$$
+A complete cluster with $S_C=1$ incurs only baseline leakage. An incomplete cluster incurs additional agitation leakage, but less than the sum of independent node leakage.
 
-Cluster heading is the stability-weighted average of member velocity directions:
+Cluster energy is updated once:
 
-$$\mathbf{b}_C(t)=\operatorname{normalize}\left(\sum_{i\in C(t)}S_i(t)rac{\mathbf{v}_i(t)}{\lVert\mathbf{v}_i(t)\rVert}\right)$$
+$$E_C(t+1)=\max\left(0,E_C(t)-L_C(t)\right)$$
 
-Members blend this collective heading with their seeded Brownian heading. The blend gain is $g_{C}^{\text{direction}}$; larger values make stable-cluster members follow the collective direction more strongly.
+If $E_C(t+1)=0$, the cluster becomes inactive and cannot move or form candidates until its member energies are replenished. Dormancy is not a claim that every contributing node became individually depleted; the cluster pool is depleted collectively.
 
-This gives clusters a reason to persist: pooled energy increases effective stability, effective stability reduces leakage, and stability-weighted heading gives the cluster a coherent direction.
+Cluster heading is stability-weighted:
+
+$$\mathbf{b}_C(t)=\operatorname{normalize}\left(\sum_{i\in C(t)}C_i(t)\frac{\mathbf{v}_i(t)}{\lVert\mathbf{v}_i(t)\rVert}\right)$$
+
+Members blend this collective heading with their seeded Brownian heading. A node contributes more strongly to cluster direction when its accepted stability contribution is larger.
+
+Cluster membership is recalculated from radius, availability, energy, and willingness. A node can remain in no cluster, contribute only its intrinsic stability, purchase stability for a cluster, or shed purchased stability and return energy to the system.
+
+A complete cluster has an explicit advantage: total energy is held in one pool and the cluster leaks at the lowest stability-modulated rate. This is the reason clusters can persist longer than isolated nodes.
