@@ -32,6 +32,9 @@ public class Node extends Entity {
     private double clusterDirectionX;
     private double clusterDirectionY;
     private double clusterDirectionGain;
+    private double clusterCenterX;
+    private double clusterCenterY;
+    private double clusterCenterGain;
 
     public Node() {
         steeringSeed = 0L;
@@ -60,7 +63,20 @@ public class Node extends Entity {
         }
 
         double jitterSpeed = getJitterSpeed();
-        double[] direction = steering.getDirection(velocityX, velocityY);
+        double[] direction;
+
+        if (clusterCenterGain > 0 && position != null) {
+            double attractionX = clusterCenterX - position.getX();
+            double attractionY = clusterCenterY - position.getY();
+            direction = steering.getDirectionWithAttraction(
+                    velocityX,
+                    velocityY,
+                    attractionX,
+                    attractionY,
+                    clusterCenterGain);
+        } else {
+            direction = steering.getDirection(velocityX, velocityY);
+        }
 
         double clusterMagnitude = Math.hypot(clusterDirectionX,
                                              clusterDirectionY);
@@ -79,8 +95,16 @@ public class Node extends Entity {
             }
         }
 
-        velocityX = direction[0] * jitterSpeed;
-        velocityY = direction[1] * jitterSpeed;
+        double centerAttractionX = 0;
+        double centerAttractionY = 0;
+        double centerMagnitude = Math.hypot(clusterCenterX, clusterCenterY);
+        if (centerMagnitude > 0 && clusterCenterGain > 0) {
+            centerAttractionX = clusterCenterGain * clusterCenterX / centerMagnitude;
+            centerAttractionY = clusterCenterGain * clusterCenterY / centerMagnitude;
+        }
+
+        velocityX = (direction[0] + centerAttractionX) * jitterSpeed;
+        velocityY = (direction[1] + centerAttractionY) * jitterSpeed;
 
         position.setX(position.getX() + velocityX);
         position.setY(position.getY() + velocityY);
@@ -106,6 +130,10 @@ public class Node extends Entity {
         nodeDict.put("steeringSeed", steeringSeed);
         nodeDict.put("maximumTurnAngle", maximumTurnAngle);
         nodeDict.put("dormant", dormant);
+        nodeDict.put("clusterDirectionGain", clusterDirectionGain);
+        nodeDict.put("clusterCenterX", clusterCenterX);
+        nodeDict.put("clusterCenterY", clusterCenterY);
+        nodeDict.put("clusterCenterGain", clusterCenterGain);
 
         return nodeDict;
     }
@@ -370,14 +398,21 @@ public class Node extends Entity {
     public void setClusterMotion(double leakageScale,
                                  double directionX,
                                  double directionY,
-                                 double directionGain) {
+                                 double directionGain,
+                                 double centerX,
+                                 double centerY,
+                                 double centerGain) {
         assert leakageScale >= 0 : "Cluster leakage scale must be non-negative";
         assert directionGain >= 0 : "Cluster direction gain must be non-negative";
+        assert centerGain >= 0 : "Cluster center gain must be non-negative";
 
         clusterLeakageScale = leakageScale;
         clusterDirectionX = directionX;
         clusterDirectionY = directionY;
         clusterDirectionGain = directionGain;
+        clusterCenterX = centerX;
+        clusterCenterY = centerY;
+        clusterCenterGain = centerGain;
     }
 
     public void clearClusterMotion() {
@@ -385,5 +420,8 @@ public class Node extends Entity {
         clusterDirectionX = 0;
         clusterDirectionY = 0;
         clusterDirectionGain = 0;
+        clusterCenterX = 0;
+        clusterCenterY = 0;
+        clusterCenterGain = 0;
     }
 }
