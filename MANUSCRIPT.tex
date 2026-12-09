@@ -27,7 +27,7 @@
 % to the constructions document class:
 \DocumentMetadata{lang=en-US,pdfversion=2.0,testphase={phase-III,table}}
 \documentclass[]{constructions}
-\hypersetup{pdftitle={Constructing a paper: The article template for Constructions},pdfauthor={Some Author, Another Author and Yet Another Author}}
+\hypersetup{pdftitle={Emergent Dissipation: Stability-Modulated Brownian Node Dynamics},pdfauthor={Project Author}}
 
 
 % For the **running head**, please enter a 
@@ -39,12 +39,12 @@
 % affiliations is to be entered below (see
 % "Insert title and author/s").
 
-\fancyhead[LO]{Author 1 \& Author 2}
-\fancyhead[RE]{Short title}
+\fancyhead[LO]{Emergent Dissipation}
+\fancyhead[RE]{Stability-Modulated Node Dynamics}
 \fancyhead[RO, LE]{\thepage}
 
 % Please enter the corresponding author(s) here:
-\newcommand{\correspondingauthor}{Random Author, University of Somewhere, random.author@uni-somewhere.edu}
+\newcommand{\correspondingauthor}{[Corresponding author and contact information]}
 
 
 % if you want to customize the
@@ -85,173 +85,166 @@
 
 \vspace{30pt}
 \begin{center}
-    \LARGE\headingfont{\textbf{Constructing a paper: \linebreak The article template for "Constructions"}}
+    \LARGE\headingfont{\textbf{Emergent Dissipation: \linebreak Stability-Modulated Brownian Node Dynamics}}
 \end{center}
 
 \begin{center}
 \vspace{4pt}
 \large
-    Some Author\textsuperscript{1}, Another Author\textsuperscript{2} \& Yet Another Author\textsuperscript{2}
-    
+    \textsuperscript{[Author]} 
 \small
-   \textsuperscript{1} University of Somewhere \textsuperscript{2} Random University 
-
+   \textsuperscript{[Affiliation]} 
 \end{center}
-
-
 
 \begin{small}
 \begin{center}
 \vspace{9pt}
-\textbf{Abstract}    
+\textbf{Abstract}
 \end{center}
 
 \begin{adjustwidth}{20pt}{20pt}
-\small \noindent This is the article template for the journal ``Constructions". Its goal is to make it as easy as possible for authors to typeset their papers in \LaTeX. For users with limited \LaTeX \  experience, we recommend using Overleaf (\url{https://www.overleaf.com}). To start working on your paper in Overleaf, just make a copy of this template and replace the text of this tutorial by the text of your paper.
+\small \noindent This study introduces Emergent Dissipation, a discrete stochastic simulation in which nodes convert energy, stability, spatial motion, dormant recovery, and cluster assembly into coupled local dynamics. Each node has fixed intrinsic stability and movable energy. Stability modulates leakage and Brownian motion, while nodes can transfer energy to dormant neighbors and convert effective stability and energy through symmetric, expensive feasibility checks. Nearby nodes whose aggregate stability reaches one form a complete cluster. Cluster members pool energy and leak as a collective entity. The research thesis is that simple local rules involving scarcity, conversion, and spatial encounter can produce mesoscale organization that is not apparent from the node-level equations alone. This manuscript documents the model, formalizes its main hypotheses, and defines the observational and analytical outputs required to evaluate emergence.
 \end{adjustwidth}
-
-
 \end{small}
 
 
 
 
 \vspace{10pt}
-\section{Basics}\label{Sec:Introduction}
-``Constructions" is a platinum open-access journal: We do not charge author processing fees, and we do not pursue any commercial interests. However, this also means that the journal is run on a voluntary basis, and we do not have money to pay professional typesetters. We therefore have to ask the authors to do the typesetting of their papers. To facilitate this task as much as possible, we provide this \LaTeX \ template. Just open the template in the \LaTeX \  editor of your choice and start working in the document main.tex by replacing the text of this short tutorial with the text of your own paper. You can just work as would in a simple text editor; if you have never worked with \LaTeX, there are a few commands you should know:
+\section{Introduction}\label{sec:introduction}
 
-\begin{itemize}
-    \item If you want to use \textit{italics}, you have to wrap the text to be italicized in the command \verb!\textit{...}!
-    \item If you want to use \textbf{boldface}, use the command \verb!\textbf{...}!
-    \item For adding `single' and ``double" quotes, please use a single or double grave accent (\verb!`! or \verb!``!) for opening the quote and the apostrophe \verb!'! or the regular double quote \verb!"! to close it.
-    \item To start a new \textbf{section}, use \verb!\section{...}! If the section should not be numbered (which is usually the case for Acknowledgment sections and the references), add an asterisk: \verb!\section*{...}!
-    \item Optionally you can add a label to the section using \verb!\label! and then refer to it using the \verb!\ref! command, e.g. \\ \verb!\section{Linguistic examples} \label{sec:linguex}! \\ assigns the label \textit{linguex} to Section \ref{sec:linguex}, and \verb!\ref{sec:linguex}! will show up as \ref{sec:linguex}.
-    \item If you want to make a bulletpoint list like the one you're reading right now, use:
-    \begin{verbatim}
-        \begin{itemize}
-            \item first item
-            \item second item
-            \item etc.
-        \end{itemize}
-    \end{verbatim}
-    \item For linguistic examples, see below.
-    \item Footnotes can be inserted using \verb!\footnote{...}!.\footnote{Duh!}
-    \item \LaTeX \ hyphenates automatically, and usually the hyphenation feature is pretty good. If you want to override the default hyphenation of a word, add it to the \verb!\hyphenation{}!\ word list towards the beginning of the main.tex document -- that's what I've done for the word \textit{numb-ered} a few bulletpoints above (just for expository reasons of course, not because I want to change English hyphenation rules...). If you have very long words, we recommend to insert a \textbf{soft hyphen}, i.e. a hyphen that is not shown unless there is a line break, as\-in\-this\-very\-long\-word. You can insert a soft hyphen by typing \verb!\-!, e.g. \verb!hy\-phe\-na\-tion!.
-    
-\end{itemize}
+Emergent systems are difficult to characterize when collective organization is produced by simple local interactions. Emergent Dissipation examines this problem in a two-dimensional node system with fixed stability, recoverable energy, stochastic motion, spatial encounter, and cluster formation. The project asks whether a small set of coupled mechanisms can generate persistent spatial or energetic structures without prescribing those structures in advance.
 
+The simulation distinguishes intrinsic stability from effective stability. Intrinsic stability remains fixed and controls a node's baseline response to dissipation. Effective stability can change through energy-stability conversion. The node uses effective stability to determine agitation, leakage, and motion. Energy determines whether the node remains active and whether conversion or transfer is feasible.
 
-\section{Linguistic examples} \label{sec:linguex}
+\section{Research Thesis}\label{sec:thesis}
 
-For linguistic examples, we use the ``linguex" package. The package is relatively easy to use, see the manual for examples: \url{https://ftp.rrze.uni-erlangen.de/ctan/macros/latex/contrib/linguex/doc/linguex-doc.pdf}. Just insert \verb!\ex.! to start an example, and use \verb!\\! for line breaks. You can refer to examples like example \ref{ex:myExample} below by adding labels to the individual examples using the \verb!\label{...}! command and referring to the label you chose via \verb!\ref{the_label}!. In this way, you can also refer to sub-examples like \ref{ex:myExamplea} and \ref{ex:myExampleb}.
- 
-\ex. \label{ex:myExample}
- \ag. \textit{Das} \textit{ist} \textit{ein} \textit{Beispiel}. \\
-  This is an example. \\
-  `This is an example.' \label{ex:myExamplea}
-  \bg. \textit{Ein} \textit{Beispiel} \textit{ist} \textit{das}. \\
-  an example is this \\
-  `This is an example.' \label{ex:myExampleb}
+The central thesis is that emergent organization will result from three coupled pressures:
 
+\begin{enumerate}
+    \item \textbf{Dissipation pressure:} stability-dependent leakage reduces node energy at different rates.
+    \item \textbf{Conversion pressure:} energy and stability can be exchanged symmetrically at an expensive cost.
+    \item \textbf{Collective pressure:} nearby nodes can pool stability and energy when their combined stability reaches one.
+\end{enumerate}
 
-\section{Figures}
+The model does not assume a preferred spatial pattern or impose global clustering. A cluster becomes complete only when an effective-range candidate set has aggregate stability greater than or equal to one and the associated conversions remain feasible.
 
-Inserting figures is easy, while it can be a bit harder to place them where you would like to see them. The \href{https://www.overleaf.com/learn/latex/Inserting_Images}{Overleaf tutorial} provides a good starter. Usually you can just work with the code in this template. Please make sure that you have high-resolution figures (at least 300 dpi). Like the linguistic examples discussed above, you can label figures and then refer to them using \verb!\ref{the_label}! or, if you want to add the word ``Figure" (or ``Table", in the case of tables) automatically, \verb!\autoref{the_label}!.
+\section{Model Scope}\label{sec:model-scope}
 
+The first experiment includes node leakage, dormancy, dormant-node recovery, Brownian steering, wall reflection, stability-energy conversion, and collective cluster leakage. Nodes move independently unless included in a cluster. Cluster formation is spatially bounded by an effective range, while final membership depends on aggregate stability and conversion feasibility.
 
-% Supply a meaningful alt description in the includegraphics options.
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=\textwidth,alt={Two line charts compare overspecified items across generations zero to five. Complex conditions rise to about 16 in both datasets; simple conditions rise to about 10 in the full dataset and 8 in the expressive subset. Vertical error bars are shown.}]{Figures/Figure2.png}
-    \caption{A sample figure}
-    \label{fig:my_first_figure}
-\end{figure}
+The experiment does not define a pairwise affinity model, complete graph, external energy injection, or unbounded cluster hierarchy. These features are outside the present model because they would obscure the relationship between fixed stability, movable energy, conversion feasibility, and collective persistence.
 
-\noindent The \href{https://ftp.tu-chemnitz.de/pub/tex/macros/latex/contrib/float/float.pdf}{float package} can be used to customize the position of figures and tables. For example, \autoref{fig:my_first_figure} and \autoref{fig:my_second_figure} are forced to appear at a specific position in the text using the \verb![H]! command. If there is no reason to position a figure or table at a specific point in the text, you can also use a less strict configuration and let \LaTeX \  choose the position automatically. If you use \verb![H]! and start a new paragraph afterwards, please make sure to start the paragraph with the command \verb!\noindent! to avoid indentation.
+\section{Hypotheses}\label{sec:hypotheses}
 
-% Supply a meaningful alt description in the includegraphics options.
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth,alt={Scatterplot of standardized father and son heights with an upward-sloping fitted line. A red square marks the origin and a dashed vertical line marks zero father height.}]{Figures/fathersandsons4.png}
-    \caption{Another sample figure}
-    \label{fig:my_second_figure}
-\end{figure}
+\begin{enumerate}
+    \item Highly stable nodes will remain active longer and move more slowly than highly agitated nodes.
+    \item Nodes will experience heterogeneous trajectories because the seeded Brownian heading, fixed stability, and stability-dependent leakage are sampled and applied locally.
+    \item Dormant-node recovery will preserve some low-energy nodes and reduce the effective extinction rate under sufficiently dense spatial encounters.
+    \item Feasible stability-energy conversions will increase the frequency of complete clusters when candidate nodes have compatible aggregate stability and sufficient energy capacity.
+    \item Complete clusters will retain pooled energy longer than the corresponding independently operating nodes because aggregate stability reduces cluster leakage.
+    \item Spatial cluster persistence will depend on the effective range, conversion cost, transfer rules, and the distribution of intrinsic stability.
+\end{enumerate}
 
-\subsection*{Reusing figures} \label{sec:reusing}
+\section{Node Dynamics}\label{sec:node-dynamics}
 
-If you reuse figures from published work, including your own, please make sure that you are allowed to do so. In most cases, you will need to obtain written permission from the copyright holder (usually the publisher) to re-use figures, unless the original paper has been published under an open license such as CC-BY. We generally recommend to double-check if re-using the figure is actually necessary. If it is, please make sure to obtain written permission for re-using the figure. When re-using figures that cannot be published under a creative commons license, please add a short statement to the license information at the bottom of the paper, e.g. ``Figure x from Author (Year: page), re-used by permission from Calisota University Press, is excluded from this license."
+Let $S_i(t)\in[0,1]$ denote intrinsic stability, $S_i^{\mathrm{eff}}(t)$ effective stability, $E_i(t)$ energy, $\mathbf{x}_i(t)$ position, and $\mathbf{v}_i(t)$ velocity. Agitation is
 
+\[
+A_i(t)=1-S_i^{\mathrm{eff}}(t).
+\]
 
-\section{Tables}
+The node leakage per tick is
 
-Adding tables is, admittedly, one of the more challenging aspects of \LaTeX \ typesetting. Luckily, there are a few resources that help you generate tables, such as \url{https://www.tablesgenerator.com/}. 
+\[
+L_i(t)=l_{\min}+A_i(t)l_{\mathrm{unstable}},
+\]
 
-\begin{table}[H]
-    % Place TableAlt immediately before tabularx; it is not printed.
-    \TableAlt{Two columns and two rows of illustrative text, without header cells.}
-    \sffamily \begin{tabularx}{\textwidth}{ | L | L | }
-    \hline
-         bla & blubb  \\
-         \hline
-         blah & blub \\
-         \hline
-    \end{tabularx}
-    \caption{A very simple table}
-    \label{tab:my_first_table}
-\end{table}
+and energy is updated by
 
-\noindent We recommend to use the \href{https://ctan.org/search?phrase=tabularx}{tabularx} package, which is a bit more complicated to use than the normal ``tabular" environment, but it gives you more flexibility in customizing the tables, and makes it easier to print it in text width. In the constructions.cls file, we have defined the column types L (left-aligned), C (centered), and R (right-aligned) so you don't have to use the full commands that tabularx usually requires. In the simplest case, therefore, constructing a table is as easy as in the source code of \autoref{tab:my_first_table}. For more elaborate tables in which some rows and columns are merged, check the source code of \autoref{tab:my_complicated_table}.
+\[
+E_i(t+1)=\max\left(0,E_i(t)-L_i(t)\right).
+\]
 
+A node that reaches zero energy becomes dormant. It retains its position and zeroes its velocity. An active node can donate energy to a dormant node within the transfer range if the donor remains above its configured donor floor.
 
-\begin{table}[H]
-    
-    \TableAlt{Three-column example with a shaded header row and merged cells spanning two and three columns.}
-    % Identify the first row as column headers.
-    \tagpdfsetup{table/header-rows={1}}
-    \begin{tabularx}{1\textwidth}{| L | L |R |}
-    \hline
-         \rowcolor[gray]{.9} Col1 & Col2 & Col3 \\
-        \hline
-        blubb &  blibb & 2 \\
-        \hline
-        \multicolumn{2}{|>{\hsize=\dimexpr2\hsize+2\tabcolsep+1\arrayrulewidth\raggedright\relax}X |}{ Lorem ipsum dolor sit amet, } & bla\\\hline
-        \rowcolor[gray]{.8} \multicolumn{3}{|>{\hsize=\dimexpr3\hsize+4\tabcolsep+2\arrayrulewidth\centering\relax}X |}{ Lorem ipsum dolor sit amet, }\\
-        \hline
-        
-bla & blabb & 22 \\
-\hline
-    \end{tabularx}
-    \caption{A more complicated table}
-    \label{tab:my_complicated_table}
-\end{table}
+Jitter speed is a direct function of effective agitation:
 
-\normalfont
+\[
+v_i^{\mathrm{jitter}}(t)=\min\left(v_{\max},v_{\mathrm{base}}+A_i(t)g_{\mathrm{motion}}\right).
+\]
 
-\section{Special characters}
+At each tick, a seeded angular perturbation is sampled from $U(-\theta_{\max},\theta_{\max})$ and added to the current heading. The resulting unit direction $\mathbf{b}_i(t)$ determines the new velocity and position:
 
-From 2025 onwards, \textit{Constructions} uses the open font \href{https://software.sil.org/charis/}{Charis SIL} by default, which supports a broad array of Unicode characters. With the \verb!\symbol{...}! command, you can easily add more Unicode characters using a font of your choice, e.g. \verb!{\fontspec{DejaVuSans.ttf}\symbol{"2665}}! will be displayed as {\fontspec{DejaVuSans.ttf}\symbol{"2665}}. 
+\[
+\mathbf{v}_i(t+1)=v_i^{\mathrm{jitter}}(t)\mathbf{b}_i(t),
+\qquad
+\mathbf{x}_i(t+1)=\mathbf{x}_i(t)+\mathbf{v}_i(t+1).
+\]
 
-\section{Citations and references}
+\section{Stability-Energy Conversion}\label{sec:conversion}
 
-``Constructions" follows the \href{https://www.linguisticsociety.org/resource/unified-style-sheet}{Unified Style Sheet for Linguistics Journals}. Working with \LaTeX \  and biblatex with Biber, you don't have to do the formatting manually, though. All references you cite should be in the bibliography.bib file in BibTeX format. We strongly recommend using a reference manager like \href{https://www.zotero.org/}{Zotero}. Zotero allows you to copy and paste entries in BibTeX format, thus making it much easier to work with \LaTeX. 
+Conversions preserve a symmetric unit cost $k_{S\leftrightarrow E}$. A node can shed stability $\Delta S_i(t)>0$ and gain energy according to
 
-For inserting citations, use \LaTeX's citation syntax:
+\[
+S_i^{\mathrm{eff}}(t+1)=S_i^{\mathrm{eff}}(t)-\Delta S_i(t),
+\]
 
-\begin{itemize}
-    \item Use \verb!\citep{...}! for inserting citations in parentheses, e.g. \citep{Example2}.
-    \item Use \verb!\citet{...}! to insert citations in the format Author/s (Year), as in \citet{Example2}.
-    \item Use \verb!\citeauthor{...}! and \verb!\citeyear{...}! if you just want to cite the author or the year, without parentheses. This can be helpful if you cite something within parentheses (as in this example, see \citeauthor{Example1} \citeyear{Example1}).
-    \item If you want to use a possessive 's in references, you can use the custom command \verb!\citegen{...}! defined in the constructions.cls file, as in: \citegen{Example1} definition of constructions.
-\end{itemize}
+\[
+E_i(t+1)=\min\left(E_i^{\mathrm{soft}},E_i(t)+k_{S\leftrightarrow E}\Delta S_i(t)\right).
+\]
 
-\subsection*{Troubleshooting}
+A node can spend energy to gain stability according to
 
-If there are problems with the bibliography, this can have several reasons:
+\[
+\Delta S_i(t)=\frac{\Delta E_i(t)}{k_{S\leftrightarrow E}},
+\]
 
-\begin{itemize}
-    \item Biblatex supports both the year field and the date field (for example, date = {2023-05-01}). Do not rename valid date fields.
-    \item If you want to keep sentence-internal capitals in bibliography titles (e.g. when quoting German titles, such as \citeauthor{Example3} \citeyear{Example3}), make sure that the relevant words are enclosed in curly brackets. If you export the BibTeX entries from Zotero, you usually won't have to worry because it does so automatically.
-\end{itemize}
+\[
+S_i^{\mathrm{eff}}(t+1)=\min\left(1,S_i^{\mathrm{eff}}(t)+\Delta S_i(t)\right),
+\qquad
+E_i(t+1)=E_i(t)-\Delta E_i(t).
+\]
+
+A conversion is feasible only when the node has sufficient stability, sufficient energy, or sufficient soft-capacity headroom for the selected direction. The conversion cost is therefore a barrier rather than an infinite resource pump.
+
+\section{Cluster Formation}\label{sec:cluster-formation}
+
+Nodes within the cluster effective range $r_{\mathrm{cluster}}$ form candidate sets. Membership is then evaluated by aggregate effective stability and conversion feasibility. A candidate set is complete when
+
+\[
+S_C(t)=\sum_{i\in C(t)}S_i^{\mathrm{eff}}(t)\geq1.
+\]
+
+A nearby node may purchase part of the remaining stability gap $G_C(t)=1-S_C^{\mathrm{before}}(t)$ when it has sufficient energy:
+
+\[
+\Delta S_i(t)=\min\left(1-S_i^{\mathrm{eff}}(t),G_C(t),\frac{E_i(t)}{k_{S\leftrightarrow E}}\right).
+\]
+
+A complete cluster pools energy,
+
+\[
+E_C(t)=\sum_{i\in C(t)}E_i(t),
+\]
+
+and uses aggregate stability to determine cluster agitation and leakage:
+
+\[
+A_C(t)=1-S_C(t),
+\qquad
+L_C(t)=l_{\min}+A_C(t)l_{\mathrm{unstable}}.
+\]
+
+Complete clusters incur only baseline leakage. Cluster motion uses stability-weighted member headings, allowing higher-stability members to influence the collective direction more strongly.
+
+\section{Experimental Analysis}\label{sec:analysis}
+
+The analysis will compare parameter configurations through reproducible seeded runs. Primary outputs include active-node count, dormant-node count, pooled cluster energy, cluster membership size, aggregate cluster stability, mean leakage, position dispersion, and cluster persistence.
+
+Secondary outputs include reactivation events, stability-conversion events, conversion volume, member membership changes, heading persistence, and the distribution of effective stability. These measurements will allow the model to distinguish random persistence from organized cluster behavior.
+
+The initial exploratory analysis should establish whether complete clusters occur reliably, whether they retain energy longer than isolated nodes, and whether conversion frequency predicts cluster formation or dissolution.
 
 \section*{Obligatory declarations}
 
