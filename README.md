@@ -13,9 +13,7 @@ The model is intentionally small:
 
 ## Research Thesis
 
-The system asks whether a limited, deterministic conversion rule can allow clusters to emerge through feasibility alone. A cluster does not require affinity, preference, or an availability state. It requires enough stability, enough energy capacity or energy supply, and a way to execute the conversion.
-
-The proposed exchange is symmetric:
+The system asks whether a limited, deterministic conversion rule can allow clusters to emerge through feasibility alone. Nearby nodes form candidate sets, then stability and energy capacity determine whether the aggregate reaches $1$. The exchange is symmetric:
 
 - Stability $\rightarrow$ energy: stability is consumed and energy is generated.
 - Energy $\rightarrow$ stability: energy is consumed and stability is generated.
@@ -55,6 +53,8 @@ Cluster update → pooled energy + collective leakage
 - **Stability:** dimensionless value in $[0,1]$.
 - **Conversion cost:** energy units per stability unit.
 - **Angles:** radians.
+- **Transfer radius:** position units.
+- **Cluster effective range:** position units.
 
 ## Node State
 
@@ -109,7 +109,7 @@ $$S_i^{\text{eff}}(t+1)=\min\left(1,S_i^{\text{eff}}(t)+\Delta S_i(t)\right)$$
 
 This conversion is feasible only when the node has enough energy and is below maximum effective stability. The conversion cost is the same in both directions; spending stability to gain energy or spending energy to gain stability uses the same unit cost.
 
-A three-node cluster can therefore close a stability gap through feasible local conversions. For example, if the gap is $0.20$, a node can shed $0.20$ stability and gain $k_{S\leftrightarrow E}(0.20)$ energy, provided that capacity is available. That conversion may bring the cluster closer to total stability $1$ without adding an affinity or preference rule.
+A candidate set can close a stability gap through feasible energy-to-stability conversion. If the aggregate candidate stability is $0.80$, a node may spend energy to buy $0.20$ stability, provided the required energy is available and effective stability remains at or below $1$.
 
 ## Motion
 
@@ -135,39 +135,21 @@ Movement incurs no additional energy cost. A Node reflects off the simulation bo
 
 ## Cluster Formation
 
-A cluster is a set of active nodes whose available effective stability can fill the cluster target:
+A cluster first requires nodes to be within a shared effective range:
+
+$$\lVert\mathbf{x}_i(t)-\mathbf{x}_j(t)\rVert\leq r_{\text{cluster}}$$
+
+The radius identifies candidate nodes; it does not determine cluster completion. Candidate nodes are then evaluated by their effective stability and feasible conversions.
+
+A cluster is complete when its candidate set reaches aggregate stability $1$:
 
 $$S_C(t)=\sum_{i\in C(t)}S_i^{\text{eff}}(t)$$
 
-A cluster is complete when:
-
 $$S_C(t)\geq1$$
 
-No cluster radius, pair affinity, or willingness rule determines membership. Nodes are considered by aggregate capacity and the conversions they can perform.
+Nodes outside the effective range are not candidates. Nodes inside the range remain candidates only if their energy and effective-stability capacity permit the required conversion.
 
-A candidate node may contribute stability or convert energy into stability if the conversion is feasible:
-
-$$\Delta E_i(t)=k_{S\leftrightarrow E}\Delta S_i(t)$$
-
-$$S_i^{\text{eff}}(t+1)=S_i^{\text{eff}}(t)-\Delta S_i(t)$$
-
-$$E_i(t+1)=\min\left(E_i^{\text{soft}},E_i(t)+k_{S\leftrightarrow E}\Delta S_i(t)\right)$$
-
-The remaining cluster gap is:
-
-$$G_C(t)=1-S_C^{\text{before}}(t)$$
-
-A node contributes only enough stability to fill the remaining gap:
-
-$$\Delta S_i(t)=\min\left(S_i^{\text{eff}}(t),G_C(t),\frac{E_i^{\text{soft}}-E_i(t)}{k_{S\leftrightarrow E}}\right)$$
-
-This is one feasibility condition: stability is accepted only when the node can shed it and the resulting energy does not exceed the soft capacity.
-
-For example, suppose three nodes have stability values $0.40$, $0.40$, and $0.20$. Their initial aggregate is $1.00$, so they form a complete cluster without conversion. If a candidate set sums to $0.80$, a node may shed $0.20$ stability if it can generate enough energy and remain within the soft limit. That filled stability creates the same complete aggregate:
-
-$$0.80+0.20=1$$
-
-The node can also spend energy to buy stability when:
+A candidate node may buy stability when:
 
 $$E_i(t)\geq k_{S\leftrightarrow E}\Delta S_i(t)$$
 
@@ -175,7 +157,19 @@ and:
 
 $$S_i^{\text{eff}}(t)+\Delta S_i(t)\leq1$$
 
-Every node checks these feasibility conditions directly. No preference or availability is required.
+The remaining cluster gap is:
+
+$$G_C(t)=1-S_C^{\text{before}}(t)$$
+
+Feasible candidates contribute only enough stability to fill that gap:
+
+$$\Delta S_i(t)=\min\left(1-S_i^{\text{eff}}(t),G_C(t),\frac{E_i(t)}{k_{S\leftrightarrow E}}\right)$$
+
+For example, a $0.40$, $0.40$, and $0.20$ set is complete without conversion. If a candidate set sums to $0.80$, a nearby node may buy $0.20$ stability only if it has enough energy to spend. If feasible:
+
+$$0.80+0.20=1$$
+
+Candidate nodes that cannot close the gap do not create a complete cluster. Cluster membership follows effective stability and energy feasibility.
 
 ## Cluster Energy and Leakage
 
@@ -208,3 +202,5 @@ Cluster heading is stability-weighted:
 $$\mathbf{b}_C(t)=\operatorname{normalize}\left(\sum_{i\in C(t)}S_i^{\text{eff}}(t)\frac{\mathbf{v}_i(t)}{\lVert\mathbf{v}_i(t)\rVert}\right)$$
 
 A complete cluster persists because it combines stability for lower leakage and pools energy in one collective entity.
+
+The cluster mechanism is feasibility-driven. Nearby nodes are candidates, and a complete cluster requires enough stability, enough energy to execute a conversion, and sufficient aggregate capacity.
