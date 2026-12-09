@@ -12,6 +12,8 @@ public class Node extends Entity {
     private long clusterID;
     private double energy;
     private double stabilityFactor;
+    private double effectiveStabilityFactor;
+    private double stabilityConversionCost;
     private BiPosition position;
     private double velocityX;
     private double velocityY;
@@ -26,10 +28,17 @@ public class Node extends Entity {
     private double maximumTurnAngle;
     private boolean dormant;
 
+    private double clusterLeakageScale = 1;
+    private double clusterDirectionX;
+    private double clusterDirectionY;
+    private double clusterDirectionGain;
+
     public Node() {
         steeringSeed = 0L;
         maximumTurnAngle = Math.PI / 6;
         steering = new BrownianSteering(steeringSeed, maximumTurnAngle);
+        effectiveStabilityFactor = 0;
+        stabilityConversionCost = 25.0;
     }
 
     @Override
@@ -40,7 +49,7 @@ public class Node extends Entity {
             return;
         }
 
-        double leakage = getLeakagePerTick();
+        double leakage = getLeakagePerTick() * clusterLeakageScale;
         energy = Math.max(0, energy - leakage);
 
         if (energy == 0) {
@@ -52,6 +61,23 @@ public class Node extends Entity {
 
         double jitterSpeed = getJitterSpeed();
         double[] direction = steering.getDirection(velocityX, velocityY);
+
+        double clusterMagnitude = Math.hypot(clusterDirectionX,
+                                             clusterDirectionY);
+        if (clusterMagnitude > 0 && clusterDirectionGain > 0) {
+            double targetX = direction[0]
+                    + clusterDirectionGain * clusterDirectionX;
+            double targetY = direction[1]
+                    + clusterDirectionGain * clusterDirectionY;
+            double targetMagnitude = Math.hypot(targetX, targetY);
+
+            if (targetMagnitude > 0) {
+                direction = new double[]{
+                    targetX / targetMagnitude,
+                    targetY / targetMagnitude
+                };
+            }
+        }
 
         velocityX = direction[0] * jitterSpeed;
         velocityY = direction[1] * jitterSpeed;
@@ -66,6 +92,8 @@ public class Node extends Entity {
         nodeDict.put("clusterID", clusterID);
         nodeDict.put("energy", energy);
         nodeDict.put("stabilityFactor", stabilityFactor);
+        nodeDict.put("effectiveStabilityFactor", effectiveStabilityFactor);
+        nodeDict.put("stabilityConversionCost", stabilityConversionCost);
         nodeDict.put("position", position);
         nodeDict.put("velocityX", velocityX);
         nodeDict.put("velocityY", velocityY);
@@ -78,7 +106,7 @@ public class Node extends Entity {
         nodeDict.put("steeringSeed", steeringSeed);
         nodeDict.put("maximumTurnAngle", maximumTurnAngle);
         nodeDict.put("dormant", dormant);
-        
+
         return nodeDict;
     }
 
@@ -86,27 +114,71 @@ public class Node extends Entity {
         assert stabilityFactor >= 0 && stabilityFactor <= 1 : "Stability factor must be between 0 and 1";
         assert baseLeakageRate >= 0 : "Base leakage rate must be non-negative";
         assert instabilityLeakageGain >= 0 : "Instability leakage gain must be non-negative";
-        
+
         double leakage = (baseLeakageRate + getAgitation() * instabilityLeakageGain);
-        
+
         return leakage;
     }
 
-    public double getRelativeLeakage() {
-        return JitterSpeedCalculator.calculateRelativeLeakage(getLeakagePerTick(),
-                                                              energySoftLimit);
-    }
-
     public double getJitterSpeed() {
-        return JitterSpeedCalculator.calculate(getLeakagePerTick(),
-                                               energySoftLimit,
-                                               baselineJitterSpeed,
-                                               jitterSpeedGain,
-                                               maximumJitterSpeed);
+        return JitterSpeedCalculator.calculate(getAgitation(),
+                baselineJitterSpeed,
+                jitterSpeedGain,
+                maximumJitterSpeed);
     }
 
     public double getAgitation() {
-        return (1 - stabilityFactor);
+        return (1 - effectiveStabilityFactor);
+    }
+
+    public double getEffectiveStability() {
+        return effectiveStabilityFactor;
+    }
+
+    public void setEffectiveStability(double effectiveStability) {
+        assert effectiveStability >= 0 && effectiveStability <= 1
+                : "Effective stability must be between 0 and 1";
+        effectiveStabilityFactor = effectiveStability;
+    }
+
+    public void setStabilityConversionCost(double cost) {
+        assert cost >= 0 : "Stability conversion cost must be non-negative";
+        stabilityConversionCost = cost;
+    }
+
+    public boolean canShedStability(double stabilityAmount) {
+        return stabilityAmount >= 0
+                && effectiveStabilityFactor - stabilityAmount >= 0
+                && energy + stabilityConversionCost * stabilityAmount
+                   <= energySoftLimit;
+    }
+
+    public boolean canBuyStability(double stabilityAmount) {
+        return stabilityAmount >= 0
+                && effectiveStabilityFactor + stabilityAmount <= 1
+                && energy >= stabilityConversionCost * stabilityAmount;
+    }
+
+    public boolean shedStability(double stabilityAmount) {
+        if (!canShedStability(stabilityAmount)) {
+            return false;
+        }
+
+        effectiveStabilityFactor -= stabilityAmount;
+        energy = Math.min(energySoftLimit,
+                energy + stabilityConversionCost * stabilityAmount);
+        return true;
+    }
+
+    public boolean buyStability(double stabilityAmount) {
+        if (!canBuyStability(stabilityAmount)) {
+            return false;
+        }
+
+        effectiveStabilityFactor += stabilityAmount;
+        energy = Math.max(0,
+                energy - stabilityConversionCost * stabilityAmount);
+        return true;
     }
 
     // boilerplate getters and setters
@@ -137,10 +209,12 @@ public class Node extends Entity {
     public void setEnergy(double energy) {
         assert energy >= 0 : "Energy must be non-negative";
 
+        this.energy = energy;
         if (energy == 0) {
             setDormant(true);
+            velocityX = 0;
+            velocityY = 0;
         }
-        this.energy = energy;
     }
 
     public double getStabilityFactor() {
@@ -150,6 +224,22 @@ public class Node extends Entity {
     public void setStabilityFactor(double stabilityFactor) {
         assert stabilityFactor >= 0 && stabilityFactor <= 1 : "Stability factor must be between 0 and 1";
         this.stabilityFactor = stabilityFactor;
+        if (effectiveStabilityFactor == 0) {
+            effectiveStabilityFactor = stabilityFactor;
+        }
+    }
+
+    public double getEffectiveStabilityFactor() {
+        return effectiveStabilityFactor;
+    }
+
+    public void setEffectiveStabilityFactor(double effectiveStabilityFactor) {
+        assert effectiveStabilityFactor >= 0 && effectiveStabilityFactor <= 1 : "Effective stability factor must be between 0 and 1";
+        this.effectiveStabilityFactor = effectiveStabilityFactor;
+    }
+
+    public double getStabilityConversionCost() {
+        return stabilityConversionCost;
     }
 
     @Override
@@ -258,5 +348,25 @@ public class Node extends Entity {
 
     public void setDormant(boolean dormant) {
         this.dormant = dormant;
+    }
+
+    public void setClusterMotion(double leakageScale,
+                                 double directionX,
+                                 double directionY,
+                                 double directionGain) {
+        assert leakageScale >= 0 : "Cluster leakage scale must be non-negative";
+        assert directionGain >= 0 : "Cluster direction gain must be non-negative";
+
+        clusterLeakageScale = leakageScale;
+        clusterDirectionX = directionX;
+        clusterDirectionY = directionY;
+        clusterDirectionGain = directionGain;
+    }
+
+    public void clearClusterMotion() {
+        clusterLeakageScale = 1;
+        clusterDirectionX = 0;
+        clusterDirectionY = 0;
+        clusterDirectionGain = 0;
     }
 }
