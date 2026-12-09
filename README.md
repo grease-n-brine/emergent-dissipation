@@ -48,6 +48,7 @@ Cluster update → pooled energy + collective leakage
 
 - **Tick:** one update cycle; state at tick $t$ advances to $t+1$.
 - **Position:** Cartesian position units.
+- **Velocity:** position units per tick.
 - **Energy:** arbitrary energy units.
 - **Stability:** dimensionless value in $[0,1]$.
 - **Conversion cost:** energy units per stability unit.
