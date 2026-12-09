@@ -168,31 +168,14 @@ Each member moves toward this centroid according to `cluster_center_gain`, while
 
 The centroid attraction direction is:
 
-$$
-\mathbf{b}_i^{\text{center}}(t)
-=
-\operatorname{normalize}\left(\mathbf{x}_C(t)-\mathbf{x}_i(t)\right)
+$$\mathbf{b}_i^{\text{center}}(t)={normalize}\left(\mathbf{x}_C(t)-\mathbf{x}_i(t)\right)
 $$
 
 Brownian heading is first combined with centroid attraction using the stability-scaled center gain $g_{\text{center}}S_i^{\text{eff}}(t)$, and the cluster heading is then blended using $g_{\text{cluster}}$. This allows a cluster to gather while retaining seed-dependent Brownian variation:
 
-$$
-\mathbf{b}_i^{\text{motion}}(t)
-=
-{normalize}\left[
-{normalize}\left(
-\mathbf{b}_i^{\text{Brownian}}(t)
-+g_{\text{center}}S_i^{\text{eff}}(t)
-\mathbf{b}_i^{\text{center}}(t)
-\right)
-+g_{\text{cluster}}\mathbf{b}_C(t)
-\right]
-$$
+$$\mathbf{b}_i^{\text{motion}}(t)={normalize}\left[{normalize}\left(\mathbf{b}_i^{\text{Brownian}}(t)+g_{\text{center}}S_i^{\text{eff}}(t)\mathbf{b}_i^{\text{center}}(t)\right)+g_{\text{cluster}}\mathbf{b}_C(t)\right]$$
 
-$$
-\mathbf{v}_i(t+1)=v_i^{\text{jitter}}(t)
-\mathbf{b}_i^{\text{motion}}(t)
-$$
+$$\mathbf{v}_i(t+1)=v_i^{\text{jitter}}(t)\mathbf{b}_i^{\text{motion}}(t)$$
 
 Movement incurs no additional energy cost.
 
