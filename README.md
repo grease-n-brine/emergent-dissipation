@@ -1,5 +1,10 @@
 # Emergent Dissipation: Stability-Modulated Brownian Node Dynamics
 
+> **Project Status: PAUSED.** Simpler, rule-based local and deterministic systems are more interpretable and remain the primary direction for exploration for now in other repositories.
+
+<video src="assets/emergent-dissipation.mp4" controls width="100%"></video>
+
+
 A Java simulation investigating whether stability-dependent leakage, energy-stability conversion, and cluster assembly produce emergent spatial organization.
 
 The default experiment contains 500 randomly positioned Nodes in an 1800 by 1100 field, allowing seeded intrinsic-stability variation to generate diverse local dynamics.
