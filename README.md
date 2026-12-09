@@ -42,13 +42,12 @@ Cluster check → aggregate stability reaches 1
 Cluster update → pooled energy + collective leakage
 ```
 
-# Mathematical Definitions
+## Mathematical Definitions
 
-## Units and Conventions
+### Units and Conventions
 
 - **Tick:** one update cycle; state at tick $t$ advances to $t+1$.
 - **Position:** Cartesian position units.
-- **Velocity:** position units per tick.
 - **Energy:** arbitrary energy units.
 - **Stability:** dimensionless value in $[0,1]$.
 - **Conversion cost:** energy units per stability unit.
@@ -56,7 +55,7 @@ Cluster update → pooled energy + collective leakage
 - **Transfer radius:** position units.
 - **Cluster effective range:** position units.
 
-## Node State
+### Node State
 
 For Node $i$ at tick $t$:
 
@@ -75,7 +74,7 @@ $$A_i(t)=1-S_i^{\text{eff}}(t)$$
 
 A node with lower effective stability is more agitated, loses energy faster, and moves faster.
 
-## Energy, Leakage, Dormancy, and Conversion
+### Energy, Leakage, Dormancy, and Conversion
 
 A node loses energy according to effective stability:
 
@@ -87,7 +86,7 @@ If energy reaches zero, the node becomes dormant.
 
 Every active node checks two symmetric conversions using the same conversion cost $k_{S\leftrightarrow E}$.
 
-### Stability to Energy
+#### Stability to Energy
 
 A node may shed stability $\Delta S_i(t)>0$ only if it leaves enough effective stability for the node and does not exceed the soft energy capacity:
 
@@ -97,7 +96,7 @@ $$E_i(t+1)=\min\left(E_i^{\text{soft}},E_i(t)+k_{S\leftrightarrow E}\Delta S_i(t
 
 Shedding stability is useful when a node needs energy and can spare stability. It is bounded by both current stability and soft-capacity headroom.
 
-### Energy to Stability
+#### Energy to Stability
 
 A node may spend energy to gain effective stability:
 
@@ -111,7 +110,7 @@ This conversion is feasible only when the node has enough energy and is below ma
 
 A candidate set can close a stability gap through feasible energy-to-stability conversion. If the aggregate candidate stability is $0.80$, a node may spend energy to buy $0.20$ stability, provided the required energy is available and effective stability remains at or below $1$.
 
-## Motion
+### Motion
 
 Jitter speed depends directly on agitation:
 
@@ -133,7 +132,7 @@ $$\mathbf{x}_i(t+1)=\mathbf{x}_i(t)+\mathbf{v}_i(t+1)$$
 
 Movement incurs no additional energy cost. A Node reflects off the simulation boundary by reversing the velocity component normal to the boundary.
 
-## Cluster Formation
+### Cluster Formation
 
 A cluster first requires nodes to be within a shared effective range:
 
@@ -171,7 +170,7 @@ $$0.80+0.20=1$$
 
 Candidate nodes that cannot close the gap do not create a complete cluster. Cluster membership follows effective stability and energy feasibility.
 
-## Cluster Energy and Leakage
+### Cluster Energy and Leakage
 
 A cluster pools member energy:
 
@@ -204,3 +203,91 @@ $$\mathbf{b}_C(t)=\operatorname{normalize}\left(\sum_{i\in C(t)}S_i^{\text{eff}}
 A complete cluster persists because it combines stability for lower leakage and pools energy in one collective entity.
 
 The cluster mechanism is feasibility-driven. Nearby nodes are candidates, and a complete cluster requires enough stability, enough energy to execute a conversion, and sufficient aggregate capacity.
+
+## Variable Reference
+
+The following variables separate experiment configuration from node state and derived dynamics.
+
+### Experiment Configuration
+
+| Variable | Default | Role |
+|---|---:|---|
+| `name` | `V1-Node` | Identifies the experiment configuration. |
+| `node_count` | `50` | Sets the initial number of Nodes. |
+| `random_seed` | `7302026` | Reproduces seeded positions and steering decisions. |
+| `width` | `900` | Sets the initial horizontal field extent. |
+| `height` | `560` | Sets the initial vertical field extent. |
+| `initial_energy` | `100` | Sets each Node's initial energy. |
+| `soft_energy_limit` | `100` | Sets each Node's preferred energy bound and maximum normal storage value. |
+| `minimum_stability` | `0.20` | Sets the lowest initially sampled intrinsic stability. |
+| `maximum_stability` | `0.95` | Sets the highest initially sampled intrinsic stability. |
+| `base_leakage_rate` | `0.12` | Sets the minimum energy loss incurred per tick. |
+| `instability_leakage_gain` | `0.20` | Converts Node agitation into additional leakage. |
+| `baseline_jitter_speed` | `2.5` | Sets the minimum motion speed for an active Node. |
+| `jitter_speed_gain` | `5.0` | Determines how strongly agitation increases motion speed. |
+| `maximum_jitter_speed` | `10.0` | Caps Node motion speed. |
+| `maximum_turn_angle` | `1.0471975511965976` | Limits each Brownian turn to approximately $60^\circ$. |
+| `transfer_radius` | `24.0` | Sets the spatial range for dormant-Node energy transfer. |
+| `transfer_amount` | `2.0` | Sets the energy amount attempted by one transfer. |
+| `donor_floor` | `20.0` | Prevents a donor from transferring below this energy level. |
+| `reactivation_threshold` | `10.0` | Sets the minimum received energy required for activation. |
+| `maximum_samples` | `300` | Sets the maximum retained history sample count. |
+| `cluster_direction_gain` | `0.75` | Controls how strongly cluster heading biases member motion. |
+| `cluster_leakage_retention` | `0.65` | Controls the strength of cluster leakage reduction. |
+| `stability_conversion_cost` | `25.0` | Sets the same energy cost for gaining or shedding one stability unit. |
+| `cluster_radius` | `48.0` | Sets the effective spatial range used to identify cluster candidates. |
+
+### Node State
+
+| Variable | Type | Interaction |
+|---|---|---|
+| $S_i(t)$ | Intrinsic stability | Fixed for a Node; lower stability increases agitation, leakage, and jitter speed. |
+| $S_i^{\text{eff}}(t)$ | Effective stability | Intrinsic stability modified by energy-stability conversion. |
+| $E_i(t)$ | Energy | Decreases through leakage and conversion; can increase through transfer or stability shedding. |
+| $E_i^{\text{soft}}$ | Soft energy capacity | Caps normal stored energy and provides the maximum transfer or storage bound. |
+| $\mathbf{x}_i(t)$ | Position | Determines spatial encounters and candidate cluster membership. |
+| $\mathbf{v}_i(t)$ | Velocity | Combines Brownian heading and cluster heading; determines the position update. |
+| $A_i(t)$ | Agitation | Equals $1-S_i^{\text{eff}}(t)$ and raises both leakage and jitter speed. |
+| $L_i(t)$ | Leakage | Equals $l_{\min}+A_i(t)l_{\text{unstable}}$ and subtracts from node energy. |
+
+### Conversion and Cluster Variables
+
+| Variable | Meaning and interaction |
+|---|---|
+| $k_{S\leftrightarrow E}$ | Symmetric conversion cost. $k_{S\leftrightarrow E}\Delta S$ energy is required to gain $\Delta S$ stability, and the same factor determines energy recovery from shed stability. |
+| $\Delta S_i(t)$ | Stability gained or shed by one conversion check. |
+| $r_{\text{transfer}}$ | Maximum distance for dormant-node recovery. |
+| $r_{\text{cluster}}$ | Effective cluster range; it identifies candidates but does not by itself complete a cluster. |
+| $G_C(t)$ | Remaining cluster stability gap: $G_C(t)=1-S_C^{\text{before}}(t)$. |
+| $S_C(t)$ | Aggregate stability of nearby candidates or a cluster, capped at $1$. |
+| $A_C(t)$ | Cluster agitation: $A_C(t)=1-S_C(t)$. |
+| $L_C(t)$ | Cluster leakage: $l_{\min}+A_C(t)l_{\text{unstable}}$. |
+| $E_C(t)$ | Pooled cluster energy: $\sum_{i\in C(t)}E_i(t)$. |
+| $E_C^{\text{soft}}$ | Pooled cluster capacity: $\sum_{i\in C(t)}E_i^{\text{soft}}$. |
+| $\mathbf{b}_C(t)$ | Stability-weighted aggregate cluster heading. |
+
+The main relationships are:
+
+$$
+S_i^{\text{eff}}\uparrow
+\Rightarrow A_i\downarrow
+\Rightarrow L_i\downarrow,\;v_i^{\text{jitter}}\downarrow
+$$
+
+$$
+E_i\uparrow
+\Rightarrow \text{energy-to-stability conversion becomes more feasible}
+$$
+
+$$
+S_i^{\text{eff}}\downarrow
+\Rightarrow \text{stability-to-energy conversion becomes more feasible at existing stability headroom}
+$$
+
+$$
+S_C\uparrow
+\Rightarrow A_C\downarrow
+\Rightarrow L_C\downarrow
+$$
+
+Higher energy supports stability conversion, stability reduces motion and leakage, and pooled cluster stability reduces collective leakage. The cluster effective range controls candidate selection, while aggregate stability and conversion feasibility determine whether a cluster is complete.
