@@ -112,9 +112,11 @@ public final class NodeSimulation {
             if (x < margin) {
                 x = 2 * margin - x;
                 node.setVelocityX(Math.abs(node.getVelocityX()));
+                node.setWallRepulsion(1, 0, 3.0);
             } else {
                 x = 2 * (width - margin) - x;
                 node.setVelocityX(-Math.abs(node.getVelocityX()));
+                node.setWallRepulsion(-1, 0, 3.0);
             }
         }
 
@@ -122,9 +124,11 @@ public final class NodeSimulation {
             if (y < margin) {
                 y = 2 * margin - y;
                 node.setVelocityY(Math.abs(node.getVelocityY()));
+                node.setWallRepulsion(0, 1, 3.0);
             } else {
                 y = 2 * (height - margin) - y;
                 node.setVelocityY(-Math.abs(node.getVelocityY()));
+                node.setWallRepulsion(0, -1, 3.0);
             }
         }
 

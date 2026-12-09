@@ -35,6 +35,9 @@ public class Node extends Entity {
     private double clusterCenterX;
     private double clusterCenterY;
     private double clusterCenterGain;
+    private double wallNormalX;
+    private double wallNormalY;
+    private double wallRepulsionGain;
 
     public Node() {
         steeringSeed = 0L;
@@ -78,6 +81,22 @@ public class Node extends Entity {
             direction = steering.getDirection(velocityX, velocityY);
         }
 
+        double wallMagnitude = Math.hypot(wallNormalX, wallNormalY);
+        if (wallMagnitude > 0 && wallRepulsionGain > 0) {
+            double targetX = direction[0]
+                    + wallRepulsionGain * wallNormalX / wallMagnitude;
+            double targetY = direction[1]
+                    + wallRepulsionGain * wallNormalY / wallMagnitude;
+            double targetMagnitude = Math.hypot(targetX, targetY);
+
+            if (targetMagnitude > 0) {
+                direction = new double[]{
+                    targetX / targetMagnitude,
+                    targetY / targetMagnitude
+                };
+            }
+        }
+
         double clusterMagnitude = Math.hypot(clusterDirectionX,
                                              clusterDirectionY);
         if (clusterMagnitude > 0 && clusterDirectionGain > 0) {
@@ -95,19 +114,15 @@ public class Node extends Entity {
             }
         }
 
-        double centerAttractionX = 0;
-        double centerAttractionY = 0;
-        double centerMagnitude = Math.hypot(clusterCenterX, clusterCenterY);
-        if (centerMagnitude > 0 && clusterCenterGain > 0) {
-            centerAttractionX = clusterCenterGain * clusterCenterX / centerMagnitude;
-            centerAttractionY = clusterCenterGain * clusterCenterY / centerMagnitude;
-        }
-
-        velocityX = (direction[0] + centerAttractionX) * jitterSpeed;
-        velocityY = (direction[1] + centerAttractionY) * jitterSpeed;
+        velocityX = direction[0] * jitterSpeed;
+        velocityY = direction[1] * jitterSpeed;
 
         position.setX(position.getX() + velocityX);
         position.setY(position.getY() + velocityY);
+
+        wallNormalX = 0;
+        wallNormalY = 0;
+        wallRepulsionGain = 0;
     }
 
     public Map<String, Object> toDictionaryMap() {
@@ -423,5 +438,24 @@ public class Node extends Entity {
         clusterCenterX = 0;
         clusterCenterY = 0;
         clusterCenterGain = 0;
+    }
+
+    public void setWallRepulsion(double normalX, double normalY, double gain) {
+        double magnitude = Math.hypot(normalX, normalY);
+        if (magnitude == 0 || gain <= 0) {
+            wallNormalX = 0;
+            wallNormalY = 0;
+            wallRepulsionGain = 0;
+            return;
+        }
+
+        wallNormalX += normalX;
+        wallNormalY += normalY;
+        double accumulatedMagnitude = Math.hypot(wallNormalX, wallNormalY);
+        if (accumulatedMagnitude > 0) {
+            wallNormalX /= accumulatedMagnitude;
+            wallNormalY /= accumulatedMagnitude;
+        }
+        wallRepulsionGain = Math.max(wallRepulsionGain, gain);
     }
 }
