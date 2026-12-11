@@ -1,4 +1,4 @@
-# V2: Emergence from Minimal Local Rules
+# V2: Structural Emergence From Deterministic Agents and Minimal Local Rules
 
 ## Working Title
 
