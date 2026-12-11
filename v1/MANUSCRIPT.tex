@@ -27,7 +27,7 @@
 % to the constructions document class:
 \DocumentMetadata{lang=en-US,pdfversion=2.0,testphase={phase-III,table}}
 \documentclass[]{constructions}
-\hypersetup{pdftitle={Emergent Dissipation: Stability-Modulated Brownian Node Dynamics},pdfauthor={Project Author}}
+\hypersetup{pdftitle={Stability-Modulated Brownian Node Dynamics},pdfauthor={Project Author}}
 
 
 % For the **running head**, please enter a 
@@ -39,8 +39,8 @@
 % affiliations is to be entered below (see
 % "Insert title and author/s").
 
-\fancyhead[LO]{Emergent Dissipation}
-\fancyhead[RE]{Stability-Modulated Node Dynamics}
+\fancyhead[LO]{Stability-Modulated Node Dynamics}
+\fancyhead[RE]{Stability-Modulated Brownian Node Dynamics}
 \fancyhead[RO, LE]{\thepage}
 
 % Please enter the corresponding author(s) here:
@@ -85,7 +85,7 @@
 
 \vspace{30pt}
 \begin{center}
-    \LARGE\headingfont{\textbf{Emergent Dissipation: \linebreak Stability-Modulated Brownian Node Dynamics}}
+    \LARGE\headingfont{\textbf{Stability-Modulated \linebreak Brownian Node Dynamics}}
 \end{center}
 
 \begin{center}
@@ -103,7 +103,7 @@
 \end{center}
 
 \begin{adjustwidth}{20pt}{20pt}
-\small \noindent This study introduces Emergent Dissipation, a discrete stochastic simulation in which nodes convert energy, stability, spatial motion, dormant recovery, and cluster assembly into coupled local dynamics. Each node has fixed intrinsic stability and movable energy. Stability modulates leakage and Brownian motion, while nodes can transfer energy to dormant neighbors and convert effective stability and energy through symmetric, expensive feasibility checks. Nearby nodes whose aggregate stability reaches one form a complete cluster. Cluster members pool energy and leak as a collective entity. The research thesis is that simple local rules involving scarcity, conversion, and spatial encounter can produce mesoscale organization that is not apparent from the node-level equations alone. This manuscript documents the model, formalizes its main hypotheses, and defines the observational and analytical outputs required to evaluate emergence.
+\small \noindent This study introduces the stability-modulated Brownian node dynamics simulation, a discrete stochastic simulation in which nodes convert energy, stability, spatial motion, dormant recovery, and cluster assembly into coupled local dynamics. Each node has fixed intrinsic stability and movable energy. Stability modulates leakage and Brownian motion, while nodes can transfer energy to dormant neighbors and convert effective stability and energy through symmetric, expensive feasibility checks. Nearby nodes whose aggregate stability reaches one form a complete cluster. Cluster members pool energy and leak as a collective entity. The research thesis is that simple local rules involving scarcity, conversion, and spatial encounter can produce mesoscale organization that is not apparent from the node-level equations alone. This manuscript documents the model, formalizes its main hypotheses, and defines the observational and analytical outputs required to evaluate emergence.
 \end{adjustwidth}
 \end{small}
 
@@ -113,7 +113,7 @@
 \vspace{10pt}
 \section{Introduction}\label{sec:introduction}
 
-Emergent systems are difficult to characterize when collective organization is produced by simple local interactions. Emergent Dissipation examines this problem in a two-dimensional node system with fixed stability, recoverable energy, stochastic motion, spatial encounter, and cluster formation. The project asks whether a small set of coupled mechanisms can generate persistent spatial or energetic structures without prescribing those structures in advance.
+Emergent systems are difficult to characterize when collective organization is produced by simple local interactions. The stability-modulated Brownian node dynamics model examines this problem in a two-dimensional node system with fixed stability, recoverable energy, stochastic motion, spatial encounter, and cluster formation. The project asks whether a small set of coupled mechanisms can generate persistent spatial or energetic structures without prescribing those structures in advance.
 
 The simulation distinguishes intrinsic stability from effective stability. Intrinsic stability remains fixed and controls a node's baseline response to dissipation. Effective stability can change through energy-stability conversion. The node uses effective stability to determine agitation, leakage, and motion. Energy determines whether the node remains active and whether conversion or transfer is feasible.
 
