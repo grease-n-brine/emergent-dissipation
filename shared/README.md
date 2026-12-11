@@ -4,5 +4,5 @@ This directory contains framework-neutral structures used across experiment vers
 
 - `Entity` defines the common lifecycle and spatial contract for experiment objects.
 - `Position`, `BiPosition`, and `TriPosition` provide shared spatial representations.
-- `Grid` provides bounded 2D spatial indexing for entity queries.
+- `Grid` is an intentionally minimal shared grid contract; concrete grid behavior is implemented inside each experiment module.
 
