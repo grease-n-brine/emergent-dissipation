@@ -1,4 +1,4 @@
-package greasenbrine.staterule.simulation.core;
+package greasenbrine.staterule.structures.cell;
 
 public enum CellState {
     EMPTY,
