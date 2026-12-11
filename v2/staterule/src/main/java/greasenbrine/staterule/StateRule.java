@@ -1,7 +1,8 @@
 package greasenbrine.staterule;
 
-import greasenbrine.staterule.ui.simulation.SimulationFrame;
 import javax.swing.SwingUtilities;
+
+import greasenbrine.staterule.ui.simulation.SimulationFrame;
 
 public class StateRule {
 
