@@ -38,3 +38,6 @@ buildNumber.properties
 
 # OS artifacts
 .DS_Store
+
+# Local research workspace
+brainstorm/
