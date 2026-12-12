@@ -1,1370 +1,340 @@
-\documentclass[11pt]{report}
+\documentclass[11pt]{article}
 
-\usepackage[margin=1.15in]{geometry}
+\usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage[hidelinks]{hyperref}
 
+\newtheorem{proposition}{Proposition}
 \theoremstyle{definition}
-\newtheorem{definition}{Definition}[chapter]
-\newtheorem{hypothesis}[definition]{Hypothesis}
-\newtheorem{conjecture}[definition]{Conjecture}
-\newtheorem{observation}[definition]{Observation}
-\newtheorem{question}[definition]{Question}
-\theoremstyle{plain}
-\newtheorem{proposition}[definition]{Proposition}
-\theoremstyle{remark}
-\newtheorem{remark}[definition]{Remark}
+\newtheorem{observation}{Observation}
+\newtheorem{hypothesis}{Hypothesis}
 
 \newcommand{\Seff}{S^{\mathrm{eff}}}
-\newcommand{\N}{\mathbb{N}}
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\Z}{\mathbb{Z}}
 \newcommand{\E}{\mathbb{E}}
 
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{0.55em}
+\setlength{\parskip}{0.5em}
 
-\title{\textbf{Emergent Dissipation}\\[0.6em]
-\large A Research Notebook on Local Rules, Dissipation,\\
-and the Formation of Persistent Structure}
-\author{Personal research record}
-\date{Working draft, December 2026}
+\title{Emergent Dissipation\\[0.3em]\large Working notes}
+\author{}
+\date{December 2026}
 
 \begin{document}
 
 \maketitle
 
 \begin{abstract}
-This notebook follows one question across several models: under what conditions do persistent structures form from local rules acting under dissipation, and how can I distinguish those structures from patterns that appear only because of how I chose to look? Version~1 couples energy leakage, stability, conversion, motion, recovery, and clustering in a continuous field of nodes. Version~2 reduces the question to agents that carry ordered local rules on a two-state lattice. Version~3, in preparation, turns to classical cellular automata as reference systems.
-
-Alongside the models, I record what the equations imply before any simulation is run, the instruments I intend to use, the null models those instruments require, and the questions that remain open. Two results shape the current direction. First, the default Version~1 parameters make cluster completion nearly automatic and make uniform mixing incompatible with a sustained active population, so any persistent structure in that model must be localized near the energy source. Second, the first Version~2 rule pair is exactly Langton's ant; on a clamped lattice the boundary is the only place where its dynamics lose information, and that loss is what eventually traps the agent. This suggests reading dissipation as information loss, a reading I intend to pursue with Version~3.
+Notes on when local rules under dissipation produce persistent structure. Version 1 is a continuous model of nodes with stability-dependent leakage, stability and energy conversion, clustering, and a central energy source. Version 2 is a two-state lattice with agents that carry ordered rules. Version 3 will use classical cellular automata. For each model I write down the mechanism, what follows from it analytically or from short computations, and what to test next.
 \end{abstract}
 
-\tableofcontents
+\section{Question}
 
-\chapter*{How to Read This Notebook}
-\addcontentsline{toc}{chapter}{How to Read This Notebook}
+Under what local rules, and with what input of energy, do structures form and persist that no single rule describes? And how do I measure them well enough to separate them from noise, or from patterns that only show up at the scale I happened to pick?
 
-I keep this notebook so that the project does not dissolve into old conversations, half-finished README files, and commit histories that become hard to interpret later. It records the thinking around the models: what question I was asking, what I built to ask it, what the mathematics already implies, what I saw, and what still needs evidence.
+I use dissipative structure in Prigogine's sense: an ordered state of an open system that is kept up by a throughput and decays when the throughput stops \cite{nicolis1977}. With $dS = d_eS + d_iS$ and $d_iS \geq 0$, order can only be held if $d_eS \leq -d_iS$. In a model this gives a direct test. Remove the input. If the pattern decays, it depended on the flow. If it stays, it is left over from earlier activity.
 
-The source code lives in the repository and changes often. This notebook describes mechanisms with mathematical notation and uses short code snippets only as examples. If the code and this notebook disagree, the disagreement is itself worth recording, because it means either the model or my understanding of it has drifted.
+I count a pattern as a candidate when (i) a statistic of it stays above the 95th percentile of a null model fixed in advance, over a stated window and across seeds, (ii) removing the input shortens its lifetime by more than the seed-to-seed spread, and (iii) it does not appear when any single rule runs alone. Emergence is meant in Bedau's weak sense, a property derivable from the rules only by running them \cite{bedau1997}. Every run records its seed, parameters, boundary policy, update order, and code revision.
 
-I separate claims by how much support they have. The environments in the text follow that separation.
+\section{Version 1: dissipative nodes}
 
-\begin{description}
-    \item[Definition.] A term I fix so that later statements have a precise meaning.
-    \item[Proposition.] A statement that follows from the mechanism by calculation or proof. The proof is given, and it depends only on the stated rules.
-    \item[Observation.] Something produced by running a model or something I saw. I say which, and I give enough setup to repeat it.
-    \item[Hypothesis.] A prediction I intend to test, written with the result that would count against it.
-    \item[Conjecture.] A guess I can state precisely but do not yet know how to test well.
-    \item[Question.] Something I do not know and want to keep visible.
-\end{description}
+\subsection{Model}
 
-Existing code is not evidence that a mechanism produces emergence, and a clean picture is not evidence that a pattern is meaningful. I hold myself to that separation throughout, including in the brainstorm chapter at the end, where the writing is looser but the labels still apply.
+$N$ nodes move in a $w \times h$ field. Node $i$ has fixed intrinsic stability $S_i \in [0,1]$, effective stability $\Seff_i$, energy $E_i \leq E^{\mathrm{soft}}$, position $\mathbf{x}_i$, velocity $\mathbf{v}_i$, and is active or dormant. Agitation is $A_i = 1 - \Seff_i$.
 
-%=====================================================================
-\part{The Question}
-%=====================================================================
+\emph{Leakage.} An unclustered active node loses $L_i = l_{\min} + A_i g_{\mathrm{u}}$ per tick. At zero energy it goes dormant: it stops moving and leaking, receives no input, and keeps $\Seff_i$.
 
-\chapter{The Question}
+\emph{Source.} Active nodes gain $g_{\mathrm{ext}} G(\mathbf{x}_i)$ per tick, capped at $E^{\mathrm{soft}}$, where $G(\mathbf{x}) = \exp(-\lVert \mathbf{x} - \mathbf{c} \rVert^2 / R^2)$ and $\mathbf{c}$ is the field center. Nodes cannot sense $G$.
 
-\section{The question in one sentence}
+\emph{Conversion.} Stability and energy trade at rate $k$. A node buys $\Delta S$ for $k\,\Delta S$ energy, which only happens during cluster completion. When $E_i < E_{\mathrm{floor}}$ and $\Seff_i > S_i$, it sheds stability back toward $S_i$ and recovers $k\,\Delta S$, limited by capacity headroom.
 
-Under what local rules, and under what flows of energy or information, do persistent structures form that no individual rule describes, and how can I measure them well enough to know they are real?
-
-Most of this notebook is an attempt to make each part of that sentence precise: what a local rule is, what flow means inside a model, what persistence means, what it means for a rule not to describe a structure, and what measurement would convince someone other than me.
-
-\section{Why dissipation}
-
-An isolated system relaxes toward equilibrium, and at equilibrium nothing persists except what was frozen in from the start. The structures I find most interesting, such as convection cells in a heated fluid layer, chemical waves in the Belousov-Zhabotinsky reaction, a candle flame, or a living cell, exist only while something flows through them. Prigogine called these dissipative structures \cite{nicolis1977,prigogine1978}.
-
-The entropy balance for an open system makes the point compactly. Writing the entropy change over a short interval as an exchange term and a production term,
+\emph{Motion.} Speed is $v_i = \min(v_{\max}, v_{\mathrm{base}} + A_i g_{\mathrm{m}})$. Each tick the heading $\phi_i$ turns by $\xi \sim U(-\theta_{\max}, \theta_{\max})$. With $\mathbf{u}(\phi) = (\cos\phi, \sin\phi)$ and $\hat{\mathbf{n}}$ the normalization, a cluster member moves along
 \[
-dS = d_eS + d_iS, \qquad d_iS \geq 0,
+\mathbf{b}_i = \hat{\mathbf{n}}\Bigl(\hat{\mathbf{n}}\bigl(\mathbf{u}(\phi_i) + g_{\mathrm{c}} \Seff_i\, \hat{\mathbf{n}}(\mathbf{x}_C - \mathbf{x}_i)\bigr) + g_{\mathrm{d}}\, \mathbf{b}_C\Bigr),
 \]
-a structure can hold its internal entropy steady or lower it only when $d_eS \leq -d_iS$, that is, when it exports entropy at least as fast as it produces it \cite{nicolis1977}. Schr\"odinger made a similar point about living matter decades earlier \cite{schrodinger1944}. The structure is a pattern in the flow.
+and an unclustered node along $\mathbf{u}(\phi_i)$. Walls reflect.
 
-This gives me an operational test that I trust more than any visual criterion. A dissipative structure should decay when I remove its throughput, and it should be able to form again when I restore it. A pattern that survives the removal of every input is a frozen pattern, a record of past activity. Both kinds of pattern are interesting, and I record them separately.
+\emph{Clusters.} Active nodes within $r_{\mathrm{c}}$ of each other are linked, and a candidate cluster is a connected component with at least two nodes. It is complete if
+\[
+\sum_{j \in C} \Seff_j + \sum_{j \in C} \min\Bigl(1 - \Seff_j,\ \frac{E_j}{k}\Bigr) \geq 1,
+\]
+in which case members buy stability in order until the sum reaches $1$. Otherwise it dissolves for that tick. A complete cluster has $S_C = \min(1, \sum_j \Seff_j)$ and a stability-weighted centroid $\mathbf{x}_C$ and heading $\mathbf{b}_C$. It pays a pooled charge $L_C = l_{\min} + (1 - S_C) g_{\mathrm{u}}$, split in proportion to member energy, and each member also pays $\lambda_C L_i$ with $\lambda_C = \min(1, \max(0.1, 1 - \rho S_C))$.
 
-\section{Two meanings of emergence}
+\emph{Transfer.} An active node with $E - \tau \geq E_{\mathrm{floor}}$ gives $\tau$ to the first dormant node within $r_{\mathrm{T}}$ that has not yet received this tick. A dormant node reactivates at $E_{\mathrm{react}}$.
 
-I keep two meanings of emergence apart. A pattern can be generated by repeated local updates, or it can appear because I chose a scale, a view, a metric, or an aggregation that made it visible. The first is a property of the dynamics. The second is a property of the dynamics together with the observer.
-
-Bedau's notion of weak emergence is the version I find most usable: a macroscopic property is weakly emergent when it can be derived from the microscopic rules and initial conditions only by simulating them \cite{bedau1997}. That definition is modest, and it is testable. It also tells me that every claim must record the observation scale it was made at, because a coarse-graining can create or destroy apparent structure.
-
-\section{Three parts of the problem}
-
-\begin{description}
-    \item[Mechanism.] Which local rules, and which flows, are required? What is the smallest mechanism that still produces the effect?
-    \item[Measurement.] Which instruments separate organization from noise and from frozen debris? Which null models do those instruments need?
-    \item[Meaning.] What does a structure do? A persistent structure under dissipation must keep paying for itself, so I want to know how it pays, and what happens to it when payment stops.
-\end{description}
-
-\section{A working definition}
-
-\begin{definition}[Candidate dissipative structure]
-Let $X_t$ be the full model state at tick $t$, let $\Pi$ be a stated coarse-graining that maps states to pattern descriptors, and let $Q$ be a scalar statistic of those descriptors. A pattern is a \emph{candidate dissipative structure} on the window $[t_0, t_0+W]$ when all of the following hold.
-\begin{enumerate}
-    \item \emph{Persistence.} $Q(\Pi(X_t))$ exceeds the $0.95$ quantile of the same statistic under a declared null model for every $t$ in the window, in a declared fraction of seeds.
-    \item \emph{Throughput dependence.} With the same seeds, removing the model's input reduces the persistence time by more than the seed-to-seed variation.
-    \item \emph{Non-encoding.} The pattern does not appear when any single rule is run in isolation under the same conditions.
-\end{enumerate}
-\end{definition}
-
-\begin{remark}
-Each clause has a known weakness. Persistence depends on the null model, so the null must be chosen before I look at results. Throughput dependence needs a model that has an input to remove; the current Version~2 experiment has none, which is one reason Version~3 matters. Non-encoding is the weakest clause, because a single-agent system has only one rule set to isolate. I keep the definition anyway, because writing it down shows me exactly where my claims are exposed.
-\end{remark}
-
-\chapter{Principles and Standards}
-
-\section{Minimality}
-
-I stay minimal until a result requires another mechanism. Every mechanism I add must answer a stated question, and I must be able to name the simpler model that tests whether it matters. Adding a feature after seeing an interesting picture makes the feature difficult to interpret; adding a feature before I know what it controls is worse.
-
-Version~1 taught me the cost of ignoring this. With seven coupled mechanisms, a full factorial ablation already needs $2^7 = 128$ model variants per parameter setting, before any parameter sweep.
-
-\section{Mechanism, observation, and measurement}
-
-I treat three things as separate layers.
-
-\begin{description}
-    \item[Mechanism.] The update rule. It defines what the model is.
-    \item[Observation.] Rendering, animation, and any view of the state. It helps me notice things and cannot establish them.
-    \item[Measurement.] Instruments computed from exported state, with fixed definitions and declared nulls.
-\end{description}
-
-A moving picture can be misleading and a weak-looking number can be meaningful. Keeping the layers apart is the only protection I know against both.
-
-\section{Reproducibility}
-
-Every run must be replayable from a record. At minimum that record holds the seed, every parameter, the boundary policy, the update order, the code revision, and the tick count. I follow the general advice in \cite{sandve2013}: track how every result was produced, avoid manual steps, record versions, and keep raw outputs behind every figure.
-
-Determinism is part of the mechanism. If agents are updated sequentially, the order is a model choice and must be stated. If a random number generator is used, the generator and its seeding scheme are model choices too.
-
-\section{Evidence}
-
-I hold myself to the following before making a claim in a manuscript.
-
-\begin{enumerate}
-    \item The null model and the metric are fixed before I look at the result.
-    \item Results are reported across many seeds, as effect sizes with confidence intervals.
-    \item When I test many conditions, I control the false discovery rate \cite{benjamini1995}.
-    \item The claim survives changes in grid size, boundary policy, and seed.
-    \item Negative and null results are recorded in this notebook with the same care as positive ones.
-\end{enumerate}
-
-\section{Describing models}
-
-For agent-based models, the ODD protocol (Overview, Design concepts, Details) is the closest thing to an industry standard for model description \cite{grimm2006,grimm2010}. I use its structure informally in the model chapters: purpose, entities and state variables, scheduling, design concepts such as sensing, interaction, and stochasticity, initialization, and submodels.
-
-\section{Common conventions}
-
-Time is discrete. A \emph{tick} $t \in \N$ is one complete update of the model. Where a quantity is updated in stages within a tick, I state the order. Logarithms are natural unless written $\log_2$. Expectations over seeds are written $\E[\cdot]$.
-
-%=====================================================================
-\part{Version 1: Dissipative Nodes}
-%=====================================================================
-
-\chapter{The Node Model}
-
-\section{Purpose}
-
-Version~1 asks whether stability-dependent leakage, a conversion between stability and energy, spatial encounter, and cluster formation can produce persistent spatial or energetic organization that is not written into any one of those rules.
-
-\section{Entities and state}
-
-The model contains $N$ nodes in a rectangular field $\Omega \subset \R^2$ of width $w$ and height $h$. Node $i$ carries the following state at tick $t$.
+Each tick runs source, shedding, clustering and purchase, pooled leakage, individual leakage and motion, reflection, then transfer. Nodes are processed in a fixed order within each stage.
 
 \begin{center}
+\small
+\begin{tabular}{llll}
+\hline
+$N$, field & $500$, $1800 \times 1100$ & $k$ & $25$ \\
+$S_i$ & $U(0.20, 0.95)$ & $r_{\mathrm{c}}$, $\rho$ & $48$, $0.65$ \\
+$E_i(0) = E^{\mathrm{soft}}$ & $100$ & $g_{\mathrm{c}}$, $g_{\mathrm{d}}$ & $0.50$, $0.75$ \\
+$l_{\min}$, $g_{\mathrm{u}}$ & $0.12$, $0.20$ & $g_{\mathrm{ext}}$, $R$ & $0.30$, $180$ \\
+$v_{\mathrm{base}}$, $g_{\mathrm{m}}$, $v_{\max}$ & $2.5$, $5$, $10$ & $r_{\mathrm{T}}$, $\tau$ & $24$, $2$ \\
+$\theta_{\max}$ & $\pi/3$ & $E_{\mathrm{floor}}$, $E_{\mathrm{react}}$ & $20$, $10$ \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Consequences of the defaults}
+
+\begin{proposition}
+Let $\Phi = \sum_i (E_i + k \Seff_i)$ over all nodes. Purchase, shedding, and transfer leave $\Phi$ unchanged, so $\Phi(t+1) - \Phi(t)$ is the absorbed input minus total leakage.
+\end{proposition}
+\begin{proof}
+Purchase and shedding move $k\,\Delta S$ between the two terms, and shedding is sized to fit under the cap. Transfers go to dormant nodes holding less than $E_{\mathrm{react}} = 10$, so the cap of $100$ never binds.
+\end{proof}
+
+So conversion has no round-trip loss. Stability bought for $k\,\Delta S$ comes back in full when shed, and while held it cuts leakage by $g_{\mathrm{u}}\Delta S$ per tick. Holding stability is always worth it, which removes the tradeoff I meant conversion to create. Stability in a dormant node is locked until reactivation.
+
+\begin{proposition}
+With no input or conversion, a node goes dormant after $\lceil 100/L_i \rceil$ ticks. Since $L_i \in [0.13, 0.28]$, this ranges from $357$ to $769$ ticks, with mean $\frac{100}{0.15}\ln\frac{0.28}{0.13} \approx 512$.
+\end{proposition}
+
+\begin{proposition}
+An unclustered node is a correlated random walk with mean turn cosine $c = \sin(\pi/3)/(\pi/3) \approx 0.827$, heading memory $-1/\ln c \approx 5.3$ ticks, and long-run mean squared displacement $n v_i^2 (1+c)/(1-c) \approx 10.56\, n v_i^2$ \cite{kareiva1983}.
+\end{proposition}
+
+With $v_i \in [2.75, 6.5]$ the diffusion coefficient is $20$ to $112$ per tick, and $v_{\max}$ never binds. Over a full lifetime the RMS displacement is about $248$ for the most stable node and $399$ for the most agitated, small next to the field. Where a node starts mostly decides whether it ever reaches the source.
+
+\begin{proposition}
+A node gains energy at distance $r$ from the source if and only if $r < r^* = R\sqrt{\ln(g_{\mathrm{ext}}/\lambda L_i)}$.
+\end{proposition}
+
+\begin{center}
+\small
+\begin{tabular}{lcccc}
+\hline
+& stable, alone & agitated, alone & stable, in pair & agitated, in pair \\
+\hline
+leakage per tick & $0.130$ & $0.280$ & $0.106$ & $0.158$ \\
+$r^*$ & $165$ & $47$ & $184$ & $144$ \\
+\hline
+\end{tabular}
+\end{center}
+
+Averaging over $S_i$, about $11$ of the $500$ nodes start inside their own $r^*$.
+
+\begin{proposition}
+If active nodes were spread uniformly, each would receive $g_{\mathrm{ext}}\pi R^2 / (wh) \approx 0.015$ per tick, under $8\%$ of the mean leakage of $0.205$. No population size changes this, since input and loss both scale with it.
+\end{proposition}
+
+Any lasting active population has to stay near the source, and since nodes cannot sense it, cluster cohesion is the only thing in the model that can hold them there.
+
+\begin{proposition}
+Under uniform placement a node has on average $\bar{k} = \rho_N \pi r_{\mathrm{c}}^2 \approx 2$ neighbors within $r_{\mathrm{c}}$ and is isolated with probability $e^{-\bar{k}} \approx 0.14$. Two random nodes have $S_a + S_b < 1$ with probability $0.32$, three with probability $0.025$, and the largest possible gap of $0.6$ costs $15$ energy to close.
+\end{proposition}
+
+About $85\%$ of nodes are in some cluster at any moment with no organization at all, and the graph is well below the disc percolation threshold $\bar{k} \approx 4.51$ \cite{quintanilla2000}. With $100$ energy each, nearly every candidate completes, so the feasibility test I designed is almost never active at the defaults. Cluster counts need a density-matched null.
+
+A complete cluster has $S_C = 1$, so $L_C = 0.12$ and $\lambda_C = 0.35$. A pair member pays about $0.06 + 0.35 L_i$, a saving of $19\%$ to $44\%$, approaching $65\%$ in large clusters. The v1 README says a cluster leaks once as a single entity; the code charges both terms. I need to pick one.
+
+The heading term aligns cluster members, as in Vicsek's model \cite{vicsek1995}, which turns their random motion into drift. A cluster that forms at the source tends to carry its members away from it. Cohesion keeps leakage low while alignment moves the cluster off the source, and the balance is set by $g_{\mathrm{c}}$, $g_{\mathrm{d}}$, and $\theta_{\max}$.
+
+A dormant node needs $5$ donations to reactivate. Dormant nodes do not leak, so donations accumulate across encounters. A reactivated node holds $10$ and lasts $36$ to $77$ ticks without input.
+
+\subsection{Hypotheses and changes}
+
+\begin{hypothesis}
+More than $90\%$ of nodes are dormant by tick $1500$, and the survivors are clustered within about $200$ of the source. Against: uniform survivors, or no collapse.
+\end{hypothesis}
+\begin{hypothesis}
+Survivors near the source are enriched in high $S_i$. A stable node needs about $340$ ticks to wander $165$ units, while an agitated node leaves its $47$-unit disc in $5$ to $7$ ticks. Against: no shift from the initial distribution.
+\end{hypothesis}
+\begin{hypothesis}
+The final dormant map shows a deficit near the source and a ring of excess at some characteristic radius. Against: a flat radial profile.
+\end{hypothesis}
+\begin{hypothesis}
+Setting $g_{\mathrm{d}} = 0$ increases cluster time inside $r^*$. Against: no change or a decrease.
+\end{hypothesis}
+
+I paused Version 1 because I could not attribute what I saw to any one of its seven mechanisms. Before returning, I would add a round-trip efficiency $\eta < 1$ to conversion, keep one leakage charge, lower initial energy or raise $k$ so that feasibility binds, and ablate in the order source, alignment, conversion, transfer.
+
+\section{Version 2: agents with ordered rules}
+
+\subsection{Model}
+
+The lattice is $\Lambda = \{0, \ldots, W-1\} \times \{0, \ldots, H-1\}$. Each cell has a state $\sigma(x) \in \{0, 1\}$ (disabled, activated) and a magnitude $m(x) \in \R$, currently always $0$. An agent has a position $p$, a heading $h \in \Z_4$ ($\mathrm{N}, \mathrm{E}, \mathrm{S}, \mathrm{W} = 0, 1, 2, 3$), and an ordered rule list. With $y$ pointing down, $\delta(\mathrm{N}) = (0,-1)$, $\delta(\mathrm{E}) = (1,0)$, $\delta(\mathrm{S}) = (0,1)$, $\delta(\mathrm{W}) = (-1,0)$. Right is $h+1$ and left is $h-1$ modulo $4$.
+
+\begin{center}
+\small
 \begin{tabular}{lll}
 \hline
-Symbol & Meaning & Range \\
+action & heading & step \\
 \hline
-$S_i$ & intrinsic stability, fixed at creation & $[0,1]$ \\
-$\Seff_i(t)$ & effective stability & $[0,1]$ \\
-$E_i(t)$ & energy & $[0, E^{\mathrm{soft}}]$ \\
-$\mathbf{x}_i(t)$ & position & $\Omega$ \\
-$\mathbf{v}_i(t)$ & velocity & $\R^2$ \\
-$d_i(t)$ & dormancy flag & $\{0,1\}$ \\
-\hline
-\end{tabular}
-\end{center}
-
-Agitation is the complement of effective stability,
-\[
-A_i(t) = 1 - \Seff_i(t).
-\]
-
-\section{Schedule}
-
-Each tick applies the following stages in order.
-
-\begin{enumerate}
-    \item Environmental input to active nodes.
-    \item Low-energy stability shedding.
-    \item Cluster identification and stability purchase.
-    \item Pooled cluster leakage.
-    \item Individual leakage, dormancy, steering, and motion.
-    \item Boundary reflection.
-    \item Energy transfer from active nodes to dormant nodes.
-\end{enumerate}
-
-Nodes are processed in a fixed order within each stage. That order matters in stages 3 and 7, where one node's action changes what is available to the next.
-
-\section{Dissipation and dormancy}
-
-An active node outside any cluster loses
-\[
-L_i(t) = l_{\min} + A_i(t)\, g_{\mathrm{u}}
-\]
-energy per tick, where $l_{\min}$ is the base leakage and $g_{\mathrm{u}}$ is the instability gain. Then
-\[
-E_i(t+1) = \max\bigl(0,\, E_i(t) - \lambda_i(t) L_i(t)\bigr),
-\]
-where $\lambda_i(t) = 1$ for an unclustered node and $\lambda_i(t) = \lambda_C(t)$ for a member of cluster $C$ (Section~\ref{sec:v1-clusters}). A node whose energy reaches zero becomes dormant: it stops moving, stops leaking, receives no environmental input, and keeps its effective stability.
-
-\section{Environmental input}
-
-Energy enters from a radial source at the field center $\mathbf{c} = (w/2, h/2)$:
-\[
-G(\mathbf{x}) = \exp\!\left(-\frac{\lVert \mathbf{x} - \mathbf{c} \rVert^2}{R^2}\right),
-\qquad
-E_i \leftarrow \min\bigl(E^{\mathrm{soft}},\, E_i + g_{\mathrm{ext}}\, G(\mathbf{x}_i)\bigr).
-\]
-Only active nodes receive this input. Nodes cannot sense $G$; they reach the source only by wandering into it.
-
-\section{Conversion between stability and energy}
-
-Stability and energy convert at a single rate $k$ (energy units per unit of stability).
-
-\emph{Purchase.} A node may buy $\Delta S > 0$ of stability when $E_i \geq k\,\Delta S$ and $\Seff_i + \Delta S \leq 1$:
-\[
-\Seff_i \leftarrow \Seff_i + \Delta S, \qquad E_i \leftarrow E_i - k\,\Delta S.
-\]
-
-\emph{Shedding.} When an active node's energy falls below the floor $E_{\mathrm{floor}}$ and its effective stability exceeds its intrinsic stability, it sheds stability back toward $S_i$:
-\[
-\Delta S = \min\!\left(\Seff_i - S_i,\; \frac{E^{\mathrm{soft}} - E_i}{k}\right),
-\qquad
-\Seff_i \leftarrow \Seff_i - \Delta S, \quad E_i \leftarrow E_i + k\,\Delta S.
-\]
-
-Purchases happen only during cluster completion. Shedding never takes a node below its intrinsic stability.
-
-\section{Motion}
-
-An active node moves with speed
-\[
-v_i(t) = \min\bigl(v_{\max},\, v_{\mathrm{base}} + A_i(t)\, g_{\mathrm{m}}\bigr).
-\]
-Its heading $\phi_i$ is the direction of its last velocity. Each tick, a seeded turn is added,
-\[
-\phi_i \leftarrow \phi_i + \xi_i(t), \qquad \xi_i(t) \sim U(-\theta_{\max}, \theta_{\max}),
-\]
-and a node with zero velocity draws a fresh heading uniformly from $[0, 2\pi)$. Writing $\mathbf{u}(\phi) = (\cos\phi, \sin\phi)$ and $\hat{\mathbf{n}}(\mathbf{a}) = \mathbf{a}/\lVert\mathbf{a}\rVert$, a clustered node then blends in centroid attraction and the cluster heading:
-\[
-\mathbf{b}_i = \hat{\mathbf{n}}\Bigl(\hat{\mathbf{n}}\bigl(\mathbf{u}(\phi_i) + g_{\mathrm{c}}\,\Seff_i\, \hat{\mathbf{n}}(\mathbf{x}_C - \mathbf{x}_i)\bigr) + g_{\mathrm{d}}\, \mathbf{b}_C\Bigr),
-\qquad
-\mathbf{v}_i \leftarrow v_i\, \mathbf{b}_i,
-\qquad
-\mathbf{x}_i \leftarrow \mathbf{x}_i + \mathbf{v}_i.
-\]
-An unclustered node uses $\mathbf{b}_i = \mathbf{u}(\phi_i)$. The walls reflect: a node that crosses an inset wall is mirrored back inside, the normal component of its velocity is reversed, and its next heading is pushed away from the wall.
-
-\section{Clusters}
-\label{sec:v1-clusters}
-
-\begin{definition}[Proximity graph]
-At tick $t$, the proximity graph $\mathcal{G}_t$ has the active nodes as vertices and an edge between $i$ and $j$ whenever $\lVert \mathbf{x}_i - \mathbf{x}_j \rVert \leq r_{\mathrm{c}}$.
-\end{definition}
-
-A \emph{candidate cluster} is a connected component of $\mathcal{G}_t$ with at least two nodes. Membership is transitive, so a chain of nodes can form one cluster whose extent is much larger than $r_{\mathrm{c}}$.
-
-A candidate $C$ is \emph{complete} when it can reach aggregate stability one:
-\[
-\sum_{j \in C} \Seff_j + \sum_{j \in C} \min\!\left(1 - \Seff_j,\; \frac{E_j}{k}\right) \geq 1.
-\]
-If it can, members purchase stability in order until the gap $1 - \sum_j \Seff_j$ is closed. Incomplete candidates dissolve for that tick. The test is short enough to show directly.
-
-{\small
-\begin{verbatim}
-double aggregate = 0.0;
-double purchasable = 0.0;
-for (Node j : component) {
-    aggregate += j.effectiveStability();
-    purchasable += Math.min(1.0 - j.effectiveStability(),
-                            j.energy() / k);
-}
-boolean complete = component.size() >= 2
-        && aggregate + purchasable >= 1.0;
-\end{verbatim}
-}
-
-For a complete cluster, $S_C = \min\bigl(1, \sum_{j \in C} \Seff_j\bigr)$, and its centroid and heading are stability-weighted:
-\[
-\mathbf{x}_C = \frac{\sum_{j \in C} \Seff_j\, \mathbf{x}_j}{\sum_{j \in C} \Seff_j},
-\qquad
-\mathbf{b}_C = \hat{\mathbf{n}}\Bigl(\sum_{j \in C} \Seff_j\, \hat{\mathbf{n}}(\mathbf{v}_j)\Bigr).
-\]
-
-A cluster pays two leakage charges. First, a pooled charge
-\[
-L_C = l_{\min} + (1 - S_C)\, g_{\mathrm{u}}
-\]
-is removed from pooled energy $E_C = \sum_{j \in C} E_j$, with each member keeping the fraction $\max(0, E_C - L_C)/E_C$ of its energy. Second, each member pays its own leakage scaled by
-\[
-\lambda_C = \min\bigl(1,\, \max(0.1,\, 1 - \rho\, S_C)\bigr),
-\]
-where $\rho$ is the leakage retention parameter.
-
-\section{Recovery by transfer}
-
-An active donor $d$ with $E_d - \tau \geq E_{\mathrm{floor}}$ gives $\tau$ energy to the first dormant node within distance $r_{\mathrm{T}}$ that has not yet received energy this tick. Each donor gives at most once per tick and each recipient receives at most once per tick. A recipient whose energy reaches $E_{\mathrm{react}}$ becomes active again with zero velocity.
-
-\section{Default parameters}
-
-\begin{center}
-\begin{tabular}{llr}
-\hline
-Symbol & Meaning & Default \\
-\hline
-$N$ & node count & $500$ \\
-$w \times h$ & field size & $1800 \times 1100$ \\
-$S_i$ & intrinsic stability & $U(0.20, 0.95)$ \\
-$E_i(0),\ E^{\mathrm{soft}}$ & initial energy and soft capacity & $100$ \\
-$l_{\min}$ & base leakage & $0.12$ \\
-$g_{\mathrm{u}}$ & instability leakage gain & $0.20$ \\
-$v_{\mathrm{base}},\ g_{\mathrm{m}},\ v_{\max}$ & speed parameters & $2.5,\ 5.0,\ 10.0$ \\
-$\theta_{\max}$ & maximum turn & $\pi/3$ \\
-$k$ & conversion rate & $25$ \\
-$r_{\mathrm{c}}$ & cluster range & $48$ \\
-$\rho$ & cluster leakage retention & $0.65$ \\
-$g_{\mathrm{c}},\ g_{\mathrm{d}}$ & centroid and heading gains & $0.50,\ 0.75$ \\
-$g_{\mathrm{ext}},\ R$ & source gain and radius & $0.30,\ 180$ \\
-$r_{\mathrm{T}},\ \tau$ & transfer range and amount & $24,\ 2$ \\
-$E_{\mathrm{floor}},\ E_{\mathrm{react}}$ & donor floor and reactivation level & $20,\ 10$ \\
-\hline
-\end{tabular}
-\end{center}
-
-\chapter{What the Equations Already Say}
-
-Before running anything, I want to know what the mechanism implies. Each result in this chapter follows from the rules and the default parameters. None of them is an observation.
-
-\section{A conserved quantity}
-
-\begin{proposition}
-Define $\Phi(t) = \sum_{i} \bigl(E_i(t) + k\, \Seff_i(t)\bigr)$ over all nodes, active and dormant. Purchase, shedding, and transfer leave $\Phi$ unchanged, except when an energy cap truncates a transfer. Hence
-\[
-\Phi(t+1) - \Phi(t) = I(t) - D(t),
-\]
-where $I(t) \geq 0$ is the environmental input actually absorbed and $D(t) \geq 0$ is the total pooled and individual leakage.
-\end{proposition}
-
-\begin{proof}
-A purchase of $\Delta S$ changes $E_i$ by $-k\,\Delta S$ and $k\,\Seff_i$ by $+k\,\Delta S$. Shedding is the reverse, and its amount is bounded by the capacity headroom, so the cap never truncates it. A transfer moves $\tau$ from donor to recipient, and since recipients are dormant with $E < E_{\mathrm{react}} < E^{\mathrm{soft}} - \tau$ at the default parameters, the cap does not bind. The remaining stages either add input or remove leakage.
-\end{proof}
-
-\begin{remark}
-$\Phi$ is the model's natural free-energy analogue, and $k$ is the exchange rate that puts stability into energy units. At the defaults, $\E[\Phi(0)] = 500 \times (100 + 25 \times 0.575) \approx 57{,}190$.
-\end{remark}
-
-\begin{remark}
-The conversion is lossless in a round trip. Buying $\Delta S$ costs $k\,\Delta S$, and shedding $\Delta S$ returns exactly $k\,\Delta S$. While held, the purchased stability lowers leakage by $g_{\mathrm{u}}\,\Delta S$ per tick. Stability therefore behaves as a perfect battery that also reduces losses while charged. I described conversion as expensive, and its exchange rate is steep, but nothing is lost by using it. A physical store would have a round-trip efficiency $\eta < 1$, and I suspect that the absence of such a loss removes most of the tension I intended conversion to create.
-\end{remark}
-
-\begin{remark}
-Dormant nodes keep their effective stability and cannot shed it. Any $\Phi$ held as stability in a dormant node is locked until that node is reactivated. When the active population dies out, the final value of $\Phi$ is this locked stability plus any energy banked in dormant nodes by partial transfers.
-\end{remark}
-
-\section{Lifetimes}
-
-\begin{proposition}
-An isolated active node with no input and no conversion becomes dormant after $T_i = \lceil E_i(0)/L_i \rceil$ ticks. At the defaults, $L_i \in [0.13, 0.28]$, so $T_i$ ranges from $357$ to $769$ ticks, and the mean over the stability distribution is
-\[
-\E[T] = \frac{1}{0.75}\int_{0.05}^{0.80} \frac{100}{0.12 + 0.2a}\, da = \frac{100}{0.15}\ln\frac{0.28}{0.13} \approx 511.5 \text{ ticks}.
-\]
-\end{proposition}
-
-\begin{proof}
-With $\lambda_i = 1$ and no input, energy decreases by the constant $L_i$ each tick. Agitation is uniform on $[0.05, 0.80]$ because $S_i$ is uniform on $[0.20, 0.95]$, and the integral follows.
-\end{proof}
-
-\section{Motion as a correlated random walk}
-
-\begin{proposition}
-An unclustered node performs a correlated random walk with constant step length $v_i$ and mean turning cosine
-\[
-c = \E[\cos \xi] = \frac{\sin\theta_{\max}}{\theta_{\max}} = \frac{\sin(\pi/3)}{\pi/3} \approx 0.827.
-\]
-Heading correlation decays as $c^n$, with a decorrelation time $-1/\ln c \approx 5.3$ ticks. For large $n$ the mean squared displacement is
-\[
-\E\bigl[\lVert \mathbf{x}_i(n) - \mathbf{x}_i(0) \rVert^2\bigr] \approx n\, v_i^2\, \frac{1+c}{1-c} \approx 10.56\, n\, v_i^2,
-\]
-so the effective diffusion coefficient is $D_i \approx 2.64\, v_i^2$.
-\end{proposition}
-
-\begin{proof}
-The turns are independent with zero mean sine, so the standard result for correlated random walks applies \cite{kareiva1983}.
-\end{proof}
-
-At the defaults, $v_i \in [2.75, 6.5]$, which gives $D_i$ between about $20$ and $112$ squared units per tick. The speed cap $v_{\max} = 10$ never binds, since reaching it would need $A_i > 1.5$.
-
-Over a full isolated lifetime, the root mean squared displacement is about $\sqrt{769 \times 10.56 \times 2.75^2} \approx 248$ units for the most stable node and about $\sqrt{357 \times 10.56 \times 6.5^2} \approx 399$ units for the most agitated. The field is $1800 \times 1100$. Nodes do not mix across the field within one lifetime, so a node's starting position largely decides whether it ever reaches the source.
-
-\section{The source and the sustaining radius}
-
-\begin{proposition}
-An isolated active node at distance $r$ from the source gains net energy if and only if $g_{\mathrm{ext}}\, e^{-r^2/R^2} > \lambda_i L_i$, that is, if and only if
-\[
-r < r^{*}(\lambda_i L_i) = R \sqrt{\ln\frac{g_{\mathrm{ext}}}{\lambda_i L_i}}.
-\]
-\end{proposition}
-
-Every default stability satisfies $L_i \leq 0.28 < g_{\mathrm{ext}} = 0.30$, so every node has a sustaining disk.
-
-\begin{center}
-\begin{tabular}{lrr}
-\hline
-Case & Leakage per tick & $r^{*}$ \\
-\hline
-most stable, alone & $0.130$ & $164.6$ \\
-mean stability, alone & $0.205$ & $111.1$ \\
-most agitated, alone & $0.280$ & $47.3$ \\
-most stable, in a complete pair & $0.1055$ & $184.0$ \\
-most agitated, in a complete pair & $0.158$ & $144.1$ \\
-\hline
-\end{tabular}
-\end{center}
-
-Integrating over the stability distribution, the expected number of nodes that begin inside their own sustaining disk is
-\[
-\frac{N \pi R^2}{|\Omega_0|}\, \E\!\left[\ln\frac{g_{\mathrm{ext}}}{L}\right] \approx 28.3 \times 0.404 \approx 11.4,
-\]
-where $|\Omega_0| = 1736 \times 1036$ is the initial placement area. About two percent of the population starts with a positive energy balance.
-
-\begin{proposition}
-If active nodes were spread uniformly over the field, each would receive on average
-\[
-\frac{g_{\mathrm{ext}}\, \pi R^2}{|\Omega|} \approx 0.016
-\]
-energy per tick, about eight percent of the mean isolated leakage of $0.205$. Uniform mixing therefore cannot sustain any active population, whatever its size.
-\end{proposition}
-
-\begin{proof}
-The integral of $G$ over the plane is $\pi R^2$, and the field extends far enough beyond $R$ in every direction that truncation is negligible. Both the input and the leakage scale linearly with the number of active nodes, so the population size cancels.
-\end{proof}
-
-This is the most important structural fact about Version~1. A sustained active population must be spatially localized near the source. Since nodes cannot sense the gradient, the only mechanism in the model that can hold nodes in place is cluster cohesion. If anything in Version~1 qualifies as a dissipative structure, it will be a cluster, or a set of clusters, that stays near the source and pays its leakage from the source's flow.
-
-\section{The proximity graph}
-
-\begin{proposition}
-Under uniform random placement, the expected number of neighbors within $r_{\mathrm{c}}$ is $\bar{k} = \rho_N \pi r_{\mathrm{c}}^2$, where $\rho_N$ is node density. At the defaults, $\bar{k} \approx 1.9$ to $2.0$, and the probability that a node has no neighbor is $e^{-\bar{k}} \approx 0.13$ to $0.15$.
-\end{proposition}
-
-So roughly 85 percent of nodes belong to some candidate cluster at any instant, even in a configuration with no organization at all. In continuum percolation of discs, a giant component appears near $\bar{k} \approx 4.51$ \cite{quintanilla2000}. The default graph is well below that threshold, so clusters are small and finite.
-
-\begin{remark}
-A raw count of clustered nodes is mostly a measure of density. Any cluster statistic must be compared against the same statistic computed on uniformly placed nodes with the same density, or on the same trajectories with time-shuffled positions.
-\end{remark}
-
-\section{Cluster completion is nearly automatic}
-
-\begin{proposition}
-For two nodes with independent intrinsic stabilities drawn from $U(0.20, 0.95)$,
-\[
-P(S_a + S_b < 1) = \frac{0.6^2/2}{0.75^2} = 0.32,
-\]
-and for three nodes the corresponding probability is $(0.4^3/6)/0.75^3 \approx 0.025$. A pair that falls short has a gap of at most $0.6$, which costs at most $15$ units of energy to close.
-\end{proposition}
-
-At the start of a run every node has $100$ units of energy, so every candidate pair is complete, and the feasibility test only begins to bind once members fall below $k$ times the gap, which is at most $15$ energy units. In practice, at the defaults, the clusters are the connected components of $\mathcal{G}_t$ with at least two nodes. The feasibility logic I designed is real, but the default parameters leave it almost inactive.
-
-\section{What a cluster saves}
-
-For a complete cluster, $S_C = 1$, so $L_C = l_{\min} = 0.12$ and $\lambda_C = 1 - \rho = 0.35$. The lower clip at $0.1$ never binds. A member of a pair whose energies are similar pays about
-\[
-0.06 + 0.35\, L_i \in [0.1055, 0.158]
-\]
-per tick, compared with $L_i \in [0.13, 0.28]$ alone. The saving is between 19 and 44 percent for a pair, and it approaches 65 percent in a large cluster as the pooled charge is shared among more members. The table in the previous section shows the consequence: clustering triples the sustaining radius of the most agitated node, from $47$ to $144$ units.
-
-\begin{remark}
-My earlier written description of Version~1 says that a cluster leaks once, as a single entity. The mechanism charges members twice: once through the pooled charge and once through scaled individual leakage. Both are defensible, but they are different models, and I need to choose one deliberately.
-\end{remark}
-
-\section{Alignment works against the source}
-
-The cluster heading term steers every member toward the stability-weighted mean heading of the cluster. This is an alignment interaction of the kind studied by Vicsek and colleagues \cite{vicsek1995}, restricted to members of the same cluster. Aligned groups move with longer persistence than independent walkers, so a cluster that forms near the source will tend to carry its members away from it.
-
-Cohesion and alignment therefore pull in opposite directions with respect to survival. Centroid attraction holds members together and keeps their leakage low, while alignment converts their random motion into drift. Whether a cluster can remain near the source depends on which effect wins, and that balance is set by $g_{\mathrm{c}}$, $g_{\mathrm{d}}$, and $\theta_{\max}$.
-
-\section{Recovery}
-
-A dormant node starts at zero energy and needs $E_{\mathrm{react}}/\tau = 5$ donations to recover. Dormant nodes do not leak, so partial donations accumulate across separate encounters; each dormant node acts as a small bank. A recovered node holds $10$ units and survives $36$ to $77$ ticks without further input. The expected number of other nodes within $r_{\mathrm{T}}$ of a donor is about $0.48$ under uniform placement, so recovery depends heavily on local density.
-
-\section{Global budget}
-
-At the start of a run, total leakage is of order $50$ to $100$ units per tick, depending on how many nodes are clustered, while the source supplies about $8$ units per tick to a uniformly spread population. The system as a whole is strongly dissipative.
-
-\begin{hypothesis}[Collapse to a localized remnant]
-\label{hyp:remnant}
-The active population falls by more than 90 percent within about $1{,}500$ ticks. Isolated lifetimes are at most $769$ ticks, and membership in a complete pair extends a lifetime by a factor of at most about $1.8$. The remaining active nodes, if any, sit within roughly $200$ units of the source and are mostly clustered. Against: a remnant that is uniformly located, or a population that does not collapse.
-\end{hypothesis}
-
-\begin{hypothesis}[Stability sorting]
-The active nodes near the source become enriched in high intrinsic stability over time. Stable nodes have larger sustaining disks and leave them more slowly: crossing $165$ units takes a stable node about $340$ ticks, while an agitated node leaves its $47$-unit disk within about $5$ to $7$ ticks. Against: no difference between the stability distribution near the source and the initial distribution.
-\end{hypothesis}
-
-\begin{hypothesis}[Fossil record]
-The final map of dormant nodes is a record of where energy ran out. Its radial density profile, compared with the initial uniform profile, shows a deficit near the source and an excess in a ring at a characteristic distance. Against: a radial profile indistinguishable from uniform.
-\end{hypothesis}
-
-\begin{hypothesis}[Alignment cost]
-Setting $g_{\mathrm{d}} = 0$ increases the time that clusters spend within the sustaining radius. Against: no change, or a decrease.
-\end{hypothesis}
-
-\begin{hypothesis}[Lossless conversion]
-Introducing a round-trip efficiency $\eta < 1$ changes cluster lifetimes more than any other single parameter change of similar size. Against: conversion efficiency has no measurable effect, in which case conversion is not doing the work I thought it was doing.
-\end{hypothesis}
-
-\chapter{Lessons from Version 1}
-
-\section{What I keep}
-
-\begin{itemize}
-    \item Seeded motion makes a run replayable.
-    \item Energy and stability work well as separate variables with a stated exchange rate.
-    \item Dormancy gives the system a visible failure state and a recovery target.
-    \item Cluster membership needs an explicit rule, and the rule must be tested against chance encounters.
-    \item Boundary behavior must be stated before any interpretation.
-    \item Visual behavior alone cannot decide whether a structure persists.
-\end{itemize}
-
-\section{Why I paused it}
-
-The model became too rich to interpret. When a pattern appeared, I could not tell whether it came from conversion, dormancy, transfer, steering, cluster cohesion, alignment, the source, or their interactions. The analysis in the previous chapter makes this sharper: some mechanisms are nearly inactive at the defaults, one is lossless when I intended it to be costly, and the most important effect, localization near the source, comes from a combination of three mechanisms that I never isolated.
-
-\section{What I would change on return}
-
-\begin{enumerate}
-    \item Add a round-trip efficiency $\eta$ to conversion.
-    \item Choose one cluster leakage model, pooled or scaled, and remove the other.
-    \item Lower the default energy or raise $k$ so that cluster feasibility actually binds.
-    \item Export trajectories and cluster identities every tick, with cluster identity tracked by membership overlap (Section~\ref{sec:cluster-identity}).
-    \item Run the ablations in the order the derivations suggest: source off, alignment off, conversion off, transfer off.
-\end{enumerate}
-
-%=====================================================================
-\part{Version 2: State-Rule Agents}
-%=====================================================================
-
-\chapter{The State-Rule Model}
-
-\section{Purpose}
-
-Version~2 asks what an agent can do when it knows only the state of the cell beneath it, and how much structure a small, ordered list of local rules can carry. I wanted the local rule to be fully visible, with no resource or motion mechanism hiding it.
-
-\section{Lattice and cells}
-
-The world is a finite lattice $\Lambda = \{0, \ldots, W-1\} \times \{0, \ldots, H-1\}$. Each cell $x \in \Lambda$ has a state and a magnitude,
-\[
-\sigma(x) \in \{0, 1\}, \qquad m(x) \in \R,
-\]
-where $0$ means disabled and $1$ means activated. The magnitude is finite and is currently held at zero in every experiment. I keep it separate from state so that it cannot become a hidden third state.
-
-\section{Headings}
-
-An agent points in one of four headings, which I identify with $\Z_4$:
-\[
-\mathrm{N} = 0, \quad \mathrm{E} = 1, \quad \mathrm{S} = 2, \quad \mathrm{W} = 3.
-\]
-With the vertical axis pointing down the screen, the unit displacements are
-\[
-\delta(\mathrm{N}) = (0,-1), \quad \delta(\mathrm{E}) = (1,0), \quad \delta(\mathrm{S}) = (0,1), \quad \delta(\mathrm{W}) = (-1,0).
-\]
-A right turn is $h \mapsto h+1$, a left turn is $h \mapsto h-1$, and the opposite heading is $h+2$, all modulo $4$. The heading is part of the agent's state and is distinct from its last displacement.
-
-\section{Actions}
-
-Movement actions are interpreted relative to the current heading.
-
-\begin{center}
-\begin{tabular}{lll}
-\hline
-Action & New heading & Displacement \\
-\hline
-stay & $h$ & $0$ \\
-turn left & $h-1$ & $0$ \\
-turn right & $h+1$ & $0$ \\
-forward & $h$ & $\delta(h)$ \\
-backward & $h$ & $\delta(h+2)$ \\
+stay, turn left, turn right & $h$, $h-1$, $h+1$ & $0$ \\
+forward, backward & $h$ & $\delta(h)$, $\delta(h+2)$ \\
 turn left and forward & $h-1$ & $\delta(h-1)$ \\
 turn right and forward & $h+1$ & $\delta(h+1)$ \\
 \hline
 \end{tabular}
 \end{center}
 
-The last two actions exist because a turn and a turn followed by a step are different events. Before I separated them, \emph{left} could be read as a change of heading or as a sideways step, and the two readings produce different dynamics.
+A rule maps the agent and its cell to an outcome $(h^{\mathrm{set}}, \alpha, s, \mu)$: an absolute heading, an action, a state to write, and a magnitude to write, any of which may be empty. Each tick the agent applies only the first rule with a non-empty outcome, setting the heading, writing state and magnitude, then acting relative to the new heading. Agents update one at a time in a fixed order. A step $p + \delta$ is resolved by wrapping, $(x \bmod W, y \bmod H)$, or by clamping to the lattice, in which case a blocked agent stays put but still turns.
 
-\section{Boundaries}
+Two early mistakes shaped this. My first left and right actions could be read as a turn or as a sideways step, so I split pure turns from turn-and-step actions. Rules also used to keep firing after one had already acted, so several rules could act in one tick; now the first effective rule ends the agent's turn. Before that I had separate rule types for state and magnitude and a separate agent subtype for agents with rules, and I merged both.
 
-A displacement $p + \delta$ is resolved by a boundary operator $\beta$:
-\[
-\beta_{\mathrm{wrap}}(x, y) = (x \bmod W,\; y \bmod H),
-\qquad
-\beta_{\mathrm{clamp}}(x, y) = \bigl(\min(\max(x,0), W-1),\; \min(\max(y,0), H-1)\bigr).
-\]
-Under clamping, an agent that tries to leave the lattice stays where it is, but its heading still changes. Chapter~\ref{ch:ant} shows that this choice changes the dynamics completely.
+\subsection{The toggle pair is Langton's ant}
 
-\section{Rules and outcomes}
-
-\begin{definition}[Rule]
-A rule is a function $r(a, x) \mapsto o$ from an agent $a$ and the cell $x$ beneath it to an outcome
-\[
-o = (h^{\mathrm{set}},\, \alpha,\, s,\, \mu) \in (\Z_4 \cup \{\bot\}) \times (\mathcal{A} \cup \{\bot\}) \times (\{0,1\} \cup \{\bot\}) \times (\R \cup \{\bot\}),
-\]
-where $h^{\mathrm{set}}$ sets an absolute heading, $\alpha$ is a movement action, $s$ is a state to write, $\mu$ is a magnitude to write, and $\bot$ means no change. An outcome has an effect when any component differs from $\bot$.
-\end{definition}
-
-An outcome describes a requested change. The rule never modifies the world directly, which keeps every rule readable as a pure function and keeps all world updates in one place.
-
-\section{Precedence and order}
-
-Each agent carries an ordered list of rules $(r_1, \ldots, r_K)$. Within one tick, the agent applies only the first rule whose outcome has an effect:
-\[
-k^{*} = \min\{k : r_k(a, x) \text{ has an effect}\}.
-\]
-The selected outcome is applied in a fixed order: set the heading, write the state, write the magnitude, then perform the action relative to the heading that results. Agents are updated one at a time in a fixed order.
-
-First-effect precedence prevents two rules from cascading inside one tick. It also introduces an ordering bias that a different precedence scheme would avoid, and I record it as a model choice.
-
-\section{Design concepts}
-
-\begin{description}
-    \item[Sensing.] An agent reads only the state and magnitude of its own cell.
-    \item[Interaction.] Agents interact only through the cells they write.
-    \item[Stochasticity.] None in the current experiments. The dynamics are deterministic.
-    \item[Emergence.] Any spatial pattern of activated cells is a candidate. None is assumed.
-    \item[Observation.] The visual display is an aid. Measurements come from exported state.
-\end{description}
-
-\chapter{The Toggle Pair Is Langton's Ant}
-\label{ch:ant}
-
-\section{Setup}
-
-The first experiment uses one agent on a $101 \times 101$ lattice with clamped edges. The agent starts at $(50, 50)$ facing north, and every cell starts disabled with zero magnitude. The agent carries two rules:
+The first experiment is one agent on a $101 \times 101$ clamped lattice, starting at $(50, 50)$ facing north, all cells disabled.
 
 {\small
 \begin{verbatim}
-Rule activateAndTurnRight = (agent, cell) -> {
-    if (cell.isDisabled() && cell.getMagnitude() == 0.0) {
-        return RuleOutcome.moveAndUpdate(
-                MovementAction2D.TURN_RIGHT_AND_FORWARD,
-                CellState.ACTIVATED, 0.0);
-    }
-    return RuleOutcome.none();
-};
-
-Rule deactivateAndTurnLeft = (agent, cell) -> {
-    if (cell.isActivated()) {
-        return RuleOutcome.moveAndUpdate(
-                MovementAction2D.TURN_LEFT_AND_FORWARD,
-                CellState.DISABLED, 0.0);
-    }
-    return RuleOutcome.none();
-};
+Rule activateAndTurnRight = (agent, cell) -> cell.isDisabled()
+        ? RuleOutcome.moveAndUpdate(TURN_RIGHT_AND_FORWARD, ACTIVATED, 0.0)
+        : RuleOutcome.none();
+Rule deactivateAndTurnLeft = (agent, cell) -> cell.isActivated()
+        ? RuleOutcome.moveAndUpdate(TURN_LEFT_AND_FORWARD, DISABLED, 0.0)
+        : RuleOutcome.none();
 \end{verbatim}
 }
 
-I built this pair to verify the smallest possible update loop. I did not intend it as an emergence experiment.
-
-\section{Equivalence}
-
 \begin{proposition}
-With magnitude held at zero, the toggle pair defines the single-agent map
-\[
-F(\sigma, p, h) = \bigl(\sigma \oplus e_p,\; \beta(p + \delta(h')),\; h'\bigr),
-\qquad
-h' = h + 1 - 2\sigma(p) \pmod 4,
-\]
-where $e_p$ is the indicator of cell $p$ and $\oplus$ is addition modulo $2$. On the infinite lattice this is exactly Langton's ant \cite{langton1986}, with disabled cells as white and activated cells as black.
+The pair defines $F(\sigma, p, h) = (\sigma \oplus e_p,\ \beta(p + \delta(h')),\ h')$ with $h' = h + 1 - 2\sigma(p) \bmod 4$, where $\beta$ is the boundary map. On an unbounded lattice this is Langton's ant \cite{langton1986}.
 \end{proposition}
-
 \begin{proof}
-On a disabled cell, the first rule writes $1$, turns right ($h' = h+1$), and steps forward in the new heading. On an activated cell, the first rule has no effect, so the second rule writes $0$, turns left ($h' = h-1$), and steps forward. Both cases are captured by $h' = h + 1 - 2\sigma(p)$, and both flip the occupied cell before moving. Langton's ant turns right on white and left on black, flips the color of the square it leaves, and moves one square forward. The maps agree.
+A disabled cell is activated and the agent turns right and steps. An activated cell fails the first rule, so the second disables it and the agent turns left and steps. Langton's ant turns right on white, left on black, flips the square, and moves forward.
 \end{proof}
 
-The same map, written as the four lines that matter:
+From an empty grid the ant wanders for about $10^4$ steps and then builds a highway that repeats every $104$ steps and moves two cells diagonally. The Cohen and Kong theorem, proved by Bunimovich and Troubetzkoy, says the trajectory is unbounded from any finite start \cite{bunimovich1992}. Whether it always ends in a highway is open, and predicting it is hard in general because the ant can simulate Boolean circuits \cite{gajardo2002}.
 
-{\small
-\begin{verbatim}
-s = grid[p]
-grid[p] = 1 - s
-h = (h + 1 - 2*s) mod 4
-p = boundary(p + delta[h])
-\end{verbatim}
-}
-
-This settles the question I left open in an earlier draft, where I hesitated to call the experiment Langton's ant. It is Langton's ant. The open question is now what the finite lattice and its boundary do to it.
-
-\section{What is known}
-
-On the infinite lattice, starting from an all-white grid, the ant moves in an apparently disordered way for roughly ten thousand steps and then builds a periodic \emph{highway} that repeats every $104$ steps and moves two cells diagonally per period. Every finite initial configuration produces an unbounded trajectory; this is the Cohen and Kong theorem, proved by Bunimovich and Troubetzkoy \cite{bunimovich1992}. Whether the ant always builds a highway from every finite initial configuration is still open. Predicting the ant's behavior is computationally hard in general, since the ant can simulate Boolean circuits \cite{gajardo2002}. Generalizations with more colors and more internal states were studied in \cite{gale1995,dewdney1989}.
-
-\section{What I computed}
-
-I checked the dynamics with a short independent script that implements the four-line map above.
-
-\begin{observation}[Computed]
-On the unbounded lattice, the displacement over every $104$-step window is constant from step $9{,}976$ onward and equals $(-2, +2)$ in screen coordinates. Before the highway begins, the visited region spans $49 \times 45$ cells, with a maximum excursion of $29$ cells horizontally and $22$ vertically from the start.
+\begin{observation}
+From a short independent script implementing $F$:
+\begin{enumerate}
+    \item Unbounded lattice: the displacement per $104$ steps is $(-2, +2)$ from step $9976$ on. Before that the visited region is $49 \times 45$ cells.
+    \item $101 \times 101$ clamped: the highway hits the edge at step $11669$. From step $11721$ the agent never moves again. It sits in corner $(0, 100)$, alternating between south and west, with $910$ activated cells.
+    \item $101 \times 101$ wrapped: the highway runs into its own trail. Activated cells number $952$ at step $12000$, $2678$ at $50000$, and $4650$ of $10201$ at $200000$.
+\end{enumerate}
+At the viewer's speed of about $1.5$ ticks per second, the highway would take nearly two hours to appear.
 \end{observation}
-
-\begin{observation}[Computed]
-On the $101 \times 101$ clamped lattice, the disordered phase fits inside the grid, and the highway first reaches an edge at step $11{,}669$. From step $11{,}721$ onward the agent never moves again: it sits in the corner cell $(0, 100)$ and alternates between two headings forever, with $910$ activated cells frozen in place.
-\end{observation}
-
-\begin{observation}[Computed]
-On the $101 \times 101$ wrapped lattice, the highway wraps around and collides with its own trail. The number of activated cells is $952$ at step $12{,}000$, $2{,}678$ at step $50{,}000$, and $4{,}650$ at step $200{,}000$, out of $10{,}201$ cells.
-\end{observation}
-
-At the viewer's current pace of roughly one and a half ticks per second, the highway would take close to two hours to appear, and the corner trap would follow a few minutes later. The visual display was never going to show me the most interesting behavior of this rule.
-
-\section{Corner traps under clamping}
 
 \begin{proposition}
-Under clamping, an agent at a corner cell is trapped forever if its current heading $h$ and its next heading $h' = h + 1 - 2\sigma(p)$ both point out of the lattice. An agent on an edge that is not a corner can never be trapped.
+Under clamping, an agent at a corner where $h$ and $h'$ both point outward is trapped with period $2$. An agent on a non-corner edge cannot be trapped.
 \end{proposition}
-
 \begin{proof}
-Suppose both $h$ and $h'$ point outward at corner $p$. The step flips $\sigma(p)$, sets the heading to $h'$, and the move is blocked. On the next step, the flipped state gives $h'' = h' + 1 - 2(1 - \sigma(p)) = h$, which also points outward, so the move is blocked again and $\sigma(p)$ returns to its original value. The pair of steps repeats forever, with period two. On an edge, only one heading points outward; since $h$ and $h'$ differ by one quarter turn, they cannot both point outward. After a blocked step, the next step restores the earlier heading $h$, which does not point outward, and the agent moves.
+The blocked step flips $\sigma(p)$, so the next step turns the other way, restores $h$, and is blocked again. On a non-corner edge only one heading points outward, and $h$, $h'$ differ by a quarter turn, so the restored heading moves the agent.
 \end{proof}
-
-At the lower-left corner the outward headings are south and west. An agent arriving there facing south on a disabled cell turns right to west, is blocked, then turns left back to south on the now activated cell, and is blocked again. That is the trap observed at step $11{,}721$.
-
-\section{Reversibility and the boundary}
 
 \begin{proposition}
-Under wrapping, $F$ is a bijection of the finite state space. Every orbit is therefore purely periodic, and the initial all-disabled configuration, with the agent at its starting cell and heading, recurs after a finite number of steps.
+Under wrapping, $F$ is a bijection, so every orbit is periodic and the empty starting grid recurs. Under clamping, $F$ is not injective.
 \end{proposition}
-
 \begin{proof}
-Given $(\sigma', p', h')$, the previous cell is $p = \beta_{\mathrm{wrap}}(p' - \delta(h'))$, its previous state is $\sigma(p) = 1 - \sigma'(p)$, and the previous heading is $h = h' - 1 + 2\sigma(p)$. All other cells are unchanged. This defines an inverse of $F$. A bijection of a finite set decomposes into cycles, so every state lies on a cycle.
+With wrapping, $p = p' - \delta(h')$, $\sigma(p) = 1 - \sigma'(p)$, and $h = h' - 1 + 2\sigma(p)$ invert $F$. With clamping, take an edge cell $p_c$, an outward heading $h'$, and $q = p_c - \delta(h')$. An agent stepping from $q$ into $p_c$ on grid $\sigma$ and an agent blocked at $p_c$ on grid $\sigma \oplus e_q \oplus e_{p_c}$, with headings chosen to turn into $h'$, give the same successor.
 \end{proof}
 
-\begin{observation}[Computed]
-On an $n \times n$ torus, the time for the all-disabled configuration to recur is as follows.
+Return times of the empty grid on an $n \times n$ torus, computed:
+
 \begin{center}
-\begin{tabular}{rr}
+\small
+\begin{tabular}{cccccccc}
 \hline
-$n$ & Return time (steps) \\
-\hline
-$2$ & $8$ \\
-$3$ & $66$ \\
-$4$ & $96$ \\
-$5$ & $11{,}710$ \\
-$6$ & $4{,}592$ \\
-$7$ & more than $2 \times 10^{7}$ \\
-$8$ & $11{,}502{,}464$ \\
+$n$ & 2 & 3 & 4 & 5 & 6 & 7 & 8 \\
+steps & $8$ & $66$ & $96$ & $11710$ & $4592$ & $> 2 \times 10^7$ & $11502464$ \\
 \hline
 \end{tabular}
 \end{center}
-The return time is not monotone in $n$.
-\end{observation}
+
+On the torus nothing is ever lost. With clamped edges, information is lost only when a move is blocked at the wall, and that is also where the agent gets trapped. By Landauer's principle erasure has a minimum heat cost \cite{landauer1961}, so in this experiment the clamped edge is the only dissipative part, and it is what ends the dynamics. I did not design it that way.
+
+\subsection{Rule space}
 
 \begin{proposition}
-Under clamping, $F$ is not injective.
+Rules that read only the occupied cell's state, write a state, and take one of the seven actions give $14^2 = 196$ tables, and $116$ classes up to left-right mirroring.
 \end{proposition}
-
 \begin{proof}
-Let $p_c$ be an edge cell and $h'$ a heading that points out of the lattice from $p_c$, and let $q = p_c - \delta(h')$, which lies inside the lattice. Take any configuration $\sigma_A$ and choose the heading $h_A$ so that an agent at $q$ turns to $h'$; it moves to $p_c$ and produces $(\sigma_A \oplus e_q,\, p_c,\, h')$. Now take $\sigma_B = \sigma_A \oplus e_q \oplus e_{p_c}$ and choose $h_B$ so that an agent at $p_c$ turns to $h'$; its move is blocked and it produces $(\sigma_B \oplus e_{p_c},\, p_c,\, h') = (\sigma_A \oplus e_q,\, p_c,\, h')$. Two distinct states have the same successor.
+Each state picks a write ($2$) and an action ($7$). The mirror fixes stay, forward, and backward, so it fixes $6^2 = 36$ tables, and Burnside gives $(196 + 36)/2 = 116$.
 \end{proof}
 
-\begin{remark}
-On the torus, the toggle pair loses no information: the past can always be recovered from the present. Under clamping, information is destroyed only at the boundary, at the moments when a move is blocked. Landauer's principle says that erasing a bit has a minimum thermodynamic cost \cite{landauer1961,bennett1973}. In that reading, the clamped boundary is the only dissipative element in this experiment, and it is exactly the element that ends the dynamics in a corner trap. I did not set out to build a dissipative boundary, and I find it striking that the first rule pair I wrote already separates a reversible interior from an irreversible edge.
-\end{remark}
+The start is mirror-symmetric, so $116$ runs per boundary cover the whole family. I will run all of them before writing rules by hand, recording the fate (frozen, periodic, trapped, moving), time to the wall, activated cells over time, cells visited, and torus return time where the map is a bijection. Magnitude can later act as a color index for multi-color ants \cite{gale1995}, and internal agent state gives turmites \cite{dewdney1989}. With several agents in a fixed order, each step is still invertible on the torus, so orbits stay periodic, but the order itself becomes a parameter.
 
-\section{Corrections along the way}
+\section{Version 3: cellular automata (planned)}
 
-Two mistakes shaped the current mechanism. I first used left and right actions that could be read either as a change of heading or as a sideways step. I also let outcomes continue through the rule list after one rule had already changed the cell or moved the agent, so several rules could act as one local update. I separated the turn-and-step actions from the pure turns and made the first effective outcome end the agent's tick. A movement name should describe exactly what it does, and a rule engine must state whether matched rules compose or replace one another.
+A cellular automaton applies one rule $f$ to every cell at once, $X_{t+1}(x) = f(X_t(x + n_1), \ldots, X_t(x + n_m))$. In Life, a cell is alive next step if it has $3$ live neighbors, or if it is alive with $2$ (B3/S23) \cite{berlekamp1982}. Elementary rules are numbered $\sum_{k=0}^{7} f(k) 2^k$ with $k = 4a + 2b + c$; there are $256$, in $88$ classes under reflection and complement \cite{wolfram1984}. Rule $110$ is universal \cite{cook2004} and Rule $184$ conserves the number of ones.
 
-\chapter{The Rule Space}
+A CA on $\Z^d$ is surjective if and only if it is pre-injective \cite{moore1962,myhill1963}. Life has Garden of Eden patterns, so each step erases information. For any $f$, $X_{t+1} = f(X_t) \oplus X_{t-1}$ is reversible \cite{toffoli1987}, which gives a lossless control for every rule.
 
-\section{Counting}
-
-\begin{proposition}
-Consider deterministic rule tables in which an agent reads only the state of its own cell, writes a state, and performs one of the seven actions. There are $14^2 = 196$ such tables. Under the left-right mirror symmetry of the lattice, they fall into $116$ equivalence classes.
-\end{proposition}
-
-\begin{proof}
-For each of the two cell states, the table chooses a state to write (two options; writing the current state is the same as writing nothing) and one of seven actions, giving $14$ options per state and $196$ tables. The mirror swaps left and right turns and fixes stay, forward, and backward. A table is fixed by the mirror only when both of its actions are mirror-fixed, which gives $(3 \times 2)^2 = 36$ fixed tables. By Burnside's lemma, the number of classes is $(196 + 36)/2 = 116$.
-\end{proof}
-
-The mirror is a true symmetry of the first experiment, since the lattice, the starting cell, and the starting heading are all invariant under reflection about the vertical center line. Mirror-related tables produce mirror-image histories, so the family can be studied completely with $116$ runs per boundary policy. Exhaustive enumeration is feasible, and I intend to do it before designing any rule by hand.
-
-\section{A first classification}
-
-For each class, I will record the following on both the clamped and wrapped $101 \times 101$ lattices.
-
-\begin{enumerate}
-    \item Fate: frozen, periodic in place, trapped at a boundary, or still moving at the horizon.
-    \item Time to first boundary contact and time to trapping, if any.
-    \item Number of activated cells over time.
-    \item Number of distinct cells visited.
-    \item Return time on small tori, for the classes whose map is a bijection.
-\end{enumerate}
-
-\begin{question}
-Which of the $116$ classes are bijective on the torus? Pure turns combined with a state flip seem likely to keep the map invertible, while writes that do not flip, or moves that do not depend on the cell, may destroy information. I want a clean criterion.
-\end{question}
-
-\section{More colors and internal state}
-
-Langton's ant generalizes to rule strings over $\{\mathrm{L}, \mathrm{R}\}$: with $n$ colors, the agent turns according to the letter for the current color and advances the color by one modulo $n$ \cite{gale1995}. Adding internal agent states gives the turmites \cite{dewdney1989}. Both generalizations fit the current model if magnitude serves as a color index, or if an agent carries a small internal state. I prefer to use magnitude as color first, because that change adds nothing to the agent.
-
-\section{Many agents}
-
-With several agents updated sequentially, the update order is part of the mechanism. Each single-agent step on the torus is invertible given the rest of the state, so a fixed sequential order of toggle-pair agents still gives a bijection, and every orbit remains periodic. Collisions are allowed in the current mechanism, since nothing prevents two agents from sharing a cell. I will need to decide whether that is acceptable or whether a collision policy is part of the question.
+Version 2 had a reversible interior and a lossy edge. Here I can measure loss everywhere. Over an ensemble of initial conditions, define the erasure rate $\epsilon_t = H(X_t) - H(X_{t+1}) \geq 0$, estimated from block entropies.
 
 \begin{hypothesis}
-For two or more toggle-pair agents on a wrapped lattice, the number of activated cells at a fixed horizon depends on the update order by more than the variation across starting positions. Against: order effects smaller than position effects.
+Rules that produce long-lived localized structures have a large initial $\epsilon_t$ that decays to a small positive plateau. Rules that erase too little stay disordered and rules that erase too much freeze. Against: no relation between the erasure profile and the lifetime of localized structures.
 \end{hypothesis}
 
-%=====================================================================
-\part{Version 3: Classical Cellular Automata}
-%=====================================================================
+The sandpile \cite{bak1987}, whose only sink is the boundary, and the Greenberg and Hastings excitable medium \cite{greenberg1978} are the first automata with explicit input and loss to try.
 
-\chapter{Why Classical Cellular Automata}
+\section{Measurement}
 
-Version~3 is in preparation. This chapter records the definitions and the reasons for the direction.
+\begin{itemize}
+    \item \emph{Lattice:} density; block entropy $H_k = -\sum_b p(b)\log_2 p(b)$ over $k \times k$ blocks; Moran's $I$ \cite{moran1950}; connected components and largest-component fraction.
+    \item \emph{Time:} correlation of $\sigma_t$ with $\sigma_{t+\tau}$; mutual information $I(X_t; X_{t+\tau})$; Hamming distance between two runs that differ in one cell.
+    \item \emph{Agents:} mean squared displacement exponent, radius of gyration, cells visited, heading entropy, how often each rule fires.
+    \item \emph{V1 clusters:} identity across ticks by Jaccard overlap $\geq 0.5$, with splits and merges logged, and lifetimes estimated by Kaplan and Meier.
+\end{itemize}
 
-\section{Definitions}
+Entropy peaks on noise, so it is always read next to a null. The nulls are: for V1, density-matched uniform placement, time-shuffled positions, and the source switched off; for V2, a matched random walk, the same moves with no writes, and shuffled rule order; for V3, a Bernoulli field at matched density. I report means over seeds with $95\%$ bootstrap intervals and effect sizes against the null, starting at $30$ seeds, and control the false discovery rate at $0.05$ across conditions \cite{benjamini1995}. A long-run result has to survive doubling the run length.
 
-\begin{definition}[Cellular automaton]
-A cellular automaton is a tuple $(\Lambda, Q, \mathcal{N}, f)$: a lattice $\Lambda$, a finite state set $Q$, a finite neighborhood $\mathcal{N}$ of offsets, and a local rule $f : Q^{|\mathcal{N}|} \to Q$. The global map applies $f$ to every cell at once:
-\[
-X_{t+1}(x) = f\bigl(X_t(x + n_1), \ldots, X_t(x + n_{|\mathcal{N}|})\bigr).
-\]
-\end{definition}
-
-The difference from Version~2 is that every cell updates synchronously and no agent exists. Version~2 is a single moving rule; a cellular automaton is a rule applied everywhere.
-
-\section{Conway's Game of Life}
-
-Life uses $Q = \{0,1\}$ and the eight-cell Moore neighborhood. With $\nu_t(x)$ the number of live neighbors,
-\[
-X_{t+1}(x) =
-\begin{cases}
-1 & \text{if } \nu_t(x) = 3, \\
-1 & \text{if } X_t(x) = 1 \text{ and } \nu_t(x) = 2, \\
-0 & \text{otherwise.}
-\end{cases}
-\]
-This is the rule written B3/S23 \cite{gardner1970,berlekamp1982}. The block is a still life, the blinker oscillates with period $2$, and the glider moves one cell diagonally every $4$ generations. Life supports universal computation \cite{berlekamp1982}.
-
-\section{Elementary cellular automata}
-
-On a one-dimensional lattice with nearest neighbors, a rule is a function $f : \{0,1\}^3 \to \{0,1\}$, numbered by
-\[
-\text{rule} = \sum_{k=0}^{7} f(k)\, 2^{k}, \qquad k = 4a + 2b + c,
-\]
-for the neighborhood $(a, b, c)$. There are $256$ rules and $88$ classes under reflection and complement. Wolfram's four qualitative classes (fixed, periodic, chaotic, complex) give a first vocabulary \cite{wolfram1984}. Rule $30$ looks random from a single seed, Rule $90$ draws a Sierpinski pattern, Rule $110$ is computationally universal \cite{cook2004}, and Rule $184$ conserves the number of ones, which makes it a useful conserving reference against dissipative rules.
-
-\section{Irreversibility and the Garden of Eden}
-
-Most cellular automata are many-to-one. A configuration with no predecessor is a Garden of Eden. The Garden of Eden theorem states that a cellular automaton on $\Z^d$ is surjective if and only if it is pre-injective, meaning that no two configurations that differ in finitely many cells have the same image \cite{moore1962,myhill1963}. Life has Garden of Eden patterns, so it is not surjective, and every step erases information. Reversible cellular automata exist and can be built systematically; for instance, for any rule $f$ the second-order rule $X_{t+1} = f(X_t) \oplus X_{t-1}$ is reversible \cite{toffoli1987}.
-
-\section{Dissipation as information loss}
-
-Version~2 showed a clean case: a reversible interior, an irreversible boundary, and an end state produced by that boundary. Version~3 lets me ask the same question everywhere at once. I define the erasure rate of a rule over an ensemble of initial conditions as
-\[
-\epsilon_t = H(X_t) - H(X_{t+1}) \geq 0,
-\]
-where $H$ is Shannon entropy over the ensemble, estimated per cell from block statistics. A reversible rule has $\epsilon_t = 0$ for every $t$.
-
-\begin{conjecture}
-Among rules with comparable activity, those that produce long-lived localized structures, such as gliders and oscillators, show a characteristic erasure profile: a large initial $\epsilon_t$ that decays to a small positive plateau. Rules that erase too little stay disordered, and rules that erase too much freeze.
-\end{conjecture}
-
-This connects to Langton's suggestion that complex behavior concentrates near a transition between order and disorder \cite{langton1990}. I would rather measure erasure directly than use a parameter of the rule table as a proxy.
-
-\section{Automata with explicit flow}
-
-A few classical automata already carry an explicit input and loss, which makes them natural bridges back to the dissipative question.
-
-\begin{description}
-    \item[Sandpile.] Grains are added, cells with four or more grains topple to their neighbors, and grains are lost at the boundary \cite{bak1987}. The boundary is the only sink, as in the clamped ant.
-    \item[Excitable media.] In the Greenberg and Hastings model, a resting cell becomes excited when enough neighbors are excited, then passes through refractory states back to rest \cite{greenberg1978}. It produces spiral waves similar to those of the Belousov-Zhabotinsky reaction.
-    \item[Reaction and diffusion.] Continuous analogues show how local activation and longer-range inhibition produce stationary patterns \cite{turing1952}.
-\end{description}
-
-%=====================================================================
-\part{Measurement}
-%=====================================================================
-
-\chapter{Instruments}
-
-\section{Principles}
-
-An instrument is a fixed function of exported state, defined before I look at results. Every instrument is paired with a null model and is reported with its value on that null. An instrument that rewards noise is worse than having no instrument.
-
-\section{Lattice state}
-
-\emph{Density.} $\rho_t = |\Lambda|^{-1} \sum_x \sigma_t(x)$.
-
-\emph{Block entropy.} For $k \times k$ blocks $b$ with empirical frequency $p_t(b)$,
-\[
-H_k(t) = -\sum_{b} p_t(b) \log_2 p_t(b), \qquad h_k(t) = H_k(t)/k^2.
-\]
-Entropy alone is maximal for noise, so I read it together with measures that peak at intermediate organization \cite{grassberger1986,crutchfield1989}.
-
-\emph{Spatial autocorrelation.} Moran's index with nearest-neighbor weights $w_{xy}$ \cite{moran1950}:
-\[
-I_t = \frac{|\Lambda|}{\sum_{x,y} w_{xy}} \cdot \frac{\sum_{x,y} w_{xy}\,(\sigma_t(x) - \rho_t)(\sigma_t(y) - \rho_t)}{\sum_x (\sigma_t(x) - \rho_t)^2}.
-\]
-The two-point function $C_t(r) = \langle \sigma_t(x)\,\sigma_t(x+r) \rangle - \rho_t^2$ gives the same information as a function of distance.
-
-\emph{Components.} The number of connected activated components and the fraction of activated cells in the largest component.
-
-\emph{Compression.} The normalized Lempel-Ziv complexity of the raster, $c(n)\log_2 n / n$ for a binary string of length $n$ \cite{lempel1976}. Like entropy, it is maximal for noise.
-
-\section{Time}
-
-\emph{Persistence.} The correlation between $\sigma_t$ and $\sigma_{t+\tau}$ over cells, as a function of lag $\tau$.
-
-\emph{Temporal mutual information.} $I(X_t; X_{t+\tau})$ estimated per cell over a window.
-
-\emph{Damage spreading.} Run two copies that differ in one cell and track the Hamming distance $d_t = |\Lambda|^{-1} \sum_x |\sigma_t(x) - \sigma'_t(x)|$. Its growth separates frozen, periodic, and sensitive regimes.
-
-\section{Agents}
-
-\emph{Mean squared displacement.} $\mathrm{MSD}(t) = \E\bigl[\lVert p_t - p_0 \rVert^2\bigr]$. Its exponent separates trapped, diffusive, and ballistic motion; the ant's highway is ballistic.
-
-\emph{Radius of gyration.} $R_g^2 = T^{-1} \sum_t \lVert p_t - \bar{p} \rVert^2$ over a window.
-
-\emph{Coverage.} The number of distinct cells visited by time $t$.
-
-\emph{Heading entropy.} $H_h = -\sum_h p(h) \log_2 p(h) \leq 2$ bits.
-
-\emph{Rule activity.} How often each rule in the list produces the selected outcome.
-
-\section{Clusters in Version 1}
-\label{sec:cluster-identity}
-
-A cluster has no identity across ticks unless I give it one. I match cluster $C$ at tick $t$ to cluster $C'$ at tick $t+1$ when their Jaccard overlap $|C \cap C'| / |C \cup C'|$ is at least $0.5$, and I record splits and merges as events. Cluster lifetimes are then right-censored at the end of a run, so I estimate survival curves with the Kaplan-Meier estimator.
-
-\section{Null models}
-
-\begin{center}
-\begin{tabular}{ll}
-\hline
-Model & Null \\
-\hline
-Version 1 & uniform placement at matched density \\
-Version 1 & time-shuffled positions from the same run \\
-Version 1 & source removed, same seeds \\
-Version 2 & random walk with matched step rate and toggling \\
-Version 2 & same movement with no state writes \\
-Version 2 & rule order reversed or shuffled \\
-Version 3 & Bernoulli field at matched density \\
-Version 3 & same rule with cell states shuffled each step \\
-\hline
-\end{tabular}
-\end{center}
-
-\section{Statistics}
-
-I report the mean of each instrument across seeds with a $95$ percent bootstrap percentile interval \cite{efron1993}, together with an effect size against the null. A rough guide for the number of seeds is the interval half-width $1.96\, s/\sqrt{n}$, where $s$ is the seed-to-seed standard deviation; I start with $30$ seeds and adjust after a pilot. When comparing many conditions I control the false discovery rate at $q = 0.05$ \cite{benjamini1995}. Before accepting a long-run result, I check that it does not change when the run length is doubled.
-
-\chapter{Experiment Protocol}
-
-\section{Protocol}
+\section{Open questions and next steps}
 
 \begin{enumerate}
-    \item Write the question in one sentence, as something to separate rather than something to find.
-    \item Write the hypothesis and the result that would count against it.
-    \item Fix the instruments, the null models, the seeds, and the run length.
-    \item Run, export, and archive raw outputs with the record below.
-    \item Report observations before interpretation, in separate sections.
-    \item Choose one next action.
+    \item Run the $116$ classes on clamped and wrapped lattices, and find which are bijective on the torus.
+    \item Export snapshots, traces, rule counts, and run records from Version 2, and reproduce the observations above from that export.
+    \item Should precedence stay first-effect, or should outcomes compose or be chosen at random?
+    \item Should rules read the cells ahead and to each side?
+    \item How should agents that share a cell be handled?
+    \item What should magnitude be: color, resource, field, or trace?
+    \item Can any Version 1 cluster stay inside $r^*$ long enough to count as a candidate?
+    \item Does the erasure rate predict localized structure in cellular automata?
 \end{enumerate}
 
-\section{Record}
+\section{Brainstorm}
 
-\begin{center}
-\begin{tabular}{|p{0.32\textwidth}|p{0.55\textwidth}|}
-\hline
-Experiment name & \\
-\hline
-Date & \\
-Code revision & \\
-Model and version & \\
-Seeds & \\
-Lattice or field size & \\
-Boundary policy & \\
-Update order and precedence & \\
-Agents or nodes & \\
-Rules or parameters & \\
-Run length and snapshot interval & \\
-Instruments & \\
-Null models & \\
-\hline
-\end{tabular}
-\end{center}
+\emph{Forgetting.} The ant on a torus loses nothing, and in a box it only loses information at the walls, which is also where it ends up stuck. I wonder if that is general. Maybe structure forms where a rule throws away most of the information but not all of it, and a glider is the part that gets through. The erasure rate is my first try at putting a number on this.
 
-After the record come the question, the hypothesis, the controls, the observations, the outputs, the interpretation, and the next action.
+\emph{Fading trail.} Spread the loss out instead of leaving it at the edge. Activated cells revert after $d$ ticks, or with probability $p$ each tick. Does the ant still build anything? Compare to the permanent trail at matched activity.
 
-\section{A worked record}
+\emph{Food.} Make magnitude something the ant spends to move and that grows back slowly. Does the highway still form? It leaves old ground behind, which could help if that ground is used up. Best case is a rule that keeps circling ground it can keep eating from.
 
-\begin{description}
-    \item[Name.] Toggle pair on a clamped lattice.
-    \item[Model.] Version 2, one agent, rule list as in Chapter~\ref{ch:ant}.
-    \item[Setup.] $101 \times 101$, clamp, start $(50,50)$ facing north, all cells disabled, $30{,}000$ steps. Deterministic, so one run suffices.
-    \item[Question.] Does the toggle pair produce a bounded trace, an unbounded trace, or a boundary-dominated end state on this lattice?
-    \item[Hypothesis.] It behaves as Langton's ant until the highway meets the edge. Against: divergence from the free-plane trajectory before step $11{,}669$.
-    \item[Observations.] First edge contact at $11{,}669$. Permanently trapped in the corner from $11{,}721$, with $910$ activated cells.
-    \item[Interpretation.] The final state is a property of the boundary. The disordered phase and the highway are properties of the rule.
-    \item[Next action.] Repeat with wrapping, and enumerate the $116$ classes.
-\end{description}
+\emph{Clusters leaving.} Alignment carries v1 clusters away from the source. Things that depend on a source usually sense it or hold onto it, and my nodes do neither. The smallest change might be slowing down while pooled energy is rising, but that is sensing, and I would have to justify adding it.
 
-%=====================================================================
-\part{Notebook}
-%=====================================================================
+\emph{Update order.} V2 agents update in a fixed sequence, while Life updates all cells at once, and asynchronous Life behaves very differently \cite{blok1999}. That makes the update scheme a rule I never wrote down. I should try synchronous, fixed sequential, and seeded random sequential updates on everything.
 
-\chapter{A Chronology of Decisions}
+\emph{Scale.} Hoel and colleagues argue that a coarse description can carry more causal information than the fine one \cite{hoel2013}. If I block-average the ant's trail, does the highway get simpler while the chaotic phase does not? Maybe each model has a best scale to look at.
 
-\section{Version 1}
+\emph{A field.} Let magnitude diffuse and decay, $m_{t+1} = m_t + D\Delta m_t - \gamma m_t + s_t$, with $s_t$ written by agents. Agents could then signal through it like pheromones, and it would join V1's leakage to V2's local rules. A field like this can make patterns alone \cite{turing1952}, so the null has to be the field without agents.
 
-I began with nodes in a continuous field that leak energy according to their stability, move by seeded steering, and go dormant when their energy runs out. I separated intrinsic stability from effective stability so that a node could have a fixed character and a variable condition. Dormancy gave the system a visible failure state, and transfer gave it a way to recover. Clusters came later, with completion based on aggregate stability, followed by the central energy source.
+\emph{Copying rules.} If agents copied their rule lists to neighbors with small changes, the rules could persist while every pattern dies. This is much bigger and needs the measurements to work first.
 
-The model was rich enough to produce interesting pictures and too rich to explain them. I paused it and wrote down what it taught me.
-
-\section{Version 2}
-
-I moved to a lattice so that the local rule would be completely visible. The main decisions, in order:
-
-\begin{enumerate}
-    \item I first separated rules that read state from rules that read magnitude. Both read the same cell and request the same kinds of change, so I merged them into one rule type with one outcome type.
-    \item I made outcomes describe requested changes rather than perform them. All world updates happen in one place.
-    \item I simplified movement from a general vector to a heading in $\Z_4$ with actions relative to it. I removed the three-dimensional movement types until an experiment requires them.
-    \item I stopped treating a rule-bearing agent as a special kind of agent. Every agent has an ordered rule list, which may be empty.
-    \item I separated turns from turn-and-step actions after the ambiguity of \emph{left} produced the wrong dynamics.
-    \item I adopted first-effect precedence after rules cascaded within a tick.
-\end{enumerate}
-
-\section{The turn toward Version 3}
-
-Recognizing the toggle pair as Langton's ant, and seeing that the clamped boundary is where the dynamics lose information, made me want a reference family where reversibility and information loss can be studied across many rules at once. Classical cellular automata are that family.
-
-\chapter{Open Questions}
-
-\begin{enumerate}
-    \item What is the smallest mechanism that produces a candidate dissipative structure under the working definition?
-    \item Is a pattern that persists without input a different kind of object from one that requires input, and do my instruments separate them?
-    \item Should rule precedence remain first-effect, or should outcomes compose or be chosen probabilistically?
-    \item Should a rule write the cell before or after the agent moves?
-    \item Should rules read only the occupied cell, or also the cell ahead and to each side?
-    \item Which of the $116$ single-cell rule classes are reversible on the torus?
-    \item How should collisions between agents be resolved, and is that resolution part of the question?
-    \item Should the lattice stay finite, become a torus by default, or become sparse and effectively unbounded?
-    \item What should magnitude become: a color index, a resource, a field, or a trace left by agents?
-    \item In Version 1, can any cluster remain near the source long enough to qualify as a dissipative structure?
-    \item Does erasure rate predict the formation of localized structures in cellular automata?
-    \item When is visual evidence strong enough to justify a formal manuscript?
-\end{enumerate}
-
-\chapter{Roadmap}
-
-\section{Near term}
-
-\begin{enumerate}
-    \item Export lattice snapshots, agent traces, heading traces, rule activity, and run records from Version 2.
-    \item Add the wrap boundary to the first experiment and reproduce the computed observations from exported data.
-    \item Enumerate the $116$ rule classes on both boundaries and classify their fates.
-    \item Measure return times on small tori for the bijective classes.
-\end{enumerate}
-
-\section{Medium term}
-
-\begin{enumerate}
-    \item Use magnitude as a color index and study multi-color ants.
-    \item Introduce several agents with a stated update order and collision policy.
-    \item Start Version 3 with Life and the elementary automata, and implement the erasure-rate instrument.
-    \item Return to Version 1 with a lossy conversion, a single leakage model, and the ablations listed earlier.
-\end{enumerate}
-
-\section{Long term}
-
-The long-term goal is a theory, even a partial one, of when local rules under a flow of energy or information produce persistent structure, together with instruments good enough that other people can use them on their own models. Along the way I want a short technical memo that a professor can read in one sitting, a manuscript built on enumerated results rather than hand-picked rules, and a public, reproducible record of every experiment in this notebook.
-
-\chapter{Brainstorm}
-
-These are my ramblings. They are allowed to be wrong. I label the ones I think could be tested.
-
-\section{Is dissipation just forgetting?}
-
-The cleanest thing I have found so far is that the ant on a torus never forgets anything, and the ant in a box forgets only at the walls. Every time it bumps a wall, two different pasts lead to the same present. Then it gets stuck in a corner, which is the most forgetful place in the box, because it forgets twice every two steps. I keep wondering whether that is a coincidence or the general story. If structure needs dissipation, and dissipation is forgetting, then maybe structure forms where a system forgets the right things and keeps the rest. A glider in Life might be a shape that survives because the rule forgets everything around it but keeps it. I want a number for this, and the erasure rate is my first attempt.
-
-\section{The boundary is doing the work}
-
-In the sandpile, the only sink is the edge. In the clamped ant, the only irreversibility is the edge. In Version 1, the walls reflect, which is reversible, and the dissipation is spread everywhere through leakage. Maybe that is why Version 1 feels like soup and the ant feels like a machine. I should try a version of the ant where the dissipation is spread out: every activated cell has a small chance, or a fixed delay, of reverting. That would make the ant's trail fade, and the question becomes whether a trail that fades can still organize. Testable: compare a fading trail to the permanent one at matched activity.
-
-\section{What would make the ant need food?}
-
-Right now the ant costs nothing to run. If magnitude were a resource that the ant consumes when it moves and that slowly regrows in every cell, the ant would need to keep finding food, and the highway would become a strategy instead of an accident. A highway leaves the old region behind, which is exactly what you want if the old region is depleted. I would like to know whether the highway gets faster, slower, or breaks when there is a cost. The interesting outcome would be a rule that builds a loop it can keep feeding from.
-
-\section{Stability as a battery}
-
-Version 1 accidentally contains a lossless battery. A node can store energy as stability, lose less while it holds it, and get it all back when it is low. A rational node would always buy stability when it can. That probably flattens behavior: everyone converges to the same strategy, so there is nothing to sort. A small loss on conversion would make the choice matter, and I suspect that is when interesting differences between nodes would show up. This is the first thing I would change in Version 1.
-
-\section{Clusters that run away from food}
-
-The alignment term makes clusters move like a flock. A flock that forms at the source will drift away from it. That means the mechanism that makes clusters cheap also makes them leave. In nature, things that need a source either sense it or anchor to it. My nodes do neither. I could give clusters a weak tendency to slow down when their pooled energy is rising. That is a form of sensing, so I would have to justify it, but it might be the minimal ingredient for a cluster that stays where it is fed.
-
-\section{Order of updates as a hidden rule}
-
-In Version 2, agents update one after another in a fixed order. In Life, every cell updates at once. I have read that Life behaves very differently when the updates are asynchronous \cite{blok1999}. So the update order is a rule I never wrote down as a rule. I should treat it like any other parameter: synchronous, fixed sequential, random sequential with a seed. If a structure only exists under one of them, that is important to know before I claim anything about it.
-
-\section{The observer is part of the system}
-
-Hoel and colleagues argue that a coarse-grained description can carry more causal information than the fine-grained one \cite{hoel2013}. That is a precise version of my worry about the observer. If I coarse-grain the ant's trail into blocks, maybe the highway becomes a simple object with a simple rule, and the disordered phase stays complicated. I want to know whether there is a best scale for looking at each model, and whether that scale is a property of the model rather than of me.
-
-\section{Rules that persist instead of patterns}
-
-Maybe the thing that persists should be a rule rather than a pattern. If agents could copy their rule lists to nearby agents, with small mutations, then the population of rules could change while every individual pattern dies. That is closer to how life works. It is also a much bigger project, and it would need everything in the measurement chapter to work first. I want to keep the idea visible without starting it.
-
-\section{A field underneath everything}
-
-If magnitude became a continuous field with its own dynamics,
-\[
-m_{t+1}(x) = m_t(x) + D\, \Delta m_t(x) - \gamma\, m_t(x) + s_t(x),
-\]
-with diffusion $D$, decay $\gamma$, and sources $s$ written by agents, then agents could communicate through the field the way ants communicate through pheromones. That joins Version 1 and Version 2: a field that leaks, agents that read it locally, and structure that has to be paid for. Turing showed that a field like this can make patterns by itself \cite{turing1952}, so the null model would have to include the field without agents.
-
-\section{One number}
-
-If I could compute only one number for every run of every model, I think I would want the ratio of how much information the system erases per step to how much structure it keeps, in the sense of mutual information between the present and the future. High erasure with high memory would be the signature I am looking for: something that throws most of the world away and keeps a part of it. I do not know how to estimate that well yet, and I suspect the estimate will be harder than any simulation I write.
-
-\section{What I keep coming back to}
-
-Every model I have built so far has shown me that the interesting behavior lives somewhere I did not design: in the walls, in the update order, in a parameter I thought was inactive, or in an equivalence to something someone found forty years ago. I find that encouraging, because each of those discoveries came from writing the mechanism down precisely and asking what it implies. I want to keep doing exactly that, slowly, for as long as the question stays interesting.
-
-\appendix
-
-\chapter{Notation}
-
-\begin{center}
-\begin{tabular}{ll}
-\hline
-Symbol & Meaning \\
-\hline
-$t$ & tick \\
-$S_i,\ \Seff_i$ & intrinsic and effective stability \\
-$A_i$ & agitation, $1 - \Seff_i$ \\
-$E_i,\ E^{\mathrm{soft}}$ & energy and soft capacity \\
-$L_i,\ L_C$ & individual and pooled leakage \\
-$\lambda_C$ & member leakage scale in a cluster \\
-$k$ & stability and energy conversion rate \\
-$\Phi$ & total energy plus $k$ times total effective stability \\
-$G,\ g_{\mathrm{ext}},\ R$ & source profile, gain, and radius \\
-$r^{*}$ & sustaining radius \\
-$\mathcal{G}_t$ & proximity graph \\
-$\Lambda$ & lattice \\
-$\sigma,\ m$ & cell state and magnitude \\
-$h,\ \delta(h)$ & heading in $\Z_4$ and its unit displacement \\
-$\beta$ & boundary operator \\
-$F$ & single-step map \\
-$\epsilon_t$ & erasure rate \\
-\hline
-\end{tabular}
-\end{center}
-
-\chapter{Building This Document}
-
-The document uses only the \texttt{report} class and the packages \texttt{geometry}, \texttt{amsmath}, \texttt{amssymb}, \texttt{amsthm}, and \texttt{hyperref}. It compiles with \texttt{pdflatex}, \texttt{xelatex}, or \texttt{lualatex}. Run the compiler twice so that the table of contents and cross-references resolve.
+\emph{One number.} If I could keep one number per run, it might be information erased per step against information carried from present to future. Something that erases a lot and still remembers a lot is close to what I am looking for. I don't know yet how to estimate it.
 
 \begin{thebibliography}{99}
+\small
 
-\bibitem{bak1987}
-P.~Bak, C.~Tang, and K.~Wiesenfeld.
-\newblock Self-organized criticality: an explanation of $1/f$ noise.
-\newblock \emph{Physical Review Letters}, 59(4), 1987.
-
-\bibitem{bedau1997}
-M.~A. Bedau.
-\newblock Weak emergence.
-\newblock \emph{Philosophical Perspectives}, 11, 1997.
-
-\bibitem{benjamini1995}
-Y.~Benjamini and Y.~Hochberg.
-\newblock Controlling the false discovery rate: a practical and powerful approach to multiple testing.
-\newblock \emph{Journal of the Royal Statistical Society, Series B}, 57(1), 1995.
-
-\bibitem{bennett1973}
-C.~H. Bennett.
-\newblock Logical reversibility of computation.
-\newblock \emph{IBM Journal of Research and Development}, 17(6), 1973.
-
-\bibitem{berlekamp1982}
-E.~R. Berlekamp, J.~H. Conway, and R.~K. Guy.
-\newblock \emph{Winning Ways for Your Mathematical Plays}.
-\newblock Academic Press, 1982.
-
-\bibitem{blok1999}
-H.~J. Blok and B.~Bergersen.
-\newblock Synchronous versus asynchronous updating in the ``game of Life''.
-\newblock \emph{Physical Review E}, 59(4), 1999.
-
-\bibitem{bunimovich1992}
-L.~A. Bunimovich and S.~E. Troubetzkoy.
-\newblock Recurrence properties of Lorentz lattice gas cellular automata.
-\newblock \emph{Journal of Statistical Physics}, 67, 1992.
-
-\bibitem{cook2004}
-M.~Cook.
-\newblock Universality in elementary cellular automata.
-\newblock \emph{Complex Systems}, 15(1), 2004.
-
-\bibitem{crutchfield1989}
-J.~P. Crutchfield and K.~Young.
-\newblock Inferring statistical complexity.
-\newblock \emph{Physical Review Letters}, 63(2), 1989.
-
-\bibitem{dewdney1989}
-A.~K. Dewdney.
-\newblock Computer recreations: two-dimensional Turing machines and tur-mites make tracks on a plane.
-\newblock \emph{Scientific American}, 261(3), 1989.
-
-\bibitem{efron1993}
-B.~Efron and R.~J. Tibshirani.
-\newblock \emph{An Introduction to the Bootstrap}.
-\newblock Chapman and Hall, 1993.
-
-\bibitem{gajardo2002}
-A.~Gajardo, A.~Moreira, and E.~Goles.
-\newblock Complexity of Langton's ant.
-\newblock \emph{Discrete Applied Mathematics}, 117, 2002.
-
-\bibitem{gale1995}
-D.~Gale, J.~Propp, S.~Sutherland, and S.~Troubetzkoy.
-\newblock Further travels with my ant.
-\newblock \emph{The Mathematical Intelligencer}, 17(3), 1995.
-
-\bibitem{gardner1970}
-M.~Gardner.
-\newblock Mathematical games: the fantastic combinations of John Conway's new solitaire game ``life''.
-\newblock \emph{Scientific American}, 223(4), 1970.
-
-\bibitem{grassberger1986}
-P.~Grassberger.
-\newblock Toward a quantitative theory of self-generated complexity.
-\newblock \emph{International Journal of Theoretical Physics}, 25(9), 1986.
-
-\bibitem{greenberg1978}
-J.~M. Greenberg and S.~P. Hastings.
-\newblock Spatial patterns for discrete models of diffusion in excitable media.
-\newblock \emph{SIAM Journal on Applied Mathematics}, 34(3), 1978.
-
-\bibitem{grimm2006}
-V.~Grimm et~al.
-\newblock A standard protocol for describing individual-based and agent-based models.
-\newblock \emph{Ecological Modelling}, 198, 2006.
-
-\bibitem{grimm2010}
-V.~Grimm et~al.
-\newblock The ODD protocol: a review and first update.
-\newblock \emph{Ecological Modelling}, 221, 2010.
-
-\bibitem{hoel2013}
-E.~P. Hoel, L.~Albantakis, and G.~Tononi.
-\newblock Quantifying causal emergence shows that macro can beat micro.
-\newblock \emph{Proceedings of the National Academy of Sciences}, 110(49), 2013.
-
-\bibitem{kareiva1983}
-P.~M. Kareiva and N.~Shigesada.
-\newblock Analyzing insect movement as a correlated random walk.
-\newblock \emph{Oecologia}, 56, 1983.
-
-\bibitem{landauer1961}
-R.~Landauer.
-\newblock Irreversibility and heat generation in the computing process.
-\newblock \emph{IBM Journal of Research and Development}, 5(3), 1961.
-
-\bibitem{langton1986}
-C.~G. Langton.
-\newblock Studying artificial life with cellular automata.
-\newblock \emph{Physica D}, 22, 1986.
-
-\bibitem{langton1990}
-C.~G. Langton.
-\newblock Computation at the edge of chaos: phase transitions and emergent computation.
-\newblock \emph{Physica D}, 42, 1990.
-
-\bibitem{lempel1976}
-A.~Lempel and J.~Ziv.
-\newblock On the complexity of finite sequences.
-\newblock \emph{IEEE Transactions on Information Theory}, 22(1), 1976.
-
-\bibitem{moore1962}
-E.~F. Moore.
-\newblock Machine models of self-reproduction.
-\newblock \emph{Proceedings of Symposia in Applied Mathematics}, 14, 1962.
-
-\bibitem{moran1950}
-P.~A.~P. Moran.
-\newblock Notes on continuous stochastic phenomena.
-\newblock \emph{Biometrika}, 37, 1950.
-
-\bibitem{myhill1963}
-J.~Myhill.
-\newblock The converse of Moore's Garden-of-Eden theorem.
-\newblock \emph{Proceedings of the American Mathematical Society}, 14, 1963.
-
-\bibitem{nicolis1977}
-G.~Nicolis and I.~Prigogine.
-\newblock \emph{Self-Organization in Nonequilibrium Systems}.
-\newblock Wiley, 1977.
-
-\bibitem{prigogine1978}
-I.~Prigogine.
-\newblock Time, structure, and fluctuations.
-\newblock \emph{Science}, 201, 1978.
-
-\bibitem{quintanilla2000}
-J.~Quintanilla, S.~Torquato, and R.~M. Ziff.
-\newblock Efficient measurement of the percolation threshold for fully penetrable discs.
-\newblock \emph{Journal of Physics A}, 33(42), 2000.
-
-\bibitem{sandve2013}
-G.~K. Sandve, A.~Nekrutenko, J.~Taylor, and E.~Hovig.
-\newblock Ten simple rules for reproducible computational research.
-\newblock \emph{PLoS Computational Biology}, 9(10), 2013.
-
-\bibitem{schrodinger1944}
-E.~Schr\"odinger.
-\newblock \emph{What Is Life?}
-\newblock Cambridge University Press, 1944.
-
-\bibitem{toffoli1987}
-T.~Toffoli and N.~Margolus.
-\newblock \emph{Cellular Automata Machines: A New Environment for Modeling}.
-\newblock MIT Press, 1987.
-
-\bibitem{turing1952}
-A.~M. Turing.
-\newblock The chemical basis of morphogenesis.
-\newblock \emph{Philosophical Transactions of the Royal Society of London, Series B}, 237, 1952.
-
-\bibitem{vicsek1995}
-T.~Vicsek, A.~Czir\'ok, E.~Ben-Jacob, I.~Cohen, and O.~Shochet.
-\newblock Novel type of phase transition in a system of self-driven particles.
-\newblock \emph{Physical Review Letters}, 75(6), 1995.
-
-\bibitem{wolfram1984}
-S.~Wolfram.
-\newblock Universality and complexity in cellular automata.
-\newblock \emph{Physica D}, 10, 1984.
+\bibitem{bak1987} P.~Bak, C.~Tang, K.~Wiesenfeld. Self-organized criticality: an explanation of $1/f$ noise. \emph{Phys. Rev. Lett.} 59, 1987.
+\bibitem{bedau1997} M.~A.~Bedau. Weak emergence. \emph{Philosophical Perspectives} 11, 1997.
+\bibitem{benjamini1995} Y.~Benjamini, Y.~Hochberg. Controlling the false discovery rate. \emph{J. R. Stat. Soc. B} 57, 1995.
+\bibitem{berlekamp1982} E.~R.~Berlekamp, J.~H.~Conway, R.~K.~Guy. \emph{Winning Ways for Your Mathematical Plays}. Academic Press, 1982.
+\bibitem{blok1999} H.~J.~Blok, B.~Bergersen. Synchronous versus asynchronous updating in the ``game of Life''. \emph{Phys. Rev. E} 59, 1999.
+\bibitem{bunimovich1992} L.~A.~Bunimovich, S.~E.~Troubetzkoy. Recurrence properties of Lorentz lattice gas cellular automata. \emph{J. Stat. Phys.} 67, 1992.
+\bibitem{cook2004} M.~Cook. Universality in elementary cellular automata. \emph{Complex Systems} 15, 2004.
+\bibitem{dewdney1989} A.~K.~Dewdney. Two-dimensional Turing machines and tur-mites make tracks on a plane. \emph{Scientific American} 261, 1989.
+\bibitem{gajardo2002} A.~Gajardo, A.~Moreira, E.~Goles. Complexity of Langton's ant. \emph{Discrete Appl. Math.} 117, 2002.
+\bibitem{gale1995} D.~Gale, J.~Propp, S.~Sutherland, S.~Troubetzkoy. Further travels with my ant. \emph{Math. Intelligencer} 17, 1995.
+\bibitem{greenberg1978} J.~M.~Greenberg, S.~P.~Hastings. Spatial patterns for discrete models of diffusion in excitable media. \emph{SIAM J. Appl. Math.} 34, 1978.
+\bibitem{hoel2013} E.~P.~Hoel, L.~Albantakis, G.~Tononi. Quantifying causal emergence shows that macro can beat micro. \emph{PNAS} 110, 2013.
+\bibitem{kareiva1983} P.~M.~Kareiva, N.~Shigesada. Analyzing insect movement as a correlated random walk. \emph{Oecologia} 56, 1983.
+\bibitem{landauer1961} R.~Landauer. Irreversibility and heat generation in the computing process. \emph{IBM J. Res. Dev.} 5, 1961.
+\bibitem{langton1986} C.~G.~Langton. Studying artificial life with cellular automata. \emph{Physica D} 22, 1986.
+\bibitem{moore1962} E.~F.~Moore. Machine models of self-reproduction. \emph{Proc. Symp. Appl. Math.} 14, 1962.
+\bibitem{moran1950} P.~A.~P.~Moran. Notes on continuous stochastic phenomena. \emph{Biometrika} 37, 1950.
+\bibitem{myhill1963} J.~Myhill. The converse of Moore's Garden-of-Eden theorem. \emph{Proc. Amer. Math. Soc.} 14, 1963.
+\bibitem{nicolis1977} G.~Nicolis, I.~Prigogine. \emph{Self-Organization in Nonequilibrium Systems}. Wiley, 1977.
+\bibitem{quintanilla2000} J.~Quintanilla, S.~Torquato, R.~M.~Ziff. Efficient measurement of the percolation threshold for fully penetrable discs. \emph{J. Phys. A} 33, 2000.
+\bibitem{toffoli1987} T.~Toffoli, N.~Margolus. \emph{Cellular Automata Machines}. MIT Press, 1987.
+\bibitem{turing1952} A.~M.~Turing. The chemical basis of morphogenesis. \emph{Phil. Trans. R. Soc. B} 237, 1952.
+\bibitem{vicsek1995} T.~Vicsek, A.~Czir\'ok, E.~Ben-Jacob, I.~Cohen, O.~Shochet. Novel type of phase transition in a system of self-driven particles. \emph{Phys. Rev. Lett.} 75, 1995.
+\bibitem{wolfram1984} S.~Wolfram. Universality and complexity in cellular automata. \emph{Physica D} 10, 1984.
 
 \end{thebibliography}
 
