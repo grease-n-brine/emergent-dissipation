@@ -1,9 +1,10 @@
 package greasenbrine.dissipative.relativity;
 
-import greasenbrine.dissipative.structures.Entity;
-import greasenbrine.dissipative.structures.entity.Node;
 import java.util.HashMap;
 import java.util.Map;
+
+import greasenbrine.dissipative.structures.Entity;
+import greasenbrine.dissipative.structures.entity.Node;
 
 public class Cluster {
     private final long id;
