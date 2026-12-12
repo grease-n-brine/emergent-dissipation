@@ -1,6 +1,6 @@
 package greasenbrine.staterule.motion;
 
-public enum MovementDirection2D implements MovementVector {
+public enum MovementDirection2D {
     NORTH(0, -1),
     EAST(1, 0),
     SOUTH(0, 1),
@@ -14,19 +14,12 @@ public enum MovementDirection2D implements MovementVector {
         this.dy = dy;
     }
 
-    @Override
     public int deltaX() {
         return dx;
     }
 
-    @Override
     public int deltaY() {
         return dy;
-    }
-
-    @Override
-    public int deltaZ() throws UnsupportedOperationException {
-        throw new UnsupportedOperationException("MovementDirection2D does not support deltaZ.");
     }
 
     public MovementDirection2D turnLeft() {
@@ -44,6 +37,15 @@ public enum MovementDirection2D implements MovementVector {
             case EAST -> SOUTH;
             case SOUTH -> WEST;
             case WEST -> NORTH;
+        };
+    }
+
+    public MovementDirection2D opposite() {
+        return switch (this) {
+            case NORTH -> SOUTH;
+            case SOUTH -> NORTH;
+            case EAST -> WEST;
+            case WEST -> EAST;
         };
     }
 }
