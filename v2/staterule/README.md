@@ -14,11 +14,7 @@ Implement a minimal local-rule simulation engine for generating and characterizi
 
 ## Rule Model
 
-Rules are divided into two categories:
+A rule is one functional interface: `Rule.apply(agent, state, magnitude)`. It receives the agent and the local cell state and magnitude, so class- and magnitude-based rules share the same implementation type. `RuleAgent` stores an ordered list of rules.
 
-- `ClassRule`: receives the agent's current `CellState`.
-- `MagniRule`: receives the agent's current cell magnitude as a `double`.
-
-Both interfaces are functional, so rules can be implemented with lambdas or concrete classes. `RuleAgent` stores an ordered list of rules.
 
 
