@@ -208,15 +208,27 @@ Rule deactivateAndTurnLeft = (agent, cell) -> {
 
 With magnitude fixed at zero, this pair has the update rule of Langton's ant \cite{langton1986}: turn right on a disabled cell, turn left on an activated cell, toggle the cell, and move forward. On an unbounded grid starting with every cell disabled, the ant eventually follows a repeating diagonal path, usually called a highway.
 
-A separate computation of the same update rule reached a corner trap on the $101 \times 101$ clamped grid. From step $11{,}721$, the agent remained at $(0,100)$, alternating between south and west. Reproduction through the simulation's own output remains pending.
+A separate computation of the same update rule reached a corner trap on the $101 \times 101$ clamped grid. From step $11{,}721$, the agent remained at $(0,100)$, alternating between south and west. The simulation's own update reproduces this, with $910$ activated cells.
 
 Both headings point outside the grid at that corner. Each step toggles the cell and turns the agent, but clamping blocks the movement. After two steps, the cell and heading return to their previous states.
 
 With wrapping, the previous state can be recovered from the current grid, position, and heading. Under clamping, a blocked step and a step into the boundary cell can produce the same final state. The update then loses information. Whether this is a useful comparison with dissipation remains open: the grid has no physical energy budget. Landauer's principle concerns the heat cost of physical erasure \cite{landauer1961}.
 
-\subsection{Next}
+\subsection{Rule tables}
 
-For tables that choose one state write and one of the seven actions for each cell state, there are $14^2 = 196$ possibilities. This restricted family is small enough to enumerate on clamped and wrapped grids, recording which agents stop, repeat, or remain moving at the end of a run.
+For tables that choose one state write and one of the seven actions for each cell state, there are $14^2 = 196$ possibilities. From an empty $101 \times 101$ grid, after $30{,}000$ ticks, $186$ of them are confined to four cells or fewer on the clamped grid and $132$ on the wrapped grid. On the clamped grid only four explore widely, and all four step backward on one cell state; on an unbounded grid they draw straight lines, so their complexity there comes from the walls.
+
+\subsection{Multiple agents}
+
+Agents update one at a time in a fixed order. Each Langton step can be undone, so a group of Langton ants is still invertible, and a run that stays bounded must return to its starting state.
+
+A single ant always escapes. Two ants often do not. Over all offsets within $8$ cells and all heading pairs, $43\%$ of $4608$ placements return to the empty grid, after $16$ to $34{,}616$ ticks. The fraction holds near $40\%$ for starting distances up to $8$, then falls to $22\%$ at $32$ and to none of $64$ sampled placements at $64$.
+
+A Langton ant paired with a builder, which only activates cells, settles in many placements into a period-$4$ cycle around a $2 \times 2$ block. The ant clears the block's cells and the builder restores them, and neither agent forms a bounded structure alone.
+
+On clamped grids, Langton colonies of up to about $8$ agents freeze into corner traps and small loops in most seeds, while colonies of $12$ or more keep mixing at an activated density near $0.5$. The threshold is about the same on $51$, $101$, and $201$ cell grids.
+
+On wrapped grids, the mix of agent kinds sets the long-run density. Replacing $8$ of $32$ Langton ants with builders raises it to $0.72$; replacing them with erasers lowers it to $0.28$. On clamped grids most of this effect disappears, because builders and erasers walk straight into walls and stay there until an ant flips their cell.
 
 \section{Version 3: cellular automata (planned)}
 
@@ -247,7 +259,7 @@ Random walkers and randomly filled grids provide starting comparisons. Their sui
 
 \emph{Anchoring.} In the pilot, persistence is most reliable when clusters stop drifting. Could a cluster that slows down while its pooled energy rises keep alignment and still remain near the source?
 
-\emph{Update order.} Agents update sequentially, while Life updates synchronously. How sensitive are multi-agent runs to the order of updates?
+\emph{Update order.} Agents update sequentially, while Life updates synchronously. The two-ant results depend on a fixed order; how many of the returning pairs survive a synchronous or randomized order?
 
 \emph{A shared field.} Magnitude could diffuse and decay while agents read and write it. Does this add behavior that the binary cell state cannot support?
 
