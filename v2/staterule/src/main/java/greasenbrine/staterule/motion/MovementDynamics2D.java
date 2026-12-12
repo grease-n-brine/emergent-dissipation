@@ -11,10 +11,12 @@ public class MovementDynamics2D {
     }
 
     public GridPosition2D nextPosition(Agent agent, int width, int height) {
-        GridPosition2D current = (GridPosition2D) agent.getPosition();
-        MovementVector movement = agent.getMovement();
-        int nextX = current.getGridX() + movement.deltaX();
-        int nextY = current.getGridY() + movement.deltaY();
+        if (!(agent.getPosition() instanceof GridPosition2D current)) {
+            throw new IllegalArgumentException("MovementDynamics2D requires an agent with a 2D grid position.");
+        }
+
+        int nextX = current.getGridX() + agent.getMovement().deltaX();
+        int nextY = current.getGridY() + agent.getMovement().deltaY();
 
         if (boundaryPolicy == BoundaryPolicy2D.WRAP) {
             nextX = wrap(nextX, width);
