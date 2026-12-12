@@ -15,21 +15,19 @@
 
 \maketitle
 
-I am using this document to keep track of Emergent Dissipation as it develops. So far, the project has moved from nodes with energy and stability to agents following rules on a grid. I want to keep the questions behind those changes alongside the models.
+\section{Research question}
 
-\section{The idea}
+Emergent Dissipation investigates whether local interactions, energy loss, and spatial encounter produce persistent organization. Version 1 couples stability-dependent leakage with energy conversion and cluster assembly. Version 2 explores deterministic agents following local rules on a two-state grid.
 
-The question is whether local interactions can produce persistent structures in a system that loses energy. Dissipative structures depend on an ongoing supply of energy \cite{nicolis1977}. For Version 1, I could test that dependence by removing the source and measuring how long any clusters remain active.
-
-I also want to understand what I am seeing in the simulations. A cluster or a repeated path might be worth investigating, but its appearance alone tells me little about how it formed or whether it lasts. I need a few measurements that I can compare between runs.
+Dissipative structures depend on an ongoing energy supply \cite{nicolis1977}. Removing the source in Version 1 provides a comparison for cluster lifetime. Repeated paths in Version 2 raise a related question about persistence under local updates, without an explicit energy model.
 
 \section{Version 1: nodes}
 
-The first model has 500 nodes moving around an $1800 \times 1100$ field. Each node has a fixed stability $S_i$ between $0.2$ and $0.95$, an effective stability $S_i^{\mathrm{eff}}$ that can change, and energy that starts at $100$. A node leaks energy every tick, and less stable nodes leak faster:
+The default experiment contains 500 randomly positioned nodes in an $1800 \times 1100$ field. Each node has fixed intrinsic stability $S_i \in [0.2,0.95]$, variable effective stability $S_i^{\mathrm{eff}}$, and initial energy $100$. Effective stability determines leakage:
 \[
 L_i = 0.12 + 0.20\,(1 - S_i^{\mathrm{eff}}).
 \]
-When energy hits zero the node goes dormant and stops moving. There's also an energy source in the middle of the field that feeds nearby active nodes,
+At zero energy, a node becomes dormant and stops moving. A central radial source supplies active nodes with energy:
 \[
 0.30\, \exp\!\left(-\frac{r^2}{180^2}\right) \text{ per tick at distance } r \text{ from the center}.
 \]
@@ -42,31 +40,31 @@ The remaining rules are:
     \item An active node can transfer energy to a nearby dormant node. The recipient becomes active again once its energy reaches $10$.
 \end{itemize}
 
-\subsection{A few checks}
+\subsection{Parameter notes}
 
-These are estimates from the default settings. I have not yet compared them with measured runs.
+The following estimates use the default parameters; comparison with simulation output remains open.
 
 A node on its own leaks between $0.13$ and $0.28$ per tick. With no input or conversion, its initial energy of $100$ lasts about $358$ to $770$ ticks.
 
-For uniformly distributed nodes, the source supplies about $0.015$ energy per node per tick, compared with an average unclustered leakage of about $0.2$. This suggests looking at where the surviving nodes are relative to the source. The model has no rule that directs them toward it.
+For uniformly distributed nodes, the source supplies about $0.015$ energy per node per tick, compared with an average unclustered leakage of about $0.2$. Survival should therefore depend on proximity to the source. Nodes have no directional response to the gradient.
 
-At the initial density, a node has roughly two neighbors within the cluster range. Two independently sampled intrinsic stabilities sum to at least $1$ about $68\%$ of the time. Otherwise, the gap costs at most $15$ energy to close. With initial energy set to $100$, cluster formation is therefore easy at the start. I should compare it with randomly placed nodes before interpreting the number of clusters.
+At the initial density, a node has roughly two neighbors within the cluster range. Two independently sampled intrinsic stabilities sum to at least $1$ about $68\%$ of the time. Otherwise, the gap costs at most $15$ energy to close. Initial energy is $100$, so conversion feasibility places little restriction on early cluster formation. How much of the cluster count is explained by density alone?
 
-The conversion uses the same rate in both directions. Purchased stability can return its original energy cost when shed, while reducing leakage for as long as it is held. I want to compare this with a version that returns less energy than was spent.
+Conversion uses the same rate in both directions. Purchased stability can return its original energy cost when shed, while reducing leakage for as long as it is held. A lower recovery rate would introduce a loss into the conversion cycle.
 
-\subsection{What to check next}
+\subsection{Further checks}
 
-I expect the active population to decline and the survivors to become concentrated near the source. I would start by recording active-node count, distance from the source, and cluster membership over time. Those records should also show whether higher intrinsic stability is associated with longer activity.
+Does the active population become concentrated near the source? Active-node count, distance from the source, and cluster membership over time would provide a first check. The same records could show whether higher intrinsic stability is associated with longer activity.
 
-I paused this version because the mechanisms were difficult to separate. Removing the source, conversion, transfer, and cluster steering one at a time would give me a better basis for returning to it.
+Version 1 is paused. Source input, conversion, transfer, and cluster steering remain to be tested separately.
 
 \section{Version 2: agents on a grid}
 
-For Version 2, I reduced the model to a grid and local rules. Each cell is activated or disabled and carries a separate magnitude, currently held at zero. An agent has a position, a cardinal direction, and an ordered rule list. A rule reads the occupied cell and returns a requested change. Only the first outcome with an effect is applied each tick.
+Version 2 uses a grid with activated and disabled cells. Each cell carries an independent magnitude, held at zero in the current experiment. Agents have a position, a cardinal direction, and an ordered rule list. A rule reads the occupied cell and returns a requested change. Only the first outcome with an effect is applied each tick.
 
 The moves are stay, forward, backward, turn left, turn right, turn left and step forward, and turn right and step forward. If an agent tries to step off the edge, the grid either wraps around or clamps, which means the agent stays where it is but still turns.
 
-The distinction between turning and turning followed by a step mattered during development. I made those separate actions. I also stopped rule evaluation after the first effective outcome so that one agent cannot apply several rules in a tick.
+Turning and turning followed by a step are separate actions. First-effect precedence prevents rules from cascading within an agent's tick.
 
 \subsection{The first experiment}
 
@@ -98,25 +96,25 @@ Rule deactivateAndTurnLeft = (agent, cell) -> {
 
 With magnitude fixed at zero, this pair has the update rule of Langton's ant \cite{langton1986}: turn right on a disabled cell, turn left on an activated cell, toggle the cell, and move forward. On an unbounded grid starting with every cell disabled, the ant eventually follows a repeating diagonal path, usually called a highway.
 
-A separate computation of the same update rule reached a corner trap on the $101 \times 101$ clamped grid. From step $11{,}721$, the agent remained at $(0,100)$, alternating between south and west. I still need to reproduce this through the simulation's own output.
+A separate computation of the same update rule reached a corner trap on the $101 \times 101$ clamped grid. From step $11{,}721$, the agent remained at $(0,100)$, alternating between south and west. Reproduction through the simulation's own output remains pending.
 
 Both headings point outside the grid at that corner. Each step toggles the cell and turns the agent, but clamping blocks the movement. After two steps, the cell and heading return to their previous states.
 
-With wrapping, the previous state can be recovered from the current grid, position, and heading. Clamping prevents that in some cases: a blocked step and a step into the boundary cell can produce the same final state. This is information loss in the update rule. I want to explore its relationship to dissipation, although this model has no physical energy budget. Landauer's principle concerns the heat cost of physically erasing information \cite{landauer1961}; it does not by itself assign an energy loss to these grid updates.
+With wrapping, the previous state can be recovered from the current grid, position, and heading. Under clamping, a blocked step and a step into the boundary cell can produce the same final state. The update then loses information. Whether this is a useful comparison with dissipation remains open: the grid has no physical energy budget. Landauer's principle concerns the heat cost of physical erasure \cite{landauer1961}.
 
 \subsection{Next}
 
-For tables that choose one state write and one of the seven actions for each cell state, there are $14^2 = 196$ possibilities. I could run this restricted family on clamped and wrapped grids and record which agents stop, repeat, or remain moving at the end of a run.
+For tables that choose one state write and one of the seven actions for each cell state, there are $14^2 = 196$ possibilities. This restricted family is small enough to enumerate on clamped and wrapped grids, recording which agents stop, repeat, or remain moving at the end of a run.
 
 \section{Version 3: cellular automata (planned)}
 
 Version 3 will start with Conway's Game of Life \cite{gardner1970} and elementary one-dimensional cellular automata. In Life, every cell updates at once: a dead cell with exactly three live neighbors becomes alive, a live cell with two or three stays alive, and all others become dead.
 
-Different Life configurations can have the same successor, so its update is not generally reversible. I want to compare that with the wrapped ant and see whether there is a useful way to measure information loss alongside pattern lifetime. I have not settled on a measure yet.
+Different Life configurations can have the same successor, so its update is not generally reversible. A comparison with the wrapped ant could examine information loss alongside pattern lifetime. The measure is still undecided.
 
-\section{Measuring things}
+\section{Possible measurements}
 
-I would begin with:
+Initial measurements:
 
 \begin{itemize}
     \item how many cells are on, and how clumped together they are;
@@ -125,23 +123,23 @@ I would begin with:
     \item for Version 1, how long clusters last and how many nodes are still active.
 \end{itemize}
 
-Random walkers and randomly filled grids would give me initial comparisons. I still need to decide which comparisons are appropriate for each measurement.
+Random walkers and randomly filled grids provide starting comparisons. Their suitability depends on the measurement.
 
 \section{Ideas and open questions}
 
-\emph{Information loss.} In the clamped ant, the boundary makes the update non-invertible and can also trap the agent. Is there a useful connection between the two beyond this particular rule? A corner trap is simple repetition, so it would be a poor example of the kind of structure I originally wanted to study.
+\emph{Information loss.} In the clamped ant, the boundary makes the update non-invertible and can also trap the agent. Is there a useful connection between the two beyond this particular rule? A corner trap repeats indefinitely, but has no sustained activity beyond toggling one cell.
 
-\emph{A fading trail.} I could let activated cells become disabled after a fixed delay. How much of the ant's behavior depends on its trail remaining indefinitely?
+\emph{A fading trail.} Activated cells could become disabled after a fixed delay. How much of the ant's behavior depends on its trail remaining indefinitely?
 
-\emph{A local resource.} Magnitude could represent a resource that is consumed by movement and replenished over time. I would want to keep the movement rule unchanged initially and see what the resource constraint does to the path.
+\emph{A local resource.} Magnitude could represent a resource consumed by movement and replenished over time. What happens to the path if the movement rule stays unchanged but resources become limited?
 
 \emph{Cluster motion.} Does shared steering reduce the time a cluster spends near the source? Comparing runs with and without it would help separate the energy benefit of clustering from its effect on motion.
 
-\emph{Update order.} Agents update sequentially, while Life updates synchronously. With multiple agents, I should record the order and check whether changing it changes the result.
+\emph{Update order.} Agents update sequentially, while Life updates synchronously. How sensitive are multi-agent runs to the order of updates?
 
-\emph{A shared field.} Magnitude could diffuse and decay while agents read and write it. This would allow interaction through something other than the binary cell state, but I would leave it until the current rule model is better understood.
+\emph{A shared field.} Magnitude could diffuse and decay while agents read and write it. Does this add behavior that the binary cell state cannot support?
 
-Some things I haven't decided:
+Other unresolved choices:
 
 \begin{itemize}
     \item Should the first rule that matches always win, or should rules combine?
