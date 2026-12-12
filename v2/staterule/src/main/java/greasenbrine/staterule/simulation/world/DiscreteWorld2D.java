@@ -86,15 +86,17 @@ public class DiscreteWorld2D implements StateSpace<Agent> {
     }
 
     private void applyRules(Agent agent) {
-        for (Rule rule : agent.getRules()) {
-            GridPosition2D position = agent.getPosition();
-            Cell2D cell = cellAt(position.getGridX(), position.getGridY());
+        GridPosition2D position = agent.getPosition();
+        Cell2D cell = cellAt(position.getGridX(), position.getGridY());
 
+        for (Rule rule : agent.getRules()) {
             RuleOutcome outcome = rule.apply(agent, cell);
             if (outcome == null) {
                 throw new IllegalStateException("A rule returned no outcome.");
             }
-
+            if (!outcome.hasEffect()) {
+                continue;
+            }
             if (outcome.hasDirectionChange()) {
                 agent.setDirection(outcome.direction());
             }
@@ -107,24 +109,24 @@ public class DiscreteWorld2D implements StateSpace<Agent> {
             if (outcome.hasMovement()) {
                 applyMovement(agent, outcome.action());
             }
+            break;
         }
     }
 
     private void applyMovement(Agent agent, MovementAction2D action) {
         MovementDirection2D direction = agent.getDirection();
-
         switch (action) {
             case STAY -> { }
             case TURN_LEFT -> agent.setDirection(direction.turnLeft());
             case TURN_RIGHT -> agent.setDirection(direction.turnRight());
             case FORWARD -> move(agent, direction);
             case BACKWARD -> move(agent, direction.opposite());
-            case LEFT -> {
+            case TURN_LEFT_AND_FORWARD -> {
                 MovementDirection2D left = direction.turnLeft();
                 agent.setDirection(left);
                 move(agent, left);
             }
-            case RIGHT -> {
+            case TURN_RIGHT_AND_FORWARD -> {
                 MovementDirection2D right = direction.turnRight();
                 agent.setDirection(right);
                 move(agent, right);
@@ -134,10 +136,8 @@ public class DiscreteWorld2D implements StateSpace<Agent> {
 
     private void move(Agent agent, MovementDirection2D direction) {
         GridPosition2D position = agent.getPosition();
-
         int nextX = position.getGridX() + direction.deltaX();
         int nextY = position.getGridY() + direction.deltaY();
-
         if (boundaryPolicy == BoundaryPolicy2D.WRAP) {
             nextX = wrap(nextX, width);
             nextY = wrap(nextY, height);
@@ -145,7 +145,6 @@ public class DiscreteWorld2D implements StateSpace<Agent> {
             nextX = clamp(nextX, 0, width - 1);
             nextY = clamp(nextY, 0, height - 1);
         }
-
         agent.setGridPosition(nextX, nextY);
     }
 
