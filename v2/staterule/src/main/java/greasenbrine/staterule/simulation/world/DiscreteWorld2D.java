@@ -6,18 +6,16 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import greasenbrine.shared.structures.Grid;
-import greasenbrine.shared.structures.Position;
+import greasenbrine.shared.structures.StateSpace;
+import greasenbrine.shared.structures.rule.Rule;
 import greasenbrine.staterule.motion.MovementDynamics2D;
-import greasenbrine.staterule.rule.Rule;
-import greasenbrine.staterule.rule.RuleContext;
+import greasenbrine.staterule.rule.ClassRule;
+import greasenbrine.staterule.rule.MagniRule;
 import greasenbrine.staterule.structures.agent.Agent;
-import greasenbrine.staterule.structures.agent.RuleAgent;
 import greasenbrine.staterule.structures.cell.Cell2D;
-import greasenbrine.staterule.structures.cell.CellState;
 import greasenbrine.staterule.structures.position.GridPosition2D;
 
-public class DiscreteWorld2D implements Grid<Agent>, RuleContext {
+public class DiscreteWorld2D implements StateSpace<Agent> {
     private final int width;
     private final int height;
     private final double cellSize;
@@ -54,14 +52,6 @@ public class DiscreteWorld2D implements Grid<Agent>, RuleContext {
         return cells[y][x];
     }
 
-    @Override
-    public boolean hasStateAt(Position position, CellState state) {
-        if (!(position instanceof GridPosition2D gridPosition)) {
-            return false;
-        }
-        return cellAt(gridPosition.getGridX(), gridPosition.getGridY()).hasState(state);
-    }
-
     public void addAgent(Agent agent) {
         agents.put(agent.getId(), agent);
     }
@@ -78,9 +68,15 @@ public class DiscreteWorld2D implements Grid<Agent>, RuleContext {
         List<Agent> orderedAgents = new ArrayList<>(agents.values());
         for (Agent agent : orderedAgents) {
             agent.update();
-            if (agent instanceof RuleAgent ruleAgent) {
+            if (agent instanceof greasenbrine.staterule.structures.agent.RuleAgent ruleAgent) {
+                GridPosition2D position = ruleAgent.getPosition();
+                Cell2D cell = cellAt(position.getGridX(), position.getGridY());
                 for (Rule rule : ruleAgent.getRules()) {
-                    rule.apply(ruleAgent, this);
+                    if (rule instanceof ClassRule classRule) {
+                        classRule.apply(ruleAgent, cell.getState());
+                    } else if (rule instanceof MagniRule magniRule) {
+                        magniRule.apply(ruleAgent, cell.getMagnitude());
+                    }
                 }
             }
             GridPosition2D next = dynamics.nextPosition(agent, width, height);
