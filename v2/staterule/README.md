@@ -14,21 +14,7 @@ Implement a minimal local-rule simulation engine for generating and characterizi
 
 ## Rule Model
 
-Rules are divided into two categories:
-
-- `ClassRule`: receives the agent's current `CellState`.
-- `MagniRule`: receives the agent's current cell magnitude as a `double`.
-
-Both interfaces are functional, so rules can be implemented with lambdas or concrete classes. `RuleAgent` stores an ordered list of rules.
-
-## Rule Outcomes
-
-Rules return a `RuleOutcome` instead of mutating an agent or world directly. An outcome may request movement, a cell-state change, a magnitude change, or a combination of those operations. `DiscreteWorld2D` applies the outcome and marks the grid for repaint.
-
-- `move(...)` changes the agent's movement.
-- `updateState(...)` changes the occupied cell's state.
-- `updateMagnitude(...)` changes the occupied cell's magnitude.
-- `moveAndUpdate(...)` changes movement and both cell properties.
+A rule is one functional interface: `Rule.apply(agent, state, magnitude)`. It receives the agent and the local cell state and magnitude, so class- and magnitude-based rules share the same implementation type. `RuleAgent` stores an ordered list of rules.
 
 
 
