@@ -14,6 +14,9 @@
         <module>shared</module>
         <module>v1/dissipative</module>
         <module>v2/staterule</module>
+        <module>v3/life</module>
+        <module>v3/elementary</module>
+        <module>v3/briansbrain</module>
     </modules>
 
     <properties>
