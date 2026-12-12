@@ -50,12 +50,20 @@ public record RuleOutcome(
         return new RuleOutcome(null, MovementAction2D.BACKWARD, null, null);
     }
 
-    public static RuleOutcome left() {
-        return new RuleOutcome(null, MovementAction2D.LEFT, null, null);
+    public static RuleOutcome turnLeftAndForward() {
+        return new RuleOutcome(
+                null,
+                MovementAction2D.TURN_LEFT_AND_FORWARD,
+                null,
+                null);
     }
 
-    public static RuleOutcome right() {
-        return new RuleOutcome(null, MovementAction2D.RIGHT, null, null);
+    public static RuleOutcome turnRightAndForward() {
+        return new RuleOutcome(
+                null,
+                MovementAction2D.TURN_RIGHT_AND_FORWARD,
+                null,
+                null);
     }
 
     public static RuleOutcome updateState(CellState state) {
@@ -120,5 +128,12 @@ public record RuleOutcome(
 
     public boolean hasMagnitudeChange() {
         return magnitude != null;
+    }
+
+    public boolean hasEffect() {
+        return hasDirectionChange()
+                || hasMovement()
+                || hasStateChange()
+                || hasMagnitudeChange();
     }
 }
