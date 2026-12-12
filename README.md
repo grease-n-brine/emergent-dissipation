@@ -1,8 +1,8 @@
 # Emergent Dissipation
 
-This repository is a computational research program focused on one central question: under what conditions do dissipative structures emerge through local interaction, energy flow, and stochastic perturbation?
+Emergent Dissipation is a Java-based computational research project investigating how dissipative structures arise from local interactions, energy flow, and stochastic perturbation.
 
-The project is organized as a sequence of simulation experiments and analysis instruments. The objective is not only to generate visually interesting patterns, but to establish reproducible evidence for self-assembly and to quantify when structural organization is present.
+The project combines seeded stochastic simulations, stability-modulated energy leakage, Brownian motion, and selective spatial attraction. Reproducible trials and evolving structural metrics, including complexity proxies, are used to determine whether simple local rules produce persistent organization.
 
 ## Research Focus
 

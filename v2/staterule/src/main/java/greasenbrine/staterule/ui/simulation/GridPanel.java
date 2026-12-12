@@ -1,15 +1,17 @@
 package greasenbrine.staterule.ui.simulation;
 
-import greasenbrine.shared.structures.Entity;
 import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+
 import javax.swing.JPanel;
 
-public class GridPanel extends JPanel {
-    private final SimulationGrid<? extends Entity> grid;
+import greasenbrine.staterule.simulation.world.DiscreteWorld2D;
 
-    public GridPanel(SimulationGrid<? extends Entity> grid) {
+public class GridPanel extends JPanel {
+    private final DiscreteWorld2D grid;
+
+    public GridPanel(DiscreteWorld2D grid) {
         this.grid = grid;
         setBackground(new Color(250, 250, 247));
         setOpaque(true);

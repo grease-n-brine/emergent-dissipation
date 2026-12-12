@@ -1,11 +1,12 @@
 package greasenbrine.dissipative.structures.entity;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import greasenbrine.dissipative.motion.BrownianSteering;
 import greasenbrine.dissipative.motion.JitterSpeedCalculator;
 import greasenbrine.dissipative.structures.Entity;
 import greasenbrine.dissipative.structures.spatial.BiPosition;
-import java.util.HashMap;
-import java.util.Map;
 
 public class Node extends Entity {
     private long id;

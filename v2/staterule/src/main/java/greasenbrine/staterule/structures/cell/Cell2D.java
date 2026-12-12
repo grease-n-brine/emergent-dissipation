@@ -1,18 +1,29 @@
 package greasenbrine.staterule.structures.cell;
 
-import java.util.Collections;
-import java.util.EnumSet;
-import java.util.Set;
+import java.util.Objects;
 
 public class Cell2D {
     private final int x;
     private final int y;
-    private final EnumSet<CellState> states;
+    private CellState state;
+    private double value;
 
     public Cell2D(int x, int y) {
+        this(x, y, CellState.DISABLED, 0.0);
+    }
+
+    public Cell2D(int x, int y, CellState state) {
+        this(x, y, state, 0.0);
+    }
+
+    public Cell2D(int x, int y, CellState state, double value) {
         this.x = x;
         this.y = y;
-        this.states = EnumSet.of(CellState.EMPTY);
+        this.state = Objects.requireNonNull(state, "state");
+        if (!Double.isFinite(value)) {
+            throw new IllegalArgumentException("Cell value must be finite.");
+        }
+        this.value = value;
     }
 
     public int getX() {
@@ -23,33 +34,50 @@ public class Cell2D {
         return y;
     }
 
-    public Set<CellState> getStates() {
-        return Collections.unmodifiableSet(states);
+    public CellState getState() {
+        return state;
+    }
+
+    public void setState(CellState state) {
+        this.state = Objects.requireNonNull(state, "state");
     }
 
     public boolean hasState(CellState state) {
-        return states.contains(state);
+        return this.state == state;
     }
 
-    public void addState(CellState state) {
-        if (state == CellState.EMPTY) {
-            states.clear();
-            states.add(CellState.EMPTY);
-            return;
+    public boolean isActivated() {
+        return state == CellState.ACTIVATED;
+    }
+
+    public boolean isDisabled() {
+        return state == CellState.DISABLED;
+    }
+
+    public void activate() {
+        state = CellState.ACTIVATED;
+    }
+
+    public void disable() {
+        state = CellState.DISABLED;
+    }
+
+    public double getValue() {
+        return value;
+    }
+
+    public void setValue(double value) {
+        if (!Double.isFinite(value)) {
+            throw new IllegalArgumentException("Cell value must be finite.");
         }
-        states.remove(CellState.EMPTY);
-        states.add(state);
+        this.value = value;
     }
 
-    public void removeState(CellState state) {
-        states.remove(state);
-        if (states.isEmpty()) {
-            states.add(CellState.EMPTY);
-        }
+    public double getMagnitude() {
+        return getValue();
     }
 
-    public void clearToEmpty() {
-        states.clear();
-        states.add(CellState.EMPTY);
+    public void setMagnitude(double magnitude) {
+        setValue(magnitude);
     }
 }

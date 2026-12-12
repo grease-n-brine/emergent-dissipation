@@ -6,13 +6,16 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import greasenbrine.shared.structures.StateSpace;
+import greasenbrine.shared.structures.rule.Rule;
 import greasenbrine.staterule.motion.MovementDynamics2D;
+import greasenbrine.staterule.rule.ClassRule;
+import greasenbrine.staterule.rule.MagniRule;
 import greasenbrine.staterule.structures.agent.Agent;
 import greasenbrine.staterule.structures.cell.Cell2D;
 import greasenbrine.staterule.structures.position.GridPosition2D;
-import greasenbrine.staterule.ui.simulation.SimulationGrid;
 
-public class DiscreteWorld2D implements SimulationGrid<Agent> {
+public class DiscreteWorld2D implements StateSpace<Agent> {
     private final int width;
     private final int height;
     private final double cellSize;
@@ -65,32 +68,38 @@ public class DiscreteWorld2D implements SimulationGrid<Agent> {
         List<Agent> orderedAgents = new ArrayList<>(agents.values());
         for (Agent agent : orderedAgents) {
             agent.update();
+            if (agent instanceof greasenbrine.staterule.structures.agent.RuleAgent ruleAgent) {
+                GridPosition2D position = ruleAgent.getPosition();
+                Cell2D cell = cellAt(position.getGridX(), position.getGridY());
+                for (Rule rule : ruleAgent.getRules()) {
+                    if (rule instanceof ClassRule classRule) {
+                        classRule.apply(ruleAgent, cell.getState());
+                    } else if (rule instanceof MagniRule magniRule) {
+                        magniRule.apply(ruleAgent, cell.getMagnitude());
+                    }
+                }
+            }
             GridPosition2D next = dynamics.nextPosition(agent, width, height);
             agent.setGridPosition(next.getGridX(), next.getGridY());
         }
     }
 
-    @Override
     public double getWidth() {
         return width;
     }
 
-    @Override
     public double getHeight() {
         return height;
     }
 
-    @Override
     public double getCellSize() {
         return cellSize;
     }
 
-    @Override
     public int getColumnCount() {
         return width;
     }
 
-    @Override
     public int getRowCount() {
         return height;
     }
