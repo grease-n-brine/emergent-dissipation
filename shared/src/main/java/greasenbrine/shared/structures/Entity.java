@@ -1,6 +1,4 @@
-package greasenbrine.shared.structures.entity;
-
-import greasenbrine.shared.structures.position.Position;
+package greasenbrine.shared.structures;
 
 public interface Entity {
     default void update() {
