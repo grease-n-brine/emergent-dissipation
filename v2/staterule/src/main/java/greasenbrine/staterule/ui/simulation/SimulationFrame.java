@@ -1,69 +1,109 @@
 package greasenbrine.staterule.ui.simulation;
 
+import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.util.Map;
 
+import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
 import javax.swing.Timer;
 
-import greasenbrine.staterule.motion.MovementAction2D;
-import greasenbrine.staterule.motion.MovementDirection2D;
-import greasenbrine.staterule.rule.Rule;
-import greasenbrine.staterule.rule.RuleOutcome;
+import greasenbrine.staterule.config.ExperimentConfig;
+import greasenbrine.staterule.simulation.scenario.Scenario;
 import greasenbrine.staterule.simulation.world.DiscreteWorld2D;
-import greasenbrine.staterule.structures.agent.Agent;
-import greasenbrine.staterule.structures.cell.CellState;
+import greasenbrine.staterule.structures.agent.AgentKind;
 
 public class SimulationFrame {
 
+    private final ExperimentConfig config;
+    private final Scenario scenario;
     private final JFrame frame;
-    private final DiscreteWorld2D world;
-    private final GridPanel gridPanel;
+    private final JLabel status;
     private final Timer timer;
+    private DiscreteWorld2D world;
+    private JComponent view;
+    private long tick;
 
     public SimulationFrame() {
-        world = new DiscreteWorld2D(101, 101);
-        Rule activateAndTurnRight = (agent, cell) -> {
-            if (cell.isDisabled() && cell.getMagnitude() == 0.0) {
-                return RuleOutcome.moveAndUpdate(
-                        MovementAction2D.TURN_RIGHT_AND_FORWARD,
-                        CellState.ACTIVATED,
-                        0.0);
-            }
-            return RuleOutcome.none();
-        };
-        Rule deactivateAndTurnLeft = (agent, cell) -> {
-            if (cell.isActivated()) {
-                return RuleOutcome.moveAndUpdate(
-                        MovementAction2D.TURN_LEFT_AND_FORWARD,
-                        CellState.DISABLED,
-                        0.0);
-            }
-            return RuleOutcome.none();
-        };
-        Agent agent = new Agent(
-                1,
-                50,
-                50,
-                MovementDirection2D.NORTH,
-                activateAndTurnRight,
-                deactivateAndTurnLeft);
-        world.addAgent(agent);
-        gridPanel = new GridPanel(world, agent);
-        frame = new JFrame("StateRule: One Agent");
+        config = new ExperimentConfig();
+        scenario = Scenario.named(config.getScenario());
+        status = new JLabel();
+
+        frame = new JFrame(config.getName() + ": " + config.getScenario());
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setMinimumSize(new Dimension(800, 600));
-        frame.setSize(new Dimension(800, 600));
-        frame.setLocationRelativeTo(null);
-        frame.setContentPane(gridPanel);
-        timer = new Timer(650, event -> {
-            world.step();
-            gridPanel.repaint();
-        });
+        frame.setLayout(new BorderLayout());
+
+        JButton pauseButton = new JButton("Pause");
+        JButton stepButton = new JButton("Step");
+        JButton resetButton = new JButton("Reset");
+
+        timer = new Timer(config.getTickMillis(), event -> advance(config.getStepsPerTick()));
         timer.setCoalesce(true);
+
+        pauseButton.addActionListener(event -> {
+            if (timer.isRunning()) {
+                timer.stop();
+                pauseButton.setText("Resume");
+            } else {
+                timer.start();
+                pauseButton.setText("Pause");
+            }
+        });
+        stepButton.addActionListener(event -> advance(1));
+        resetButton.addActionListener(event -> build());
+
+        JPanel controls = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 6));
+        controls.add(pauseButton);
+        controls.add(stepButton);
+        controls.add(resetButton);
+        controls.add(status);
+        frame.add(controls, BorderLayout.SOUTH);
+
+        build();
+        frame.pack();
+        frame.setLocationRelativeTo(null);
     }
 
     public void start() {
         timer.start();
         frame.setVisible(true);
+    }
+
+    private void build() {
+        world = new DiscreteWorld2D(config.getWidth(), config.getHeight(), config.getBoundaryPolicy());
+        Map<Long, AgentKind> kinds = scenario.populate(world, config);
+        tick = 0;
+
+        if (view != null) {
+            frame.remove(view);
+        }
+        if (config.isFollowView()) {
+            view = new GridPanel(world, world.getAgents().get(0));
+            view.setPreferredSize(new Dimension(630, 630));
+        } else {
+            view = new WorldPanel(world, kinds, config.getCellSize());
+        }
+        frame.add(view, BorderLayout.CENTER);
+        frame.revalidate();
+        refresh();
+    }
+
+    private void advance(int steps) {
+        for (int step = 0; step < steps; step++) {
+            world.step();
+        }
+        tick += steps;
+        refresh();
+    }
+
+    private void refresh() {
+        status.setText("Tick " + tick
+                + "   Agents " + world.getAgents().size()
+                + "   Activated " + world.countActivated());
+        view.repaint();
     }
 }
