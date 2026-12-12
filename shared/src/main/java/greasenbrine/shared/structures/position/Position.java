@@ -1,4 +1,4 @@
-package greasenbrine.shared.structures;
+package greasenbrine.shared.structures.position;
 
 public interface Position {
     default double[] getPosition() {

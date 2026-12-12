@@ -1,4 +1,6 @@
-package greasenbrine.shared.structures;
+package greasenbrine.shared.structures.state;
+
+import greasenbrine.shared.structures.entity.Entity;
 
 public interface StateSpace<T extends Entity> {
     int getDimensions();
