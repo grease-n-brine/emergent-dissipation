@@ -10,10 +10,15 @@ Implement a minimal local-rule simulation engine for generating and characterizi
 
 ## Cell State Model
 
-`CellState` has two mutually exclusive values: `ACTIVATED` and `DISABLED`. Each 2D or 3D cell also stores an independent finite `double` value. Activation state and continuous magnitude can therefore change independently.
+`CellState` has two mutually exclusive values: `ACTIVATED` and `DISABLED`. Each 2D or 3D cell also stores an independent finite `double` magnitude.
 
-## Rule Categories
+## Rule Model
 
-`ClassRule` receives the activation state at an agent's position. `MagniRule` receives the position's continuous magnitude. Both are functional interfaces, allowing custom lambdas or concrete implementations to define custom conditions and actions.
+Rules are divided into two categories:
+
+- `ClassRule`: receives the agent's current `CellState`.
+- `MagniRule`: receives the agent's current cell magnitude as a `double`.
+
+Both interfaces are functional, so rules can be implemented with lambdas or concrete classes. `RuleAgent` stores an ordered list of rules.
 
 
