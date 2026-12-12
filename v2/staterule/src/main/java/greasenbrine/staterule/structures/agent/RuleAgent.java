@@ -1,7 +1,12 @@
 package greasenbrine.staterule.structures.agent;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
 import greasenbrine.staterule.motion.MovementDirection2D;
 import greasenbrine.staterule.motion.MovementVector;
+import greasenbrine.staterule.rule.Rule;
 import greasenbrine.staterule.simulation.world.DiscreteWorld2D;
 import greasenbrine.staterule.structures.cell.Cell2D;
 import greasenbrine.staterule.structures.cell.CellState;
@@ -11,15 +16,20 @@ public class RuleAgent implements Agent {
     private final long id;
     private final GridPosition2D position;
     private MovementVector movement;
+    private final List<Rule> rules;
 
-    public RuleAgent(long id, int x, int y, MovementDirection2D direction) {
-        this(id, x, y, (MovementVector) direction);
+    public RuleAgent(long id, int x, int y, MovementDirection2D direction, Rule... rules) {
+        this(id, x, y, (MovementVector) direction, rules);
     }
 
-    public RuleAgent(long id, int x, int y, MovementVector movement) {
+    public RuleAgent(long id, int x, int y, MovementVector movement, Rule... rules) {
         this.id = id;
         this.position = new GridPosition2D(x, y);
         this.movement = movement;
+        this.rules = new ArrayList<>();
+        for (Rule rule : rules) {
+            addRule(rule);
+        }
     }
 
     @Override
@@ -45,6 +55,14 @@ public class RuleAgent implements Agent {
     @Override
     public void setGridPosition(int x, int y) {
         position.set(x, y);
+    }
+
+    public void addRule(Rule rule) {
+        rules.add(Objects.requireNonNull(rule, "rule"));
+    }
+
+    public List<Rule> getRules() {
+        return List.copyOf(rules);
     }
 
     public void updateCellState(DiscreteWorld2D world, CellState state) {
