@@ -4,5 +4,5 @@ import greasenbrine.staterule.structures.agent.Agent;
 
 @FunctionalInterface
 public interface Rule<TContext> {
-    void apply(Agent<TContext> agent, TContext context);
+    void apply(Agent agent, TContext context);
 }
