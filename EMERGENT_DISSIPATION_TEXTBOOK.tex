@@ -15,13 +15,13 @@
 
 \maketitle
 
-These are notes on a side project, written down so they don't just stay in my head. The rough question is whether simple local rules, in a system that keeps losing energy, can produce structures that stick around even though no rule describes them. I've built two models so far and I'm starting on a third.
+I am using this document to keep track of Emergent Dissipation as it develops. So far, the project has moved from nodes with energy and stability to agents following rules on a grid. I want to keep the questions behind those changes alongside the models.
 
 \section{The idea}
 
-I got into this through dissipative structures, which is Prigogine's term for things like convection cells in heated water or a candle flame \cite{nicolis1977}. They only exist because energy keeps flowing through them. Cut off the flow and they fade. That seemed like a useful test to borrow: if I turn off the input in a model and a pattern disappears, the pattern was depending on the flow. If it stays, it's just left over from earlier.
+The question is whether local interactions can produce persistent structures in a system that loses energy. Dissipative structures depend on an ongoing supply of energy \cite{nicolis1977}. For Version 1, I could test that dependence by removing the source and measuring how long any clusters remain active.
 
-The other thing I keep worrying about is fooling myself with pictures. A simulation can look organized because of how I'm drawing it, or because of the zoom level, and that's different from the rules actually producing something. So I'm trying to back up anything I see with a number.
+I also want to understand what I am seeing in the simulations. A cluster or a repeated path might be worth investigating, but its appearance alone tells me little about how it formed or whether it lasts. I need a few measurements that I can compare between runs.
 
 \section{Version 1: nodes}
 
@@ -33,40 +33,40 @@ When energy hits zero the node goes dormant and stops moving. There's also an en
 \[
 0.30\, \exp\!\left(-\frac{r^2}{180^2}\right) \text{ per tick at distance } r \text{ from the center}.
 \]
-On top of that:
+The remaining rules are:
 
 \begin{itemize}
-    \item Nodes move with a random heading that turns a bit each tick, and less stable nodes move faster.
-    \item Nodes can buy stability with energy at $25$ energy per unit of stability, and sell it back when they run low.
-    \item Nearby nodes (within $48$ units) form clusters if their stabilities add up to at least $1$, buying a little stability to close the gap if they need to. Clusters leak less and steer together.
-    \item An active node can give energy to a dormant one nearby, which wakes it up once it reaches $10$.
+    \item A seeded random turn changes each node's heading every tick. Lower effective stability increases its speed.
+    \item Nodes can convert energy into stability at $25$ energy units per stability unit. At low energy, they can recover energy by reducing purchased stability.
+    \item Active nodes are linked when they are within $48$ units. A connected group forms a cluster if its effective stability reaches $1$, including any feasible stability purchases. Cluster membership reduces individual leakage and affects motion.
+    \item An active node can transfer energy to a nearby dormant node. The recipient becomes active again once its energy reaches $10$.
 \end{itemize}
 
-\subsection{What I worked out}
+\subsection{A few checks}
 
-I haven't measured much yet, but a few things fall out of the numbers.
+These are estimates from the default settings. I have not yet compared them with measured runs.
 
-A node on its own leaks between $0.13$ and $0.28$ per tick, so starting from $100$ it lasts somewhere between $357$ and $769$ ticks without help.
+A node on its own leaks between $0.13$ and $0.28$ per tick. With no input or conversion, its initial energy of $100$ lasts about $358$ to $770$ ticks.
 
-The source is too weak to keep things alive if nodes are spread out. If nodes were spread evenly over the field, each one would pick up about $0.015$ per tick from the source on average, compared to an average leak of about $0.2$. So anything that survives has to stay near the middle. Nodes can't sense the source, so they only end up there by wandering in, and clusters are the only thing that might keep them there.
+For uniformly distributed nodes, the source supplies about $0.015$ energy per node per tick, compared with an average unclustered leakage of about $0.2$. This suggests looking at where the surviving nodes are relative to the source. The model has no rule that directs them toward it.
 
-Clusters form all the time just by chance. With 500 nodes in that field, each node has about two others within $48$ units on average. And two random stabilities already add up to at least $1$ about two thirds of the time. Even when they don't, closing the gap costs at most $15$ energy, which every node can afford early on. So the check I wrote for whether a cluster can form almost never fails, at least with these settings.
+At the initial density, a node has roughly two neighbors within the cluster range. Two independently sampled intrinsic stabilities sum to at least $1$ about $68\%$ of the time. Otherwise, the gap costs at most $15$ energy to close. With initial energy set to $100$, cluster formation is therefore easy at the start. I should compare it with randomly placed nodes before interpreting the number of clusters.
 
-Converting between stability and energy doesn't lose anything. A node pays $25$ energy for a unit of stability and gets the same $25$ back when it sells it later, and while it holds that stability it leaks less. So it's basically free storage that also saves energy. I meant it to be a tradeoff, so I should probably add some loss to it.
+The conversion uses the same rate in both directions. Purchased stability can return its original energy cost when shed, while reducing leakage for as long as it is held. I want to compare this with a version that returns less energy than was spent.
 
-\subsection{What I think will happen}
+\subsection{What to check next}
 
-My guess is that most nodes go dormant within a couple thousand ticks, and whatever is left ends up clustered near the center. I'd also expect the more stable nodes to do better there, since they leak less and wander off more slowly. I haven't checked any of this properly.
+I expect the active population to decline and the survivors to become concentrated near the source. I would start by recording active-node count, distance from the source, and cluster membership over time. Those records should also show whether higher intrinsic stability is associated with longer activity.
 
-I paused this version because there were too many mechanisms. When something interesting happened, I couldn't tell which part caused it.
+I paused this version because the mechanisms were difficult to separate. Removing the source, conversion, transfer, and cluster steering one at a time would give me a better basis for returning to it.
 
 \section{Version 2: agents on a grid}
 
-So I went much simpler. Version 2 is a grid where each cell is either on or off (I call them activated and disabled). An agent sits on a cell, points north, east, south, or west, and carries a list of rules. Each rule looks at the cell under the agent and can ask to flip it, turn, or move. The first rule that actually does something is the one that happens that tick.
+For Version 2, I reduced the model to a grid and local rules. Each cell is activated or disabled and carries a separate magnitude, currently held at zero. An agent has a position, a cardinal direction, and an ordered rule list. A rule reads the occupied cell and returns a requested change. Only the first outcome with an effect is applied each tick.
 
 The moves are stay, forward, backward, turn left, turn right, turn left and step forward, and turn right and step forward. If an agent tries to step off the edge, the grid either wraps around or clamps, which means the agent stays where it is but still turns.
 
-I got two things wrong at first. My left and right moves could mean either turning or stepping sideways, so I split them into pure turns and turn-then-step. I also let rules keep firing after one had already acted, so several rules could act in the same tick. Now the first rule that does something ends the turn.
+The distinction between turning and turning followed by a step mattered during development. I made those separate actions. I also stopped rule evaluation after the first effective outcome so that one agent cannot apply several rules in a tick.
 
 \subsection{The first experiment}
 
@@ -77,7 +77,8 @@ One agent on a $101 \times 101$ clamped grid, starting in the middle facing nort
 Rule activateAndTurnRight = (agent, cell) -> {
     if (cell.isDisabled() && cell.getMagnitude() == 0.0) {
         return RuleOutcome.moveAndUpdate(
-                MovementAction2D.TURN_RIGHT_AND_FORWARD, CellState.ACTIVATED, 0.0);
+                MovementAction2D.TURN_RIGHT_AND_FORWARD,
+                CellState.ACTIVATED, 0.0);
     }
     return RuleOutcome.none();
 };
@@ -85,49 +86,37 @@ Rule activateAndTurnRight = (agent, cell) -> {
 Rule deactivateAndTurnLeft = (agent, cell) -> {
     if (cell.isActivated()) {
         return RuleOutcome.moveAndUpdate(
-                MovementAction2D.TURN_LEFT_AND_FORWARD, CellState.DISABLED, 0.0);
+                MovementAction2D.TURN_LEFT_AND_FORWARD,
+                CellState.DISABLED, 0.0);
     }
     return RuleOutcome.none();
 };
 \end{verbatim}
 }
 
-\subsection{What happened}
+\subsection{The toggle pair}
 
-It turns out this is exactly Langton's ant \cite{langton1986}. On an off cell it turns right, on an on cell it turns left, and either way it flips the cell and steps forward. Langton's ant is known to wander around messily for about $10{,}000$ steps and then build a ``highway'' that repeats every $104$ steps and heads off diagonally forever.
+With magnitude fixed at zero, this pair has the update rule of Langton's ant \cite{langton1986}: turn right on a disabled cell, turn left on an activated cell, toggle the cell, and move forward. On an unbounded grid starting with every cell disabled, the ant eventually follows a repeating diagonal path, usually called a highway.
 
-I wrote a quick script to check what happens on my grid. On an endless grid the highway starts at step $9{,}976$. On my $101 \times 101$ clamped grid, the messy part fits inside the grid, the highway hits the wall at step $11{,}669$, and from step $11{,}721$ the ant is stuck in the bottom-left corner forever with $910$ cells on. The viewer runs at about $1.5$ ticks per second, so that would take around two hours to see. I never saw it.
+A separate computation of the same update rule reached a corner trap on the $101 \times 101$ clamped grid. From step $11{,}721$, the agent remained at $(0,100)$, alternating between south and west. I still need to reproduce this through the simulation's own output.
 
-The reason it gets stuck: in that corner, both of the headings it switches between point at a wall. It flips the cell, turns, can't move, flips the cell back, turns back, and still can't move. That repeats forever.
+Both headings point outside the grid at that corner. Each step toggles the cell and turns the agent, but clamping blocks the movement. After two steps, the cell and heading return to their previous states.
 
-With wrapping instead, you can always run the ant backwards. The cell behind it tells you where it came from, and that cell's state tells you which way it turned. Because of that, it has to come back to the empty grid eventually. On small wrapped grids I got these return times:
-
-\begin{center}
-\begin{tabular}{ccccc}
-\hline
-grid & $2 \times 2$ & $3 \times 3$ & $4 \times 4$ & $5 \times 5$ \\
-steps to return & $8$ & $66$ & $96$ & $11{,}710$ \\
-\hline
-\end{tabular}
-\end{center}
-
-Weirdly, $6 \times 6$ comes back faster than $5 \times 5$, in $4{,}592$ steps.
-
-With clamping you can't always run it backwards. Bumping into the wall and standing still can leave the exact same picture as stepping in from the cell behind. So the wall is the only place the ant ``forgets'' anything, and it's also where it gets stuck. Erasing information has a minimum energy cost (Landauer's principle \cite{landauer1961}), so in a loose sense the wall is the only dissipative part of this whole setup. I didn't plan that, and it's my favorite thing I've found so far.
+With wrapping, the previous state can be recovered from the current grid, position, and heading. Clamping prevents that in some cases: a blocked step and a step into the boundary cell can produce the same final state. This is information loss in the update rule. I want to explore its relationship to dissipation, although this model has no physical energy budget. Landauer's principle concerns the heat cost of physically erasing information \cite{landauer1961}; it does not by itself assign an energy loss to these grid updates.
 
 \subsection{Next}
 
-With two cell states, each state can pick on or off to write and one of seven moves, so there are $14 \times 14 = 196$ possible rule tables. That's small enough to run all of them on both clamped and wrapped grids and sort them by what happens: frozen, looping in place, stuck on a wall, or still moving. I want to do that before making up rules by hand.
+For tables that choose one state write and one of the seven actions for each cell state, there are $14^2 = 196$ possibilities. I could run this restricted family on clamped and wrapped grids and record which agents stop, repeat, or remain moving at the end of a run.
 
 \section{Version 3: cellular automata (planned)}
 
-Version 3 is going to be classic cellular automata, starting with Conway's Game of Life \cite{gardner1970}. In Life every cell updates at once: a dead cell with exactly $3$ live neighbors comes alive, a live cell with $2$ or $3$ stays alive, and everything else dies. I also want to look at the 1D ``elementary'' rules.
+Version 3 will start with Conway's Game of Life \cite{gardner1970} and elementary one-dimensional cellular automata. In Life, every cell updates at once: a dead cell with exactly three live neighbors becomes alive, a live cell with two or three stays alive, and all others become dead.
 
-Life throws away information every step, since lots of different grids lead to the same next grid, and some grids can't be reached from anything at all. After the ant, I want to know how much information a rule loses per step, and whether rules that lose some but not all of it are the ones that make gliders and other long-lived things.
+Different Life configurations can have the same successor, so its update is not generally reversible. I want to compare that with the wrapped ant and see whether there is a useful way to measure information loss alongside pattern lifetime. I have not settled on a measure yet.
 
 \section{Measuring things}
 
-I don't have a real plan here yet. Some things I think I could track:
+I would begin with:
 
 \begin{itemize}
     \item how many cells are on, and how clumped together they are;
@@ -136,21 +125,21 @@ I don't have a real plan here yet. Some things I think I could track:
     \item for Version 1, how long clusters last and how many nodes are still active.
 \end{itemize}
 
-I'd compare these against random versions of the same thing, like random walkers or a randomly filled grid, so I can tell whether a number is actually interesting.
+Random walkers and randomly filled grids would give me initial comparisons. I still need to decide which comparisons are appropriate for each measurement.
 
 \section{Ideas and open questions}
 
-\emph{Forgetting.} The ant only loses information at the walls, and that's exactly where it ends up stuck. Maybe that's a general thing. Maybe structure shows up where a rule throws away most of the information but not all of it, and a glider is the part that makes it through.
+\emph{Information loss.} In the clamped ant, the boundary makes the update non-invertible and can also trap the agent. Is there a useful connection between the two beyond this particular rule? A corner trap is simple repetition, so it would be a poor example of the kind of structure I originally wanted to study.
 
-\emph{A fading trail.} Instead of losing information only at the edges, I could let activated cells switch back off after a while. Would the ant still build anything?
+\emph{A fading trail.} I could let activated cells become disabled after a fixed delay. How much of the ant's behavior depends on its trail remaining indefinitely?
 
-\emph{Food.} If moving cost the ant something it had to collect from cells that slowly grow back, would the highway still show up? Leaving old ground behind might actually help it.
+\emph{A local resource.} Magnitude could represent a resource that is consumed by movement and replenished over time. I would want to keep the movement rule unchanged initially and see what the resource constraint does to the path.
 
-\emph{Clusters drifting off.} In Version 1, clusters steer together, which probably carries them away from the center where the energy is. Something that needs a source usually has to sense it or hold onto it, and my nodes do neither.
+\emph{Cluster motion.} Does shared steering reduce the time a cluster spends near the source? Comparing runs with and without it would help separate the energy benefit of clustering from its effect on motion.
 
-\emph{Update order.} My agents update one at a time in a fixed order, while Life updates everything at once. I never really chose that, so I should try both.
+\emph{Update order.} Agents update sequentially, while Life updates synchronously. With multiple agents, I should record the order and check whether changing it changes the result.
 
-\emph{A field underneath.} If magnitude spread out and decayed over time, agents could leave trails for each other, a bit like ant pheromones.
+\emph{A shared field.} Magnitude could diffuse and decay while agents read and write it. This would allow interaction through something other than the binary cell state, but I would leave it until the current rule model is better understood.
 
 Some things I haven't decided:
 
