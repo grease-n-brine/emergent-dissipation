@@ -1,6 +1,6 @@
 package greasenbrine.shared.structures.spatial;
 
-import greasenbrine.shared.structures.position.Position;
+import greasenbrine.shared.structures.Position;
 
 public class BiPosition implements Position {
     private double x;
