@@ -1,10 +1,10 @@
 # Ordered Local Rules on a Two-State Lattice
 
-> **Project Status: ACTIVE.** This is the primary research line. The first single-agent experiment is complete; rule enumeration, data export, and multi-agent experiments are in progress.
+> **Project Status: ACTIVE.** This is the primary research line. The single-agent experiment, a rule library, and multi-agent scenarios are in place; data export is in progress.
 
 A Java simulation investigating how much spatial structure a short, ordered list of deterministic local rules can produce when an agent observes only the cell beneath it.
 
-The default experiment contains one agent on a 101 by 101 lattice with clamped edges. The agent starts at the center cell $(50,50)$ facing north, and every cell starts disabled with zero magnitude.
+The default experiment contains one agent on a 101 by 101 lattice with clamped edges. The agent starts at the center cell $(50,50)$ facing north, and every cell starts disabled with zero magnitude. Other scenarios place several agents, of one or more kinds, on the same lattice.
 
 The model is compact:
 
@@ -34,10 +34,10 @@ From the repository root, compile the shared structures and the StateRule source
 rm -rf /tmp/ordered-local-rules-classes
 mkdir -p /tmp/ordered-local-rules-classes
 javac -d /tmp/ordered-local-rules-classes $(find shared/src/main/java v2/staterule/src/main/java -name '*.java')
-java -cp /tmp/ordered-local-rules-classes greasenbrine.staterule.StateRule
+java -cp /tmp/ordered-local-rules-classes:v2/staterule/src/main/resources greasenbrine.staterule.StateRule
 ```
 
-The launch command requires a graphical macOS session. The default experiment is defined in code; `staterule/src/main/resources/config/V2-StateRule.ini` is not yet read by the simulation.
+The launch command requires a graphical macOS session. The compiled application loads `staterule/src/main/resources/config/V2-StateRule.ini` unless an external `config/V2-StateRule.ini` override is present in the working directory. The `scenario` key selects the experiment.
 
 ## Per-Tick Execution Pipeline
 
@@ -79,7 +79,7 @@ Each cell $x\in\Lambda$ has a state and a magnitude:
 
 $$\sigma_t(x)\in\lbrace 0,1\rbrace,\qquad m_t(x)\in\mathbb{R}$$
 
-Magnitude is stored separately so that it cannot act as a hidden third state. The current experiments hold it at $0$.
+Magnitude is stored separately so that it cannot act as a hidden third state. Two-state agents leave it at $0$; turmites use it as a color index.
 
 ### Agent State
 
@@ -167,27 +167,40 @@ $$h'=h+1-2\sigma(p)\pmod 4$$
 
 where $e_p$ is the indicator of the occupied cell and $\oplus$ is addition modulo $2$. A disabled cell gives a right turn, an activated cell gives a left turn, and the occupied cell is flipped before the agent moves. This is Langton's ant with disabled cells as white and activated cells as black.
 
-```java
-Rule activateAndTurnRight = (agent, cell) -> {
-    if (cell.isDisabled() && cell.getMagnitude() == 0.0) {
-        return RuleOutcome.moveAndUpdate(
-                MovementAction2D.TURN_RIGHT_AND_FORWARD,
-                CellState.ACTIVATED,
-                0.0);
-    }
-    return RuleOutcome.none();
-};
+### Rule Library
 
-Rule deactivateAndTurnLeft = (agent, cell) -> {
-    if (cell.isActivated()) {
-        return RuleOutcome.moveAndUpdate(
-                MovementAction2D.TURN_LEFT_AND_FORWARD,
-                CellState.DISABLED,
-                0.0);
-    }
-    return RuleOutcome.none();
-};
+Every two-state agent is a table: one state write and one action for each cell state. `RuleLibrary.table` turns that table into an ordered pair of rules, and the named agents are particular tables:
+
+```java
+public static List<Rule> langton() {
+    return table(
+            CellState.ACTIVATED, MovementAction2D.TURN_RIGHT_AND_FORWARD,
+            CellState.DISABLED, MovementAction2D.TURN_LEFT_AND_FORWARD);
+}
 ```
+
+```java
+public static List<Rule> table(
+        CellState writeOnDisabled,
+        MovementAction2D actionOnDisabled,
+        CellState writeOnActivated,
+        MovementAction2D actionOnActivated) {
+    return List.of(
+            respond(CellState.DISABLED, writeOnDisabled, actionOnDisabled),
+            respond(CellState.ACTIVATED, writeOnActivated, actionOnActivated));
+}
+```
+
+| Agent kind | On a disabled cell | On an activated cell |
+|---|---|---|
+| Langton | activate, turn right and forward | disable, turn left and forward |
+| Mirrored Langton | activate, turn left and forward | disable, turn right and forward |
+| Builder | activate, turn right and forward | keep, forward |
+| Eraser | keep, forward | disable, turn left and forward |
+
+The builder only ever activates cells and the eraser only ever disables them. Langton ants and their mirror images flip every cell they visit, so a single step of either can be undone.
+
+A **turmite** generalizes the ant to $n$ colors stored in magnitude. A turn string such as `LLRR` assigns a turn to each color: on color $c$ the agent turns by letter $c$, sets the cell to color $c+1 \bmod n$, and steps forward. `L` and `R` turn, `N` goes straight, and `U` reverses. The cell is activated whenever its color is nonzero, so `RL` reproduces Langton's ant.
 
 ## Variable Reference
 
@@ -197,16 +210,21 @@ The following variables separate experiment configuration from agent state and r
 
 | Variable | Default | Role |
 |---|---:|---|
-| World width $W$ | `101` | Sets the number of lattice columns. |
-| World height $H$ | `101` | Sets the number of lattice rows. |
-| Boundary policy | `CLAMP` | Resolves moves that leave the lattice. |
-| Agent count | `1` | Sets the number of rule-carrying agents. |
-| Start position | `(50, 50)` | Places the agent at the lattice center. |
-| Start direction | `NORTH` | Sets the initial pointing direction. |
-| Initial cell state | `DISABLED` | Sets every cell's starting state. |
-| Initial magnitude | `0.0` | Sets every cell's starting magnitude. |
-| Viewport | `21 x 21` | Sets the displayed region kept around the agent. |
-| Display interval | `650 ms` | Sets the wall-clock delay between displayed ticks. |
+| `name` | `V2-StateRule` | Window title. |
+| `random_seed` | `7302026` | Seeds colony positions and headings. |
+| `scenario` | `single-ant` | Selects the agents to place. |
+| `width`, `height` | `101`, `101` | Lattice size. |
+| `boundary` | `CLAMP` | `CLAMP` or `WRAP`. |
+| `agent_count` | `16` | Agents in `colony` and `mixed-colony`. |
+| `builder_count` | `8` | Builders in `mixed-colony`. |
+| `eraser_count` | `0` | Erasers in `mixed-colony`. |
+| `turns` | `LLRR` | Turn string for `turmite`. |
+| `pair_dx`, `pair_dy` | `3`, `2` | Offset of the second agent in pair scenarios. |
+| `heading_a`, `heading_b` | `NORTH` | Starting headings in pair scenarios. |
+| `view` | `world` | `world` draws the whole lattice; `follow` keeps a 21 by 21 viewport on the first agent. |
+| `cell_size` | `6` | Pixels per cell in the world view. |
+| `tick_millis` | `30` | Delay between displayed frames. |
+| `steps_per_tick` | `10` | Simulation ticks per displayed frame. |
 
 ### Agent State
 
@@ -221,7 +239,7 @@ The following variables separate experiment configuration from agent state and r
 | Variable | Meaning and interaction |
 |---|---|
 | $\sigma_t(x)$ | Cell state. Read by rules and written by outcomes. |
-| $m_t(x)$ | Cell magnitude. Read by rules and written by outcomes; currently held at $0$. |
+| $m_t(x)$ | Cell magnitude. Read by rules and written by outcomes; used as the color index by turmites. |
 | $h^{\text{set}}$ | Absolute direction requested by an outcome. Applied before the action. |
 | $\alpha$ | Movement action, interpreted relative to the direction after $h^{\text{set}}$. |
 | $s$ | Requested state write for the occupied cell. |
@@ -246,6 +264,114 @@ p'=\beta\left(p+\delta(h')\right)
 $$
 
 The occupied cell's state decides the turn, the turn decides the next cell, and the flipped trail changes every later decision.
+
+## Scenarios
+
+| `scenario` | Agents |
+|---|---|
+| `single-ant` | One Langton ant at the center facing north. |
+| `ant-pair` | Two Langton ants. The second starts at offset (`pair_dx`, `pair_dy`). |
+| `mirror-pair` | A Langton ant and a mirrored Langton ant at the same offset. |
+| `ant-and-builder` | A Langton ant and a builder at the same offset. |
+| `colony` | `agent_count` Langton ants at seeded random positions and headings. |
+| `mixed-colony` | `agent_count` agents: `builder_count` builders, `eraser_count` erasers, and Langton ants for the rest. |
+| `turmite` | One multi-color agent with turn string `turns`. |
+
+Agents update one at a time in the order they were placed. Several agents may share a cell; each reads the cell as left by the agents before it.
+
+## Multi-Agent Results
+
+The following results come from headless runs of the same update rules. Positions are relative to the first agent.
+
+### Two Langton Ants
+
+A single Langton ant always escapes to infinity. Two ants often do not: they can clean up after each other and return to the empty starting state.
+
+Each Langton step can be undone, and running the agents in a fixed order keeps that property, so the two-ant update is invertible. An invertible map that stays within a bounded region must eventually repeat a state, and invertibility forces that repeated state to be the starting one. For any number of Langton or mirrored Langton agents, a bounded run is exactly a run that returns to its starting state.
+
+Across every relative offset within 8 cells and all 16 heading pairs (4608 placements, 100,000 ticks each on an effectively unbounded lattice):
+
+| Starting distance | Placements | Return to empty grid | Unresolved |
+|---:|---:|---:|---:|
+| 1 | 128 | 37.5% | 16 |
+| 2 | 256 | 42.2% | 20 |
+| 3 | 384 | 40.6% | 36 |
+| 4 | 512 | 43.8% | 32 |
+| 5 | 640 | 41.3% | 44 |
+| 6 | 768 | 45.3% | 24 |
+| 7 | 896 | 45.5% | 12 |
+| 8 | 1024 | 43.0% | 36 |
+
+Unresolved placements neither returned nor moved more than 300 cells from the start within 100,000 ticks; all others escaped. Return times range from 16 ticks (offset $(-2,1)$, headings east and west) to 34,616 ticks, with a median of 1136. Sampling 64 placements per distance along the axes and diagonals, the return fraction falls with distance: 50% at 12 cells, 47% at 16, 31% at 24, 22% at 32, 19% at 48, and none at 64. Ants that start far enough apart build their highways before they meet.
+
+The `ant-pair` default, offset $(3,2)$ with both ants facing north, returns to the empty grid at tick 4724.
+
+### Mixed Pairs
+
+For offsets within 4 cells and all heading pairs (1280 placements):
+
+| Pair | Outcome |
+|---|---|
+| Langton and Langton | 41.9% return to the empty grid. |
+| Langton and mirrored Langton | 1.9% return, all within 8 to 16 ticks. The rest escape. |
+| Langton and builder | 58% stay within 50 cells for 20,000 ticks; 608 of those 740 settle into an exact period-4 cycle. |
+| Langton and eraser | Nearly all escape. |
+
+In the period-4 cycle the ant and the builder circle a 2 by 2 block together. The ant disables cells as it passes and the builder activates them again, so the block persists only while both keep moving. Neither agent produces a bounded structure alone. The `ant-and-builder` default settles into this cycle with 40 activated cells.
+
+### Jamming on Clamped Lattices
+
+On a clamped lattice, a Langton colony either freezes or keeps mixing. A colony counts as frozen when every agent stays inside a 4 by 4 box for 1000 ticks. Runs last 200,000 ticks on the two smaller lattices and 800,000 on the largest.
+
+| Agents | 51 by 51 | 101 by 101 | 201 by 201 |
+|---:|---:|---:|---:|
+| 4 | 17/20 | 19/20 | 8/10 |
+| 8 | 15/20 | 16/20 | 5/10 |
+| 10 | 8/20 | 7/20 | 4/10 |
+| 12 | 0/20 | 0/20 | 1/10 |
+| 16 | 0/20 | 0/20 | 0/10 |
+
+Frozen agents sit in corner traps or circle 4-cell loops beside the corners, sometimes two agents on the same loop. The threshold of about 10 to 12 agents is nearly the same on all three lattices, which points to the corners, not the area, as the limit. Above it, activated density settles near 0.50.
+
+### Composition Sets Density
+
+In 32-agent colonies on a wrapped 101 by 101 lattice, replacing Langton ants with builders or erasers moves the long-run activated density (mean of the second half of 100,000 ticks, 3 seeds):
+
+| Replaced agents | Builders | Erasers |
+|---:|---:|---:|
+| 0 | 0.500 | 0.500 |
+| 4 | 0.611 | 0.387 |
+| 8 | 0.715 | 0.277 |
+| 16 | 0.854 | 0.135 |
+| 24 | 0.908 | 0.059 |
+| 32 | 0.590 | 0.000 |
+
+Seed-to-seed spread is below 0.01 except for builder-only colonies. Builders alone stall at 0.59 because a builder on an activated track walks straight and stops building; it needs ants to break up its tracks.
+
+Walls remove most of the effect. With 8 of 32 agents replaced on a clamped lattice, density is 0.536 with builders and 0.458 with erasers. A builder facing a wall on an activated cell, or an eraser facing a wall on a disabled cell, steps forward, is blocked, and repeats the same move until another agent flips its cell.
+
+### The 196 Single-Cell Tables
+
+Every table that writes a state and takes one of the seven actions for each cell state was run from the empty 101 by 101 lattice. After 30,000 ticks, the cells visited over the next 20,000 ticks are:
+
+| Cells visited | Clamped | Wrapped |
+|---|---:|---:|
+| 4 or fewer | 186 | 132 |
+| One row or column | 6 | 58 |
+| More | 4 | 6 |
+
+On the clamped lattice, the four wide explorers are two mirror pairs that step backward on one cell state. On an unbounded lattice they draw straight lines, so their behavior on the clamped lattice comes from bouncing off the walls. Langton's ant is not among them, because it is trapped in a corner by then. On the wrapped lattice, the explorers are those four plus Langton's ant and its mirror.
+
+### Turmites
+
+Single turmites on a wrapped 401 by 401 lattice for 100,000 ticks:
+
+| Turns | Behavior |
+|---|---|
+| `LLRR` | Stays compact (40 by 52 cells) and passes through mirror-symmetric states repeatedly. |
+| `LRRL` | Also returns to mirror-symmetric states. |
+| `LRRRRRLLR` | Fills a growing square, 132 by 132 cells. |
+| `LLRRRLRLRLLR` | Builds a highway. |
 
 ## Boundary Behavior
 
