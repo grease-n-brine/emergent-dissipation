@@ -78,6 +78,18 @@ public class DiscreteWorld2D implements StateSpace<Agent> {
         return List.copyOf(agents.values());
     }
 
+    public int countActivated() {
+        int activated = 0;
+        for (Cell2D[] row : cells) {
+            for (Cell2D cell : row) {
+                if (cell.isActivated()) {
+                    activated++;
+                }
+            }
+        }
+        return activated;
+    }
+
     public void step() {
         for (Agent agent : getAgents()) {
             agent.update();
