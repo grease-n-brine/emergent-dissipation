@@ -6,6 +6,6 @@ public enum MovementAction2D {
     TURN_RIGHT,
     FORWARD,
     BACKWARD,
-    LEFT,
-    RIGHT
+    TURN_LEFT_AND_FORWARD,
+    TURN_RIGHT_AND_FORWARD
 }
