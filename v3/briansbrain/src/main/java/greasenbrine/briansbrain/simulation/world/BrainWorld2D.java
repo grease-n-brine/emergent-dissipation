@@ -26,7 +26,7 @@ public class BrainWorld2D implements StateSpace<Entity> {
         this.boundaryPolicy = Objects.requireNonNull(boundaryPolicy, "boundaryPolicy");
         this.current = new CellState[width * height];
         this.next = new CellState[width * height];
-        clear();
+        Arrays.fill(current, CellState.READY);
     }
 
     public void step() {
