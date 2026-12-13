@@ -14,7 +14,6 @@ Implement a minimal local-rule simulation engine for generating and characterizi
 
 ## Rule Model
 
-A rule is one functional interface: `Rule.apply(agent, state, magnitude)`. It receives the agent and the local cell state and magnitude, so class- and magnitude-based rules share the same implementation type. `RuleAgent` stores an ordered list of rules.
+A rule is one functional interface: `Rule.apply(agent, cell)`. It receives the agent and its occupied cell and returns a `RuleOutcome` that may set a direction, write a state, write a magnitude, and request one movement action. Every `Agent` stores an ordered list of rules, and only the first outcome with an effect is applied each tick.
 
-
-
+The full model definition is in [../README.md](../README.md).

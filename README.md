@@ -15,7 +15,8 @@ The project combines seeded stochastic simulations, stability-modulated energy l
 
 - `shared/`: version-agnostic contracts and common data structures.
 - `v1/`: first simulation line focused on stability-energy conversion and cluster dynamics.
-- `v2/`: second simulation line for rule and metric evolution.
+- `v2/`: second simulation line for ordered local rules on a two-state lattice.
+- `v3/`: classical cellular automata (Life, elementary rules, Brian's Brain) as reference systems.
 
 ## Methodological Direction
 
