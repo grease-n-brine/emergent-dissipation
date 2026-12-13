@@ -17,6 +17,7 @@
         <module>v3/life</module>
         <module>v3/elementary</module>
         <module>v3/briansbrain</module>
+        <module>v4/conwayengine</module>
     </modules>
 
     <properties>
