@@ -46,7 +46,6 @@ public class Environment implements StateSpace<CellState> {
                         : CellState.DEAD;
             }
         }
-
         CellState[][] previousGrid = grid;
         grid = nextGrid;
         nextGrid = previousGrid;
@@ -75,6 +74,7 @@ public class Environment implements StateSpace<CellState> {
 
     public int getPopulation() {
         int population = 0;
+
         for (int row = 0; row < rows; row++) {
             for (int column = 0; column < columns; column++) {
                 if (grid[row][column].isAlive()) {
@@ -127,7 +127,6 @@ public class Environment implements StateSpace<CellState> {
                 if (rowOffset == 0 && columnOffset == 0) {
                     continue;
                 }
-
                 int neighborRow = row + rowOffset;
                 int neighborColumn = column + columnOffset;
 
@@ -138,7 +137,6 @@ public class Environment implements StateSpace<CellState> {
                 }
             }
         }
-
         return neighbors;
     }
 
