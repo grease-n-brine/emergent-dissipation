@@ -3,8 +3,9 @@ package greasenbrine.conwayengine.structures;
 import java.util.Objects;
 
 import greasenbrine.conwayengine.rule.ConwayRule;
+import greasenbrine.shared.structures.StateSpace;
 
-public class Environment {
+public class Environment implements StateSpace<CellState> {
     private final int rows;
     private final int columns;
     private final ConwayRule rule;
@@ -94,6 +95,28 @@ public class Environment {
 
     public int getColumns() {
         return columns;
+    }
+
+    @Override
+    public int getDimensions() {
+        return 2;
+    }
+
+    @Override
+    public int getExtent(int axis) {
+        return switch (axis) {
+            case 0 -> columns;
+            case 1 -> rows;
+            default -> throw new IllegalArgumentException("Axis must be 0 or 1.");
+        };
+    }
+
+    public int getWidth() {
+        return columns;
+    }
+
+    public int getHeight() {
+        return rows;
     }
 
     private int countAliveNeighbors(int row, int column) {
