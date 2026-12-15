@@ -2,9 +2,9 @@
 
 > **Project Status: PLACEHOLDER.** The title and abstract are drafted. The framework and methodology remain under development.
 
-This manuscript studies whether life-like structures emerge and persist under finite resource availability and dissipation in continuous cellular automata.
+This manuscript studies resource-constrained organization in cellular automata.
 
-The Conway Engine in `../v4/conwayengine/` remains a binary reference implementation for the project line. The manuscript describes the separate resource-bounded continuous model and does not currently claim a completed simulation or experimental results.
+The Conway Engine in `../v4/conwayengine/` provides a binary reference implementation. The manuscript framework has not been finalized.
 
 ## Manuscript Files
 

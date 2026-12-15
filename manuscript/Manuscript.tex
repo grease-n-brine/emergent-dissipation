@@ -1,4 +1,3 @@
-
 \documentclass[conference]{IEEEtran}
 
 \usepackage{amsmath,amssymb,amsfonts}
@@ -116,9 +115,44 @@ availability, dissipation, and persistent organization.
 
 \section{Proposed Framework}
 
-% Framework intentionally left empty.
-% Research formulation, mathematical model, and
-% methodology will be developed separately.
+\subsection{Conway Baseline}
+
+The initial model is Conway's Game of Life \cite{gardner1970} on a finite two-dimensional
+grid. Each cell $x$ has activity
+
+$$
+A_t(x)\in\lbrace0,1\rbrace,
+$$
+
+where $1$ denotes an active cell and $0$ denotes an inactive cell.
+Let $n_t(x)$ denote the number of active cells in the Moore neighborhood
+of $x$, excluding $x$ itself. The Conway update is
+
+$$
+A_{t+1}(x)=
+\begin{cases}
+1 & \text{if }n_t(x)=3,\\
+1 & \text{if }A_t(x)=1\text{ and }n_t(x)=2\text{ or }n_t(x)=3,\\
+0 & \text{otherwise}.
+\end{cases}
+$$
+
+The Conway baseline also contains configurations whose dynamics sustain
+repeated activity. The Gosper glider gun, for example, emits a continuing
+stream of gliders on an unbounded lattice \cite{gardner1970}.
+On a finite grid, the observed run is necessarily limited by 
+the chosen boundary conditions. This example raises a motivating 
+question for the resource-constrained study: whencontinued activity 
+has a resource cost, which structures persist, and how does resource availability 
+relate to their persistence and spatial organization?
+
+A visual impression of complexity is not sufficient to answer this
+question. Candidate evidence may include sustained activity, structural
+coherence over time, and spatial patterns in resource availability. Future
+comparisons could include unconstrained Conway runs and randomized initial
+configurations to help distinguish resource-associated organization from
+baseline dynamics and chance. The resource coupling, controls, and
+quantitative measures remain to be specified.
 
 % ---------------------------------------------------------
 % References
