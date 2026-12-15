@@ -21,7 +21,6 @@ public class Environment implements StateSpace<CellState> {
         if (rows <= 0 || columns <= 0) {
             throw new IllegalArgumentException("World dimensions must be positive.");
         }
-
         this.rows = rows;
         this.columns = columns;
         this.rule = Objects.requireNonNull(rule, "rule");
