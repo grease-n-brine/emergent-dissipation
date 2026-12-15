@@ -31,21 +31,21 @@ Halifax, NS, Canada
 
 \begin{abstract}
 Understanding how organized states emerge and persist under
-physical constraints is a fundamental problem in biology,
-artificial life, and non-equilibrium physics. Artificial-life
-systems such as continuous cellular automata demonstrate
-that complex, life-like structures can emerge from relatively
-simple local interactions. However, the persistence of these
-structures under finite resource availability and irreversible
-dissipation remains an important question.
+physical constraints is a central problem in life,
+chemical evolution, and non-equilibrium thermodynamics. Continuous and discrete
+cellular automata provide computational models for studying how
+complex patterns arise from deliberately simple local interactions. However, how these patterns
+persist under finite resource availability and irreversible
+dissipation remains an open question.
 
-This study examines resource-constrained self-organization
-in continuous cellular automata, focusing on the relationship
-between resource availability, dissipative dynamics, and
-the persistence of organized states. By introducing finite
-resource constraints into a computational setting, this work
-aims to investigate how resource depletion influences the
-emergence and continued existence of life-like structures.
+This study aims to examine resource-constrained self-organization
+in multitudinous cellular automaton frameworks by focusing on the relationship
+between resource availability, dissipative dynamics, and the
+persistence of organized states. By introducing finite resource
+constraints, we investigate how resource depletion governs the emergence and longevity of
+organized patterns, and whether spatial
+patterns of resource accumulation and redistribution correspond
+to distinct functional roles that sustain system activity.
 \end{abstract}
 
 % ---------------------------------------------------------
@@ -53,7 +53,7 @@ emergence and continued existence of life-like structures.
 % ---------------------------------------------------------
 
 \begin{IEEEkeywords}
-Artificial Life, Continuous Cellular Automata,
+Artificial Life, Cellular Automata,
 Dissipative Systems, Non-Equilibrium Thermodynamics,
 Self-Organization, State Persistence
 \end{IEEEkeywords}
@@ -109,6 +109,12 @@ constraints in computational systems provides a way
 to investigate the relationship between resource
 availability, dissipation, and persistent organization.
 
+In addition to persistence, this study examines spatial organization in
+resource use. Regions of resource accumulation or redistribution may play
+different roles in sustaining activity. Relating these spatial patterns
+to the dynamics of the cellular pattern provides a way to investigate
+functional organization in the system.
+
 % ---------------------------------------------------------
 % 2. Proposed Framework
 % ---------------------------------------------------------
@@ -137,22 +143,15 @@ A_{t+1}(x)=
 \end{cases}
 $$
 
-The Conway baseline also contains configurations whose dynamics sustain
-repeated activity. The Gosper glider gun, for example, emits a continuing
-stream of gliders on an unbounded lattice \cite{gardner1970}.
-On a finite grid, the observed run is necessarily limited by 
-the chosen boundary conditions. This example raises a motivating 
-question for the resource-constrained study: whencontinued activity 
-has a resource cost, which structures persist, and how does resource availability 
-relate to their persistence and spatial organization?
-
-A visual impression of complexity is not sufficient to answer this
-question. Candidate evidence may include sustained activity, structural
-coherence over time, and spatial patterns in resource availability. Future
-comparisons could include unconstrained Conway runs and randomized initial
-configurations to help distinguish resource-associated organization from
-baseline dynamics and chance. The resource coupling, controls, and
-quantitative measures remain to be specified.
+The Gosper glider gun emits a continuing stream of gliders on an unbounded
+lattice \cite{gardner1970}. Under resource constraints, this pattern
+provides a case for studying how continued activity relates to the spatial
+distribution of resources. Resource-density maps across space and time
+could reveal areas of accumulation and depletion, as well as possible
+redistribution associated with glider production. Comparisons with
+unconstrained Conway runs and randomized initial configurations can help
+place such patterns in context. The resource dynamics and quantitative
+measures remain to be specified.
 
 % ---------------------------------------------------------
 % References
