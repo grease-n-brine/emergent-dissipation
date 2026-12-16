@@ -39,10 +39,9 @@ persist under finite resource availability and irreversible
 dissipation remains an open question.
 
 This study aims to examine resource-constrained self-organization
-in multitudinous cellular automaton frameworks by focusing on the relationship
-between resource availability, dissipative dynamics, and the
-persistence of organized states. By introducing finite resource
-constraints, we investigate how resource depletion governs the emergence and longevity of
+in multitudinous cellular automaton frameworks by focusing on the relationship between resource availability, dissipative dynamics, and the
+persistence of organized structures. By introducing resource
+constraints, we investigate how resource depletion and distribution governs the emergence and longevity of
 organized patterns, and whether spatial
 patterns of resource accumulation and redistribution correspond
 to distinct functional roles that sustain system activity.
@@ -68,7 +67,7 @@ Understanding how life emerges and persists is a fundamental
 problem spanning biology, physics, and complex systems.
 Beyond the biochemical mechanisms of known organisms, an
 important question concerns the general principles that
-allow organized, life-like systems to arise under different
+allow organized life-like systems to arise under different
 physical conditions. Investigating these principles may
 also contribute to understanding the possible forms of life
 beyond terrestrial biology.
@@ -86,20 +85,17 @@ functions. Lenia, introduced by Chan, demonstrates how
 these systems can produce diverse autonomous patterns
 with life-like characteristics, including organized
 morphologies, movement, and self-replication
-\cite{chan2019lenia,chan2020expanded}. Such systems
-provide a computational setting for investigating
-emergent organization independently of terrestrial
-biochemical mechanisms.
+\cite{chan2019lenia,chan2020expanded}.
 
 However, the Lenia formulation considered here does not
 explicitly model a finite, depletable resource budget
 that constrains the continued evolution of its patterns.
 This distinction motivates a related question: how does
 organized structure emerge and persist when its dynamics
-are subject to finite resource availability and
+are subject to resource availability and
 dissipative processes?
 
-This question connects artificial-life research with
+This question aims to connect artificial-life research with
 non-equilibrium thermodynamics. Biological systems
 maintain internal organization through exchanges of
 energy and matter with their surroundings, while
@@ -119,7 +115,36 @@ functional organization in the system.
 % 2. Proposed Framework
 % ---------------------------------------------------------
 
+% ---------------------------------------------------------
+% 2. Proposed Framework
+% ---------------------------------------------------------
+
 \section{Proposed Framework}
+
+To study persistence under finite budgets, we decouple the automaton into a structural dynamics layer, governing state transitions and pattern morphology, and a resource-dissipation layer, governing energy uptake, transport, and irreversible loss. Rather than replacing baseline transition rules, the resource layer gates or modulates local state updates.
+
+\subsection{Scope and the Self-Imposed Entropy Critique}
+
+A fair critique of resource-coupled cellular automata is that their dissipative rules act as self-imposed entropy: an artificial scarcity mechanism chosen by the modeler rather than a physical law derived from microscopic dynamics \cite{stepney2025}. In standard cellular automata, updates are logically irreversible yet cost-free because driving is external and implicit. Adding a dissipation account $H$ and metabolic costs does not create physical thermodynamics; instead, it introduces an algorithmic selection pressure analogous to non-equilibrium dissipation \cite{michaelian2023}.
+
+This distinction is useful when framed around emergent functional organization. If patterns simply fade in density under scarcity, resource coupling acts as a trivial filter. If persistence instead depends on spatial positioning, internal transfer, or harvesting dynamics, the constraint can reveal differentiated roles, such as foraging edges, transport paths, and core regions, that do not appear in unconstrained runs. We evaluate dynamics across three regimes:
+
+
+\begin{enumerate}
+    \item \textbf{Unconstrained Baseline:} Non-depleting resources, establishing reference pattern behavior.
+    \item \textbf{Closed Budget Decay:} A finite initial endowment with no replenishment ($i = 0$), testing longevity and how topologies spend fixed reserves.
+    \item \textbf{Open Driven Dissipation:} Localized or stochastic injection ($i > 0$) with ongoing dissipation, testing steady-state persistence near resource gradients.
+\end{enumerate}
+
+\subsection{Discrete to Continuous Regimes}
+
+Evaluating both discrete and continuous automata helps separate general resource effects from rule-specific artifacts. In discrete cellular automata, finite state sets and local neighborhood updates allow exact accounting of resource uptake, transfer, and dissipation across distinct state transitions, with Conway's Game of Life serving as an initial starting point. In continuous cellular automata, real-valued states and spatial kernel dynamics shift the focus toward smooth state evolution, allowing resource availability to modulate local growth, decay, or mass transport directly. Comparing both regimes provides a way to also test whether resource-driven organization depends on discrete state thresholds or generalizes across continuous dynamics.
+
+% ---------------------------------------------------------
+% 3. Conway's Game of Life
+% ---------------------------------------------------------
+
+\section{Conway's Game of Life}
 
 \subsection{Conway Baseline}
 
@@ -152,6 +177,102 @@ redistribution associated with glider production. Comparisons with
 unconstrained Conway runs and randomized initial configurations can help
 place such patterns in context. The resource dynamics and quantitative
 measures remain to be specified.
+
+\subsection{Local Resource Interactions}
+
+The proposed extension associates energy with both the substrate and
+active cells. Cells may draw energy from their local substrate and hold
+it while active. When a cell dies, a portion of its held energy returns
+to the substrate, while the remainder is dissipated. Active cells may
+also exchange energy with directly connected active neighbors.
+
+Energy may be introduced into selected substrate regions to examine
+how localized availability influences activity and organization. Initial
+energy distributions can be chosen at specified locations or generated
+randomly with a recorded seed. These conditions provide a way to compare
+the effects of resource placement on the evolution of cellular patterns.
+The definition of direct connectivity, exchange dynamics, energy costs,
+and the coupling to Conway updates remain to be determined.
+
+\subsubsection{State and Energy Accounting}
+
+Let $\Lambda$ be the finite two-dimensional lattice. At each site
+$x\in\Lambda$, the binary activity $A(x)$ is accompanied by substrate
+energy $E(x)\geq 0$ and cell-held energy $B(x)\geq 0$. An inactive
+site holds no cell energy, so $B(x)=0$ whenever $A(x)=0$. These energy
+variables represent quantities available to the model's dynamics.
+Their units and correspondence to physical energy remain to be defined.
+
+The energy operations are specified locally. An operation transfers an
+amount of energy between components of the current state; successive
+operations act on the state produced by the preceding operation. Thus,
+the following relations do not prescribe a complete synchronous update
+for a Conway generation.
+
+\textit{Uptake and activation:} A cell can draw energy $u$ from its
+local substrate. For $0\leq u\leq E(x)$, the transfer is
+\begin{equation}
+	E'(x)=E(x)-u,\qquad B'(x)=B(x)+u.
+\end{equation}
+Uptake is available to active cells. Activation of an inactive site can
+likewise transfer an initial amount from the substrate into the newly
+active cell; the amount and its effect on the Conway rule are not yet
+specified.
+
+\textit{Exchange:} Active cells at directly connected sites $x$ and $y$
+may transfer energy $q$ between them. For $0\leq q\leq B(x)$,
+\begin{equation}
+	B'(x)=B(x)-q,\qquad B'(y)=B(y)+q.
+\end{equation}
+Both sites must be active. Orthogonal and Moore connectivity are available
+as alternatives; the connectivity and transfer rule for the experiments
+remain open choices.
+
+\textit{Consumption and death:} An active cell may consume an amount
+$c$, where $0\leq c\leq B(x)$. The cell-held energy decreases by $c$,
+and the dissipated-energy account increases by the same amount. On death,
+the cell returns $r$ to the local substrate and its remaining energy enters
+the dissipated account. Writing $d=B(x)-r$ immediately before death,
+\begin{equation}
+	E'(x)=E(x)+r,\qquad B'(x)=0,\qquad A'(x)=0,
+\end{equation}
+where $0\leq r<B(x)$ if $B(x)>0$; when $B(x)=0$, $r=d=0$.
+Neither the consumption amount nor the returned fraction has been fixed.
+
+\textit{External input:} An injection $i\geq 0$ at site $x$ increases
+the local substrate energy by $i$. Injection sites and amounts may vary
+spatially; a recurring input schedule has not yet been defined.
+
+Let $H$ denote the cumulative dissipated-energy account and define
+the total recorded energy as
+\begin{equation}
+  \mathcal{E}=\sum_{x\in\Lambda}\bigl(E(x)+B(x)\bigr)+H.
+\end{equation}
+For each operation, let $i$, $c$, and $d$ denote the amounts injected,
+consumed, and assigned to dissipation on death, respectively. An amount
+is zero when its corresponding process does not occur. The balance is
+\begin{equation}
+  H'=H+c+d,\qquad \mathcal{E}'-\mathcal{E}=i.
+\end{equation}
+Uptake, cell exchange, and return on death redistribute energy within
+the model. The account $H$ records energy removed from the available and
+cell-held quantities. The current implementation stores this account as
+a global total rather than as a spatial heat field.
+
+The distinction between external driving, local exchange, and dissipation
+draws on the study of open systems and driven dissipative lattice models
+\cite{prigogine1977,plata2017}. Thermodynamic analyses of replication also
+relate the persistence and production of organized structures to energy
+and entropy exchanges with their surroundings \cite{england2013}. The
+present model records energy in abstract units, while physical heat,
+temperature, and entropy production require further specification.
+
+Initial substrate energy may be placed at specified sites or sampled from
+a reproducible seeded distribution. Comparing these initial conditions
+and localized injections can help identify how resource availability
+affects activity and whether connected structures develop distinctive
+patterns of energy exchange. The magnitudes, ordering, and coupling of
+these operations to cell births and survival remain to be formulated.
 
 % ---------------------------------------------------------
 % References
