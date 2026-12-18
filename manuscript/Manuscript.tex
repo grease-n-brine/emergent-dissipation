@@ -175,7 +175,21 @@ A_{t+1}(x)=
 $$
 
 The Gosper glider gun emits a continuing stream of gliders on an unbounded
-lattice \cite{gardner1970}. Under resource constraints, this pattern
+lattice. It was described in Conway's Game of Life literature by Gardner
+and subsequently presented in the collection by Berlekamp, Conway, and Guy
+\cite{gardner1970,berlekamp1982}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.72\columnwidth]{figures/gosper-glider-gun.png}
+\caption{Gosper glider gun in Conway's Game of Life. The three panels show
+the initial gun at generation 0 and emitted glider patterns at generations
+30 and 60. Black squares denote active cells
+\cite{gardner1970,berlekamp1982}.}
+\label{fig:gosper-gun}
+\end{figure}
+
+Under resource constraints, this pattern
 provides a case for studying how continued activity relates to the spatial
 distribution of resources. Resource-density maps across space and time
 could reveal areas of accumulation and depletion, as well as possible
@@ -348,12 +362,11 @@ M2 & Range-limited sharing & $\alpha,\ R,\ \lambda$ \\
 \end{tabular}
 \end{table}
 
-\subsection{Planned Experiments}
+\subsection{Experimental Plan}
 
 The experiments below compare persistence and resource use across the
 three rungs. They state the measurements and hypotheses to be tested;
 results are not yet reported.
-
 
 \textbf{Motility.} Under closed budgets, compare the survival times of
 still lifes, oscillators, gliders, and spaceships. The hypothesis is
@@ -361,37 +374,84 @@ that moving patterns outlast stationary patterns because they reach
 less-depleted substrate. This effect should be present at M0 if movement
 alone provides access to new resources.
 
-
 \textbf{Open-regime threshold.} Vary the injection rate $i$ to estimate
 the threshold between sustained activity and extinction, and test
 whether the transition has a recognizable universality class. For the
-Gosper gun, measure the minimum injection rate that sustains emission
-and the energy cost per emitted glider.
+Gosper gun shown in Fig.~\ref{fig:gosper-gun}, measure the minimum
+injection rate that sustains emission and the energy cost per emitted
+glider.
+
+\textbf{Measurements.} Each experiment will report population time series,
+survival time, total dissipated energy $H_t$, substrate distribution,
+and reserve distribution when applicable. Conservation identity
+Eq.~\ref{eq:balance} will be computed at every tick. Runs will use fixed
+random seeds and repeated initializations, with summary statistics reported
+across seeds.
+
+% ---------------------------------------------------------
+% 4. Results
+% ---------------------------------------------------------
+
+\section{Results}
+
+This section is reserved for numerical results. It will be organized after
+the implementation and parameter sweep are complete.
+
+\subsection{Closed-Budget Persistence}
+
+\textit{Placeholding section. Results on survival time, population
+persistence, and resource depletion for still lifes, oscillators, gliders,
+and spaceships will be presented here.}
+
+\subsection{Open-Regime Threshold}
+
+\textit{Placeholding section. Results on sustained activity, extinction
+thresholds, Gosper gun emission, and energy cost per emitted glider will
+be presented here.}
+
+\subsubsection{Rung Comparison and Conservation}
+
+\textit{Placeholding section. Results comparing M0, M1, and M2 will be
+presented alongside numerical conservation checks for substrate energy,
+reserve energy, and the dissipation account.}
+
+% ---------------------------------------------------------
+% 5. Discussion
+% ---------------------------------------------------------
+
+\section{Discussion}
+
+\textit{Placeholding section. Interpretation of the empirical results will
+follow here, including whether motility or reserve sharing changes survival,
+how resource gradients correspond to spatial organization, and whether
+observed threshold behavior depends on the Conway rule or generalizes across
+resource-coupled automata. Limitations of finite grids, boundary policies,
+parameter resolution, and sample size will also be discussed.}
 
 \subsection{Related Work}
 
-The model is related to existing work on resource-coupled and
-conservative automata. Conti \cite{conti2010} modified the Game of Life
-so that cells draw sustenance from the energy of a surrounding
-electromagnetic field, whereas the present formulation supplies cells
-from a diffusing local substrate and, at M1 and M2, tracks an explicit
-internal reserve. The coupling of metabolism to a spatial resource also
-draws parallel to the Sugarscape model \cite{epstein1996}, in which
-mobile agents harvest sugar, expend it through metabolism, and die when
-it is exhausted; here, cells do not move. Finally, Flow-Lenia
-\cite{plantec2025} extends Lenia \cite{chan2019lenia} with mass
-conservation, so that activity itself is conserved. In our model activity
-remains binary, and the balance applies to a separate energy variable
-together with its dissipation account.
+The proposed framework relates to resource-coupled and conservative
+automata. Conti \cite{conti2010} modified the Game of Life so that cells draw
+sustenance from an electromagnetic field, whereas the present formulation
+supplies cells from a diffusing local substrate and, at M1 and M2, tracks an
+explicit internal reserve. The coupling of metabolism to a spatial resource
+also parallels Sugarscape \cite{epstein1996}, in which mobile agents harvest
+sugar and expend it through metabolism. Unlike Sugarscape, the Conway cells
+in this study do not move independently of the structural rule. Finally,
+Flow-Lenia \cite{plantec2025} extends Lenia \cite{chan2019lenia} with mass
+conservation so that activity itself is conserved. In the present model,
+activity remains binary, and conservation applies to a separate energy
+variable together with its dissipation account.
+
+% ---------------------------------------------------------
+% 6. Conclusion
+% ---------------------------------------------------------
+
+\section{Conclusion}
 
 \vspace{10mm}
 
-
 \centering This document is a work in progress and is subject to constant change at the authors discretion. Consult the repository for the latest version
-
-% ---------------------------------------------------------
-% References
-% ---------------------------------------------------------
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}

@@ -1,5 +1,6 @@
 {
   "java.configuration.updateBuildConfiguration": "automatic",
   "java.import.maven.enabled": true,
-  "java.autobuild.enabled": true
+  "java.autobuild.enabled": true,
+  "python-envs.defaultEnvManager": "ms-python.python:venv"
 }
