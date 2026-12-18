@@ -3,8 +3,9 @@ package greasenbrine.conwayengine.structures;
 import java.util.Objects;
 
 import greasenbrine.conwayengine.rule.ConwayRule;
+import greasenbrine.shared.structures.StateSpace;
 
-public class Environment {
+public class Environment implements StateSpace<CellState> {
     private final int rows;
     private final int columns;
     private final ConwayRule rule;
@@ -20,7 +21,6 @@ public class Environment {
         if (rows <= 0 || columns <= 0) {
             throw new IllegalArgumentException("World dimensions must be positive.");
         }
-
         this.rows = rows;
         this.columns = columns;
         this.rule = Objects.requireNonNull(rule, "rule");
@@ -45,7 +45,6 @@ public class Environment {
                         : CellState.DEAD;
             }
         }
-
         CellState[][] previousGrid = grid;
         grid = nextGrid;
         nextGrid = previousGrid;
@@ -74,6 +73,7 @@ public class Environment {
 
     public int getPopulation() {
         int population = 0;
+
         for (int row = 0; row < rows; row++) {
             for (int column = 0; column < columns; column++) {
                 if (grid[row][column].isAlive()) {
@@ -96,6 +96,28 @@ public class Environment {
         return columns;
     }
 
+    @Override
+    public int getDimensions() {
+        return 2;
+    }
+
+    @Override
+    public int getExtent(int axis) {
+        return switch (axis) {
+            case 0 -> columns;
+            case 1 -> rows;
+            default -> throw new IllegalArgumentException("Axis must be 0 or 1.");
+        };
+    }
+
+    public int getWidth() {
+        return columns;
+    }
+
+    public int getHeight() {
+        return rows;
+    }
+
     private int countAliveNeighbors(int row, int column) {
         int neighbors = 0;
 
@@ -104,7 +126,6 @@ public class Environment {
                 if (rowOffset == 0 && columnOffset == 0) {
                     continue;
                 }
-
                 int neighborRow = row + rowOffset;
                 int neighborColumn = column + columnOffset;
 
@@ -115,7 +136,6 @@ public class Environment {
                 }
             }
         }
-
         return neighbors;
     }
 

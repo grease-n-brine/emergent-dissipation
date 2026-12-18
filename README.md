@@ -1,32 +1,24 @@
 # Emergent Dissipation
 
-Emergent Dissipation is a Java-based computational research project investigating how dissipative structures arise from local interactions, energy flow, and stochastic perturbation.
+Emergent Dissipation is a computational research project about how organized patterns arise and persist under local rules, finite resources, and dissipation. It draws on questions from artificial life, chemical evolution, and non-equilibrium thermodynamics, using cellular automata to investigate how spatially organized activity may develop from simple interactions.
 
-The project combines seeded stochastic simulations, stability-modulated energy leakage, Brownian motion, and selective spatial attraction. Reproducible trials and evolving structural metrics, including complexity proxies, are used to determine whether simple local rules produce persistent organization.
+The current research direction is to couple cellular activity to a separate resource environment. The central question is whether resource-constrained dynamics produce persistent patterns with spatially differentiated resource use, such as regions of accumulation or redistribution associated with continued activity. These roles are hypotheses to investigate, not assumed properties of the system.
 
-## Research Focus
+## Current Research Line
 
-- Dissipative-structure formation under non-equilibrium energy dynamics.
-- Self-assembly from minimal local update rules.
-- Instrumentation for detection, scoring, and comparison of emergent organization.
-- Seeded reproducibility for controlled experiment replay.
+Version 4 begins with Conway's Game of Life as a discrete baseline. The Conway rule and grid environment are in place; the resource-coupled model remains under development.
+
+The Gosper glider gun provides a potential test pattern for studying sustained activity and spatial resource dynamics. Resource maps could show accumulation and depletion; time-resolved transfer records would help examine redistribution. Later work may compare the discrete model with continuous cellular automata such as Lenia, whose resource coupling has not yet been specified.
+
+See [v4/conwayengine/README.md](v4/conwayengine/README.md) for the Conway scaffold. The manuscript draft is in [manuscript/Manuscript.tex](manuscript/Manuscript.tex).
 
 ## Repository Layout
 
-- `shared/`: version-agnostic contracts and common data structures.
-- `v1/`: first simulation line focused on stability-energy conversion and cluster dynamics.
-- `v2/`: second simulation line for ordered local rules on a two-state lattice.
-- `v3/`: classical cellular automata (Life, elementary rules, Brian's Brain) as reference systems.
+- `shared/`: version-independent structures and interfaces.
+- `v1/`: an earlier continuous node model, currently paused.
+- `v2/`: deterministic ordered local rules on a two-state lattice.
+- `v3/`: classical cellular automata used as reference systems.
+- `v4/conwayengine/`: Conway baseline scaffold for the resource-constrained research line.
+- `manuscript/`: manuscript draft and bibliography for the resource-constrained cellular-automata study.
 
-## Methodological Direction
-
-The long-term direction is an iterative loop:
-
-1. Define local mechanisms and constraints.
-2. Run seeded stochastic trials across parameter sweeps.
-3. Measure organization with explicit structural proxies.
-4. Refine both dynamics and instruments based on observed failure modes.
-
-This framing keeps my work centered on scientific discovery of dissipative structures and on the quality of the instruments used to detect them.
-
-
+The versions represent successive research explorations, not components of a single simulation. The root `pom.xml` builds the Java modules with Maven; from the repository root, `mvn test` runs the test suite.

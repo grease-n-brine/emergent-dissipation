@@ -8,6 +8,8 @@ Emergent Dissipation is a Java 17 Maven multi-module project that studies whethe
 - `v1/dissipative/`: continuous node model (paused).
 - `v2/staterule/`: agents with ordered local rules on a two-state lattice.
 - `v3/life/`, `v3/elementary/`, `v3/briansbrain/`: classical cellular automata.
+- `v4/conwayengine/`: Conway Engine reference implementation for v4.
+- `manuscript/`: Manuscript for the resource-bounded continuous cellular automata research project.
 - `EMERGENT_DISSIPATION_TEXTBOOK.tex`: research notes.
 - `brainstorm/`: local scratch space, ignored by git.
 

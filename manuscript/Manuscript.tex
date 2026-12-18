@@ -1,0 +1,202 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+% ---------------------------------------------------------
+% Title and Author
+% ---------------------------------------------------------
+
+\title{Emergent Self-Organization Under Resource Bounds:
+State Persistence in Dissipative Cellular Automata}
+
+\author{
+\IEEEauthorblockN{Zawad Atif}
+\IEEEauthorblockA{
+\textit{Faculty of Computer Science} \\
+\textit{Dalhousie University}\\
+Halifax, NS, Canada
+}
+}
+
+\begin{document}
+
+\maketitle
+
+% ---------------------------------------------------------
+% Abstract
+% ---------------------------------------------------------
+
+\begin{abstract}
+Understanding how organized states emerge and persist under
+physical constraints is a central problem in life,
+chemical evolution, and non-equilibrium thermodynamics. Continuous and discrete
+cellular automata provide computational models for studying how
+complex patterns arise from deliberately simple local interactions. However, how these patterns
+persist under finite resource availability and irreversible
+dissipation remains an open question.
+
+This study aims to examine resource-constrained self-organization
+in multitudinous cellular automaton frameworks by focusing on the relationship between resource availability, dissipative dynamics, and the
+persistence of organized structures. By introducing resource
+constraints, we investigate how resource depletion and distribution governs the emergence and longevity of
+organized patterns, and whether spatial
+patterns of resource accumulation and redistribution correspond
+to distinct functional roles that sustain system activity.
+\end{abstract}
+
+% ---------------------------------------------------------
+% Keywords
+% ---------------------------------------------------------
+
+\begin{IEEEkeywords}
+Artificial Life, Cellular Automata,
+Dissipative Systems, Non-Equilibrium Thermodynamics,
+Self-Organization, State Persistence
+\end{IEEEkeywords}
+
+% ---------------------------------------------------------
+% 1. Introduction
+% ---------------------------------------------------------
+
+\section{Introduction}
+
+Understanding how life emerges and persists is a fundamental
+problem spanning biology, physics, and complex systems.
+Beyond the biochemical mechanisms of known organisms, an
+important question concerns the general principles that
+allow organized life-like systems to arise under different
+physical conditions. Investigating these principles may
+also contribute to understanding the possible forms of life
+beyond terrestrial biology.
+
+Artificial life (ALife) explores these questions by
+constructing computational and mathematical systems that
+exhibit properties associated with living organization.
+Cellular automata are one such approach, demonstrating how
+complex global behavior can emerge from simple local
+interaction rules \cite{langton1989,vonneumann1966,wolfram2002}.
+
+Continuous cellular automata extend this concept through
+continuous-valued states and generalized interaction
+functions. Lenia, introduced by Chan, demonstrates how
+these systems can produce diverse autonomous patterns
+with life-like characteristics, including organized
+morphologies, movement, and self-replication
+\cite{chan2019lenia,chan2020expanded}.
+
+However, the Lenia formulation considered here does not
+explicitly model a finite, depletable resource budget
+that constrains the continued evolution of its patterns.
+This distinction motivates a related question: how does
+organized structure emerge and persist when its dynamics
+are subject to resource availability and
+dissipative processes?
+
+This question aims to connect artificial-life research with
+non-equilibrium thermodynamics. Biological systems
+maintain internal organization through exchanges of
+energy and matter with their surroundings, while
+operating under thermodynamic constraints
+\cite{schrodinger1944,prigogine1977}. Studying these
+constraints in computational systems provides a way
+to investigate the relationship between resource
+availability, dissipation, and persistent organization.
+
+In addition to persistence, this study examines spatial organization in
+resource use. Regions of resource accumulation or redistribution may play
+different roles in sustaining activity. Relating these spatial patterns
+to the dynamics of the cellular pattern provides a way to investigate
+functional organization in the system.
+
+% ---------------------------------------------------------
+% 2. Proposed Framework
+% ---------------------------------------------------------
+
+% ---------------------------------------------------------
+% 2. Proposed Framework
+% ---------------------------------------------------------
+
+\section{Proposed Framework}
+
+To study persistence under finite budgets, we decouple the automaton into a structural dynamics layer, governing state transitions and pattern morphology, and a resource-dissipation layer, governing energy uptake, transport, and irreversible loss. Rather than replacing baseline transition rules, the resource layer gates or modulates local state updates.
+
+\subsection{Scope and the Self-Imposed Entropy Critique}
+
+A fair critique of resource-coupled cellular automata is that their dissipative rules act as self-imposed entropy: an artificial scarcity mechanism chosen by the modeler rather than a physical law derived from microscopic dynamics \cite{stepney2025}. In standard cellular automata, updates are logically irreversible yet cost-free because driving is external and implicit. Adding a dissipation account $H$ and metabolic costs does not create physical thermodynamics; instead, it introduces an algorithmic selection pressure analogous to non-equilibrium dissipation \cite{michaelian2023}.
+
+This distinction is useful when framed around emergent functional organization. If patterns simply fade in density under scarcity, resource coupling acts as a trivial filter. If persistence instead depends on spatial positioning, internal transfer, or harvesting dynamics, the constraint can reveal differentiated roles, such as foraging edges, transport paths, and core regions, that do not appear in unconstrained runs. We evaluate dynamics across three regimes:
+
+
+\begin{enumerate}
+    \item \textbf{Unconstrained Baseline:} Non-depleting resources, establishing reference pattern behavior.
+    \item \textbf{Closed Budget Decay:} A finite initial endowment with no replenishment ($i = 0$), testing longevity and how topologies spend fixed reserves.
+    \item \textbf{Open Driven Dissipation:} Localized or stochastic injection ($i > 0$) with ongoing dissipation, testing steady-state persistence near resource gradients.
+\end{enumerate}
+
+\subsection{Discrete to Continuous Regimes}
+
+Evaluating both discrete and continuous automata helps separate general resource effects from rule-specific artifacts. In discrete cellular automata, finite state sets and local neighborhood updates allow exact accounting of resource uptake, transfer, and dissipation across distinct state transitions, with Conway's Game of Life serving as an initial starting point. In continuous cellular automata, real-valued states and spatial kernel dynamics shift the focus toward smooth state evolution, allowing resource availability to modulate local growth, decay, or mass transport directly. Comparing both regimes provides a way to also test whether resource-driven organization depends on discrete state thresholds or generalizes across continuous dynamics.
+
+% ---------------------------------------------------------
+% 3. Conway's Game of Life
+% ---------------------------------------------------------
+
+\section{Conway's Game of Life}
+
+\subsection{Conway Baseline}
+
+The initial model is Conway's Game of Life \cite{gardner1970} on a finite two-dimensional
+grid. Each cell $x$ has activity
+
+$$
+A_t(x)\in\lbrace0,1\rbrace,
+$$
+
+where $1$ denotes an active cell and $0$ denotes an inactive cell.
+Let $n_t(x)$ denote the number of active cells in the Moore neighborhood
+of $x$, excluding $x$ itself. The Conway update is
+
+$$
+A_{t+1}(x)=
+\begin{cases}
+1 & \text{if }n_t(x)=3,\\
+1 & \text{if }A_t(x)=1\text{ and }n_t(x)=2\text{ or }n_t(x)=3,\\
+0 & \text{otherwise}.
+\end{cases}
+$$
+
+The Gosper glider gun emits a continuing stream of gliders on an unbounded
+lattice \cite{gardner1970}. Under resource constraints, this pattern
+provides a case for studying how continued activity relates to the spatial
+distribution of resources. Resource-density maps across space and time
+could reveal areas of accumulation and depletion, as well as possible
+redistribution associated with glider production. Comparisons with
+unconstrained Conway runs and randomized initial configurations can help
+place such patterns in context. The simulation uses a finite grid with
+fixed dead boundaries; the effect of those boundaries on gliders must be
+considered when interpreting a run.
+
+\subsection{Local Resource Interactions}
+
+Let $\Lambda$ be the finite two-dimensional lattice. At each site
+$x\in\Lambda$, binary activity $A(x)$ is accompanied by substrate energy
+$E(x)\geq 0$ and cell-held energy $B(x)\geq 0$, with $B(x)=0$ when
+$A(x)=0$. Energy can be supplied at selected sites or distributed across
+the substrate through specified or seeded initial conditions.
+
+An active cell can draw energy $u$ from its local substrate. A gain
+parameter controls the efficiency of energy uptake, providing a way to
+examine how access to resources affects the persistence of cellular
+patterns. The precise gain relation remains to be defined.
+
+% ---------------------------------------------------------
+% References
+% ---------------------------------------------------------
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}
