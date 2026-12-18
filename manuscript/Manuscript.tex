@@ -9,8 +9,7 @@
 % Title and Author
 % ---------------------------------------------------------
 
-\title{Emergent Self-Organization Under Resource Bounds:
-State Persistence in Dissipative Cellular Automata}
+\title{Emergent Self-Organization Under Resource Bounds: A Comparative Study of State Persistence in Dissipative Cellular Automata}
 
 \author{
 \IEEEauthorblockN{Zawad Atif}
@@ -34,14 +33,14 @@ Understanding how organized states emerge and persist under
 physical constraints is a central problem in life,
 chemical evolution, and non-equilibrium thermodynamics. Continuous and discrete
 cellular automata provide computational models for studying how
-complex patterns arise from deliberately simple local interactions. However, how these patterns
-persist under finite resource availability and irreversible
-dissipation remains an open question.
+complex patterns arise from deliberately simple local interactions.
+However, how these patterns persist under finite resource availability
+and irreversible dissipation remains an open question.
 
 This study aims to examine resource-constrained self-organization
 in multitudinous cellular automaton frameworks by focusing on the relationship between resource availability, dissipative dynamics, and the
 persistence of organized structures. By introducing resource
-constraints, we investigate how resource depletion and distribution governs the emergence and longevity of
+constraints, we aim to investigate how resource depletion and distribution governs the emergence and longevity of
 organized patterns, and whether spatial
 patterns of resource accumulation and redistribution correspond
 to distinct functional roles that sustain system activity.
@@ -115,10 +114,6 @@ functional organization in the system.
 % 2. Proposed Framework
 % ---------------------------------------------------------
 
-% ---------------------------------------------------------
-% 2. Proposed Framework
-% ---------------------------------------------------------
-
 \section{Proposed Framework}
 
 To study persistence under finite budgets, we decouple the automaton into a structural dynamics layer, governing state transitions and pattern morphology, and a resource-dissipation layer, governing energy uptake, transport, and irreversible loss. Rather than replacing baseline transition rules, the resource layer gates or modulates local state updates.
@@ -129,12 +124,23 @@ A fair critique of resource-coupled cellular automata is that their dissipative 
 
 This distinction is useful when framed around emergent functional organization. If patterns simply fade in density under scarcity, resource coupling acts as a trivial filter. If persistence instead depends on spatial positioning, internal transfer, or harvesting dynamics, the constraint can reveal differentiated roles, such as foraging edges, transport paths, and core regions, that do not appear in unconstrained runs. We evaluate dynamics across three regimes:
 
-
 \begin{enumerate}
     \item \textbf{Unconstrained Baseline:} Non-depleting resources, establishing reference pattern behavior.
     \item \textbf{Closed Budget Decay:} A finite initial endowment with no replenishment ($i = 0$), testing longevity and how topologies spend fixed reserves.
     \item \textbf{Open Driven Dissipation:} Localized or stochastic injection ($i > 0$) with ongoing dissipation, testing steady-state persistence near resource gradients.
 \end{enumerate}
+
+\subsection{A Ladder of Nested Models}
+
+Rather than commit to a single energy-transfer mechanism, we build the resource layer as a ladder in which each iteration adds exactly one mechanism to the previous one. The iterations are:
+
+\begin{enumerate}
+    \item \textbf{M0, diffusing substrate:} energy lives only on the substrate, diffuses locally, and active cells pay their metabolic cost directly from the substrate at their own site. There is no cell-held reserve.
+    \item \textbf{M1, reserve:} cells draw substrate energy into an internal reserve and can ride out local scarcity until the reserve is exhausted. No energy is shared between cells.
+    \item \textbf{M2, range-limited sharing:} participating cells additionally exchange reserve energy within a transport radius, so that cluster geometry can affect survival.
+\end{enumerate}
+
+All rungs share the same Conway structural layer, the same substrate diffusion, and the same dissipation account, and all satisfy an exact conservation identity.
 
 \subsection{Discrete to Continuous Regimes}
 
@@ -148,7 +154,7 @@ Evaluating both discrete and continuous automata helps separate general resource
 
 \subsection{Conway Baseline}
 
-The initial model is Conway's Game of Life \cite{gardner1970} on a finite two-dimensional
+The initial model is Conway's Game of Life \cite{gardner1970} on a two-dimensional
 grid. Each cell $x$ has activity
 
 $$
@@ -175,22 +181,206 @@ distribution of resources. Resource-density maps across space and time
 could reveal areas of accumulation and depletion, as well as possible
 redistribution associated with glider production. Comparisons with
 unconstrained Conway runs and randomized initial configurations can help
-place such patterns in context. The simulation uses a finite grid with
-fixed dead boundaries; the effect of those boundaries on gliders must be
-considered when interpreting a run.
+place such patterns in context.
 
-\subsection{Local Resource Interactions}
+\subsection{Common Resource Layer}
 
-Let $\Lambda$ be the finite two-dimensional lattice. At each site
-$x\in\Lambda$, binary activity $A(x)$ is accompanied by substrate energy
-$E(x)\geq 0$ and cell-held energy $B(x)\geq 0$, with $B(x)=0$ when
-$A(x)=0$. Energy can be supplied at selected sites or distributed across
-the substrate through specified or seeded initial conditions.
+Let $\Lambda$ be an unbounded two-dimensional lattice. At each site
+$x\in\Lambda$, binary activity $A_t(x)\in\{0,1\}$ is accompanied by
+substrate energy $E_t(x)\geq 0$. Energy can be supplied at selected sites
+or distributed across the substrate through specified or seeded initial
+conditions, with optional external influx $i_t(x)\geq 0$, where
+$i_t(x)=0$ in the closed-budget regime. A global dissipation account
+$H_t\geq 0$ accumulates all irreversibly lost energy. Rungs M1 and M2
+additionally give each site a cell-held reserve $B_t(x)\geq 0$, with
+$B_t(x)=0$ whenever $A_t(x)=0$.
 
-An active cell can draw energy $u$ from its local substrate. A gain
-parameter controls the efficiency of energy uptake, providing a way to
-examine how access to resources affects the persistence of cellular
-patterns. The precise gain relation remains to be defined.
+Let $\widehat{A}_{t+1}(x)$ be the Conway update computed from $A_t$, and
+let $P_t(x)=1$ when $A_t(x)=1$ or $\widehat{A}_{t+1}(x)=1$. Thus $P_t$
+includes existing cells and candidate births. Let $c>0$ be the baseline
+maintenance cost and $\gamma\geq 1$ the birth gain factor. The energy
+threshold at a site is
+\begin{equation}
+    \theta_t(x)=c\,\bigl[A_t(x)+\gamma\,(1-A_t(x))\bigr],
+    \label{eq:threshold}
+\end{equation}
+so an existing cell must exceed $c$ and a candidate birth must exceed
+$\gamma c$. When $\gamma=1$, birth and maintenance use the same
+threshold; $\gamma>1$ makes establishing a new cell costlier than
+maintaining one.
+
+Every rung begins each tick with the same substrate step: local diffusion
+over the Moore neighborhood $\mathcal{N}(x)$ with coefficient
+$\kappa\in[0,1/8]$,
+\begin{equation}
+    \tilde{E}_t(x)=E_t(x)+\kappa\sum_{y\in\mathcal{N}(x)}
+        \bigl(E_t(y)-E_t(x)\bigr).
+    \label{eq:diffusion}
+\end{equation}
+The exchange is symmetric, so $\sum_x\tilde{E}_t(x)=\sum_x E_t(x)$, and the
+bound $8\kappa\leq 1$ keeps $\tilde{E}_t(x)\geq 0$. Setting $\kappa=0$
+recovers a static substrate.
+
+\subsection{M0: Diffusing Substrate, Zero Reserve}
+
+In M0, cells have no internal reserve. A site remains active only when
+its post-diffusion substrate energy exceeds the applicable threshold.
+Each surviving cell then pays $c$ from the substrate at that site. The
+activity gate is
+\begin{equation}
+    S_t(x)=\widehat{A}_{t+1}(x)\,
+    \mathbf{1}\bigl\{\tilde{E}_t(x)>\theta_t(x)\bigr\},
+    \label{eq:m0gate}
+\end{equation}
+and the updates are
+\begin{align}
+    A_{t+1}(x) &= S_t(x), \\
+    E_{t+1}(x) &= \tilde{E}_t(x)-c\,S_t(x)+i_t(x), \\
+    H_{t+1} &= H_t+c\sum_{x\in\Lambda}S_t(x).
+\end{align}
+The resource parameters in M0 are $c$, $\kappa$, $\gamma$, and $i$.
+Because there is no internal reserve, a cell cannot persist through a
+tick in which its local substrate fails to meet the threshold. This
+model isolates the effect of local depletion on movement: stationary
+patterns continue to draw on the same sites, while moving patterns may
+encounter less-depleted substrate.
+
+\subsection{M1: Cell-Held Reserve}
+
+In M1, active cells and candidate births draw from the diffused substrate
+to fill an internal reserve $B_t(x)$:
+\begin{align}
+    u_t(x) &= P_t(x)\,\min\bigl\{g\,\tilde{E}_t(x),\;
+              \max\{0, B_{\max}-B_t(x)\}\bigr\}, \\
+    V_t(x) &= B_t(x)+u_t(x),
+\end{align}
+where $g\in[0,1]$ is the substrate-uptake gain and $B_{\max}=\infty$
+recovers the uncapped case. The reserve allows a cell to remain active
+through temporary local substrate scarcity, provided that it remains
+above its threshold. The activity gate is
+\begin{equation}
+    S_t(x)=\widehat{A}_{t+1}(x)\,
+    \mathbf{1}\bigl\{Q_t(x)>\theta_t(x)\bigr\},
+    \label{eq:gate}
+\end{equation}
+with $Q_t(x)=V_t(x)$ at M1 (no sharing). Let $D_t(x)=P_t(x)-S_t(x)$ denote
+sites that die or fail to be born, and let $\rho\in[0,1)$ be the fraction
+of a dying site's reserve that is returned to the substrate. The updates
+are
+\begin{align}
+    A_{t+1}(x) &= S_t(x), \\
+    B_{t+1}(x) &= S_t(x)\,\bigl[Q_t(x)-c\bigr], \\
+    E_{t+1}(x) &= \tilde{E}_t(x)-u_t(x)+i_t(x)
+        +\rho\,D_t(x)\,Q_t(x), \\
+    H_{t+1} &= H_t + \sum_{x\in\Lambda}
+        \bigl[c\,S_t(x)+(1-\rho)\,D_t(x)\,Q_t(x)\bigr].
+\end{align}
+Relative to M0, M1 adds the uptake gain $g$, reserve cap $B_{\max}$, and
+return fraction $\rho$.
+
+\subsection{M2: Range-Limited Energy Sharing}
+
+In M2, participating sites exchange reserve energy before the activity
+gate is evaluated. Construct a graph over sites with
+$P_t(x)=1$, connecting two sites when they are Moore neighbors. Let
+$d_t(x,y)$ be the length of the shortest path between $x$ and $y$ in this
+graph, with $d_t(x,y)=\infty$ if they lie in different components. Define a
+symmetric kernel with transport radius $R$ and length scale $\lambda$,
+\begin{equation}
+    w_t(x,y)=\exp\!\bigl(-d_t(x,y)/\lambda\bigr)\,
+    \mathbf{1}\{0<d_t(x,y)\leq R\},
+    \label{eq:kernel}
+\end{equation}
+and the total weight $W_t(x)=\sum_{y}w_t(x,y)$. For nonparticipating sites
+set $Q_t(x)=0$. The equilibrated reserve is
+\begin{equation}
+    Q_t(x)=V_t(x)+\alpha\sum_{y}w_t(x,y)\bigl(V_t(y)-V_t(x)\bigr),
+    \label{eq:equil}
+\end{equation}
+with $\alpha\in[0,1]$ and the stability condition $\alpha\,W_t(x)\leq 1$
+for all $x$. This keeps $Q_t(x)\geq 0$, because
+$Q_t(x)=(1-\alpha W_t(x))V_t(x)+\alpha\sum_y w_t(x,y)V_t(y)$. Since
+$w_t(x,y)=w_t(y,x)$, the flux from $y$ to $x$ cancels the flux from $x$
+to $y$, so $\sum_x Q_t(x)=\sum_x V_t(x)$ and sharing neither creates nor
+destroys energy. The gate, reserve, substrate and dissipation updates are
+those of M1 with this $Q_t$.
+
+When $\alpha=0$, M2 reduces to M1. When $R=1$ and
+$\lambda\to\infty$, exchange is restricted to Moore-neighbor pairs, so
+energy can move at most one graph edge per tick. If $R$ is at least the
+cluster diameter and weights are uniform,
+$w_t(x,y)=1/|\mathcal{C}_t(x)|$ within a component
+$\mathcal{C}_t(x)$, the update reduces to
+$Q_t(x)=(1-\alpha)V_t(x)+\alpha\,\overline{V}_t(\mathcal{C}_t(x))$, where
+$\overline{V}_t$ is the component mean. In this limit, reserve energy
+is shared across the entire connected component in one tick. At
+intermediate values of $R$ and $\lambda$, exchange is restricted by graph
+distance and weighted by path length. Accordingly, claims about internal
+transport pathways apply to finite $R$, where cluster geometry constrains
+energy transfer.
+
+\subsection{Conservation and Conway Recovery}
+
+All three rungs satisfy a global energy balance. For M1 and M2, it is
+\begin{equation}
+    \sum_{x \in \Lambda} \bigl[E_{t+1}(x) + B_{t+1}(x)\bigr] + H_{t+1}
+    = \sum_{x \in \Lambda} \bigl[E_t(x) + B_t(x) + i_t(x)\bigr] + H_t,
+    \label{eq:balance}
+\end{equation}
+At M0, the same identity holds with $B\equiv 0$. Under a closed budget,
+the sum of substrate, internal, and dissipated energy is constant. This
+balance can be checked directly in simulations. If every site that the
+Conway update would keep active or activate exceeds its corresponding
+threshold, the resource gate leaves the Conway update unchanged.
+
+\begin{table}[t]
+\centering
+\caption{Mechanisms and parameters added at each rung.}
+\label{tab:ladder}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Rung & Added mechanism & New parameters \\
+\midrule
+M0 & Substrate diffusion, local cost & $c,\ \kappa,\ \gamma,\ i$ \\
+M1 & Internal reserve and uptake & $g,\ B_{\max},\ \rho$ \\
+M2 & Range-limited sharing & $\alpha,\ R,\ \lambda$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Planned Experiments}
+
+The experiments below compare persistence and resource use across the
+three rungs. They state the measurements and hypotheses to be tested;
+results are not yet reported.
+
+\textbf{Motility.} Under closed budgets, compare the survival times of
+still lifes, oscillators, gliders, and spaceships. The hypothesis is
+that moving patterns outlast stationary patterns because they reach
+less-depleted substrate. This effect should be present at M0 if movement
+alone provides access to new resources.
+
+\textbf{Open-regime threshold.} Vary the injection rate $i$ to estimate
+the threshold between sustained activity and extinction, and test
+whether the transition has a recognizable universality class. For the
+Gosper gun, measure the minimum injection rate that sustains emission
+and the energy cost per emitted glider.
+
+\subsection{Related Work}
+
+The model is related to existing work on resource-coupled and
+conservative automata. Conti \cite{conti2010} modified the Game of Life
+so that cells draw sustenance from the energy of a surrounding
+electromagnetic field, whereas the present formulation supplies cells
+from a diffusing local substrate and, at M1 and M2, tracks an explicit
+internal reserve. The coupling of metabolism to a spatial resource also
+draws parallel to the Sugarscape model \cite{epstein1996}, in which
+mobile agents harvest sugar, expend it through metabolism, and die when
+it is exhausted; here, cells do not move. Finally, Flow-Lenia
+\cite{plantec2025} extends Lenia \cite{chan2019lenia} with mass
+conservation, so that activity itself is conserved. In our model activity
+remains binary, and the balance applies to a separate energy variable
+together with its dissipation account.
 
 % ---------------------------------------------------------
 % References
