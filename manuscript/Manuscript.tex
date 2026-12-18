@@ -64,13 +64,11 @@ Self-Organization, State Persistence
 \section{Introduction}
 
 Understanding how life emerges and persists is a fundamental
-problem spanning biology, physics, and complex systems.
+problem spanning biology, physics, and complex systems chemistry.
 Beyond the biochemical mechanisms of known organisms, an
 important question concerns the general principles that
 allow organized life-like systems to arise under different
-physical conditions. Investigating these principles may
-also contribute to understanding the possible forms of life
-beyond terrestrial biology.
+physical conditions. 
 
 Artificial life (ALife) explores these questions by
 constructing computational and mathematical systems that
@@ -117,40 +115,71 @@ functional organization in the system.
 
 \section{Proposed Framework}
 
-To study persistence under finite budgets, we decouple the automaton into a structural dynamics layer, governing state transitions and pattern morphology, and a resource-dissipation layer, governing energy uptake, transport, and irreversible loss. Rather than replacing baseline transition rules, the resource layer gates or modulates local state updates.
+To study persistence under finite budgets, we decouple the automaton into 
+a structural dynamics layer, governing rule-based state transitions, 
+and a resource-dissipation layer, governing birthday, uptake, diffusion, and irreversible 
+loss. Rather than replacing baseline transition rules, the resource layer gates or 
+modulates local state updates.
 
 \subsection{Scope and the Self-Imposed Entropy Critique}
 
-A fair critique of resource-coupled cellular automata is that their dissipative rules act as self-imposed entropy: an artificial scarcity mechanism chosen by the modeler rather than a physical law derived from microscopic dynamics \cite{stepney2025}. In standard cellular automata, updates are logically irreversible yet cost-free because driving is external and implicit. Adding a dissipation account $H$ and metabolic costs does not create physical thermodynamics; instead, it introduces an algorithmic selection pressure analogous to non-equilibrium dissipation \cite{michaelian2023}.
+A fair critique of resource-coupled cellular automata is that their dissipative 
+rules act as self-imposed entropy: an artificial scarcity mechanism chosen by 
+the modeler rather than a physical law derived from microscopic dynamics 
+\cite{stepney2025}. In standard cellular automata, updates are logically 
+irreversible yet cost-free because driving is external and implicit. Adding a 
+dissipation account $H$ and metabolic costs does not create physical thermodynamics; 
+instead, it introduces an algorithmic selection pressure analogous to non-equilibrium 
+dissipation \cite{michaelian2023}.
 
-This distinction is useful when framed around emergent functional organization. If patterns simply fade in density under scarcity, resource coupling acts as a trivial filter. If persistence instead depends on spatial positioning, internal transfer, or harvesting dynamics, the constraint can reveal differentiated roles, such as foraging edges, transport paths, and core regions, that do not appear in unconstrained runs. The study uses three separate resource regimes.
+This distinction is useful when framed around emergent functional organization. 
+If patterns simply fade in density under scarcity, resource coupling acts as a trivial 
+filter. If persistence instead depends on spatial positioning, internal transfer, or 
+harvesting dynamics, the constraint can reveal differentiated roles, such as foraging edges, 
+transport paths, and core regions, that do not appear in unconstrained runs. The study uses 
+three separate resource regimes.
 
 \subsection{Unconstrained Baseline}
 
-The unconstrained baseline applies the original Conway rule without a resource field or resource gate. It provides the reference behavior for the resource-constrained runs.
+The unconstrained baseline applies the original Conway rule without a resource field 
+or resource gate. It provides the reference behavior for the resource-constrained runs.
 
 \subsection{Closed-Budget Decay}
 
-The closed-budget regime gives the substrate a finite initial endowment and sets external influx to zero, $i_t(x)=0$ for every site and tick. No additional energy enters the system. This regime tests longevity, pattern topology, and the way fixed reserves are consumed before extinction.
+The closed-budget regime gives the substrate a finite initial endowment and sets 
+external influx to zero, $i_t(x)=0$ for every site and tick. No additional energy enters 
+the system.
 
 \subsection{Open-Driven Dissipation}
 
-The open-driven regime adds localized or stochastic external injection $i_t(x)>0$ while retaining ongoing dissipation. Injection tests whether sustained activity can approach a steady state near resource gradients and whether continued emission can be supported by a supply threshold.
+The open-driven regime adds localized, stochastic and seeded external injection $i_t(x)>0$ 
+while retaining ongoing dissipation. Injection tests whether sustained activity can 
+approach a steady state near resource gradients and whether continued emission can 
+be supported or influenced by a supply threshold.
 
-\subsection{A Ladder of Nested Models}
+\subsection{A Ladder of Nested Energy Models}
 
-Rather than commit to a single energy-transfer mechanism, we build the resource layer as a ladder in which each iteration adds exactly one mechanism to the previous one. The iterations are:
+Rather than commit to a single energy-transfer mechanism, we build the resource layer 
+as a ladder in which each iteration adds exactly one mechanism to the previous one. 
+The iterations are:
 
 \begin{enumerate}
     \item \textbf{M0, diffusing substrate:} energy lives only on the substrate, diffuses locally, and active cells pay their metabolic cost directly from the substrate at their own site. There is no cell-held reserve.
     \item \textbf{M1, reserve:} cells draw substrate energy into an internal reserve and can ride out local scarcity until the reserve is exhausted.
 \end{enumerate}
 
-Both rungs share the same Conway structural layer, the same substrate diffusion, and the same dissipation account, and both satisfy an exact conservation identity.
+Both rungs share the same Conway structural layer, the same substrate diffusion, 
+and the same dissipation account, and both satisfy an exact conservation identity.
 
 \subsection{Discrete to Continuous Regimes}
 
-Evaluating both discrete and continuous automata helps separate general resource effects from rule-specific artifacts. In discrete cellular automata, finite state sets and local neighborhood updates allow exact accounting of resource uptake, transfer, and dissipation across distinct state transitions, with Conway's Game of Life serving as an initial starting point. In continuous cellular automata, real-valued states and spatial kernel dynamics shift the focus toward smooth state evolution, allowing resource availability to modulate local growth, decay, or mass transport directly. Comparing both regimes provides a way to test whether resource-driven organization depends on discrete state thresholds or generalizes across continuous dynamics.
+Evaluating both discrete and continuous automata helps separate general resource 
+effects from rule-specific artifacts. In discrete cellular automata, finite state 
+sets and local neighborhood updates allow exact accounting of resource uptake, transfer, 
+and dissipation across distinct state transitions, with Conway's Game of Life serving as 
+an initial starting point. In continuous cellular automata, real-valued states and spatial 
+kernel dynamics shift the focus toward smooth state evolution, allowing resource availability 
+to modulate local growth, decay, or mass transport directly.
 
 % ---------------------------------------------------------
 % 3. Conway's Game of Life
@@ -160,7 +189,8 @@ Evaluating both discrete and continuous automata helps separate general resource
 
 \subsection{Conway Baseline}
 
-The initial model is Conway's Game of Life \cite{gardner1970} on a two-dimensional grid. Each cell $x$ has activity
+The initial model is Conway's Game of Life \cite{gardner1970} on a two-dimensional grid. 
+Each cell $x$ has activity
 
 $$
 A_t(x)\in\lbrace0,1\rbrace,
