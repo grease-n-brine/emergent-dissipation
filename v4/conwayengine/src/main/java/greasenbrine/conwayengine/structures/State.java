@@ -1,12 +1,22 @@
 package greasenbrine.conwayengine.structures;
 
-public record State(CellState cellState, double substrateEnergy) {
+import java.util.Objects;
+
+import greasenbrine.shared.structures.Entity;
+
+public record State(CellState cellState, double substrateEnergy) implements Entity {
     public State {
-        if (substrateEnergy < 0) {
-            throw new IllegalArgumentException("substrateEnergy must be non-negative");
+        Objects.requireNonNull(cellState, "cellState");
+        if (!Double.isFinite(substrateEnergy) || substrateEnergy < 0.0) {
+            throw new IllegalArgumentException("substrateEnergy must be finite and non-negative");
         }
-        if (cellState == null) {
-            throw new IllegalArgumentException("cellState must not be null");
-        }
+    }
+
+    public CellState getCellState() {
+        return cellState;
+    }
+
+    public double getSubstrateEnergy() {
+        return substrateEnergy;
     }
 }
