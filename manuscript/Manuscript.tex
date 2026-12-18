@@ -4,6 +4,7 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{hyperref}
+\usepackage{float}
 
 % ---------------------------------------------------------
 % Title and Author
@@ -179,15 +180,16 @@ lattice. It was described in Conway's Game of Life literature by Gardner
 and subsequently presented in the collection by Berlekamp, Conway, and Guy
 \cite{gardner1970,berlekamp1982}.
 
-\begin{figure}[t]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.72\columnwidth]{figures/gosper-glider-gun.png}
-\caption{Gosper glider gun in Conway's Game of Life. The three panels show
+\caption{Gosper glider gun in Conway's Game of Life. The three sequential panels show
 the initial gun at generation 0 and emitted glider patterns at generations
-30 and 60. Black squares denote active cells
+30 and 60. Black squares denote alive cells
 \cite{gardner1970,berlekamp1982}.}
 \label{fig:gosper-gun}
 \end{figure}
+
 
 Under resource constraints, this pattern
 provides a case for studying how continued activity relates to the spatial
