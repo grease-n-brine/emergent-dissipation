@@ -123,13 +123,19 @@ To study persistence under finite budgets, we decouple the automaton into a stru
 
 A fair critique of resource-coupled cellular automata is that their dissipative rules act as self-imposed entropy: an artificial scarcity mechanism chosen by the modeler rather than a physical law derived from microscopic dynamics \cite{stepney2025}. In standard cellular automata, updates are logically irreversible yet cost-free because driving is external and implicit. Adding a dissipation account $H$ and metabolic costs does not create physical thermodynamics; instead, it introduces an algorithmic selection pressure analogous to non-equilibrium dissipation \cite{michaelian2023}.
 
-This distinction is useful when framed around emergent functional organization. If patterns simply fade in density under scarcity, resource coupling acts as a trivial filter. If persistence instead depends on spatial positioning, internal transfer, or harvesting dynamics, the constraint can reveal differentiated roles, such as foraging edges, transport paths, and core regions, that do not appear in unconstrained runs. We evaluate dynamics across three regimes:
+This distinction is useful when framed around emergent functional organization. If patterns simply fade in density under scarcity, resource coupling acts as a trivial filter. If persistence instead depends on spatial positioning, internal transfer, or harvesting dynamics, the constraint can reveal differentiated roles, such as foraging edges, transport paths, and core regions, that do not appear in unconstrained runs. The study uses three separate resource regimes.
 
-\begin{enumerate}
-    \item \textbf{Unconstrained Baseline:} Non-depleting resources, establishing reference pattern behavior.
-    \item \textbf{Closed Budget Decay:} A finite initial endowment with no replenishment ($i = 0$), testing longevity and how topologies spend fixed reserves.
-    \item \textbf{Open Driven Dissipation:} Localized or stochastic injection ($i > 0$) with ongoing dissipation, testing steady-state persistence near resource gradients.
-\end{enumerate}
+\subsection{Unconstrained Baseline}
+
+The unconstrained baseline applies the original Conway rule without a resource field or resource gate. It provides the reference behavior for the resource-constrained runs.
+
+\subsection{Closed-Budget Decay}
+
+The closed-budget regime gives the substrate a finite initial endowment and sets external influx to zero, $i_t(x)=0$ for every site and tick. No additional energy enters the system. This regime tests longevity, pattern topology, and the way fixed reserves are consumed before extinction.
+
+\subsection{Open-Driven Dissipation}
+
+The open-driven regime adds localized or stochastic external injection $i_t(x)>0$ while retaining ongoing dissipation. Injection tests whether sustained activity can approach a steady state near resource gradients and whether continued emission can be supported by a supply threshold.
 
 \subsection{A Ladder of Nested Models}
 
@@ -137,14 +143,14 @@ Rather than commit to a single energy-transfer mechanism, we build the resource 
 
 \begin{enumerate}
     \item \textbf{M0, diffusing substrate:} energy lives only on the substrate, diffuses locally, and active cells pay their metabolic cost directly from the substrate at their own site. There is no cell-held reserve.
-    \item \textbf{M1, reserve:} cells draw substrate energy into an internal reserve and can ride out local scarcity until the reserve is exhausted. No energy is shared between cells.
+    \item \textbf{M1, reserve:} cells draw substrate energy into an internal reserve and can ride out local scarcity until the reserve is exhausted.
 \end{enumerate}
 
 Both rungs share the same Conway structural layer, the same substrate diffusion, and the same dissipation account, and both satisfy an exact conservation identity.
 
 \subsection{Discrete to Continuous Regimes}
 
-Evaluating both discrete and continuous automata helps separate general resource effects from rule-specific artifacts. In discrete cellular automata, finite state sets and local neighborhood updates allow exact accounting of resource uptake, transfer, and dissipation across distinct state transitions, with Conway's Game of Life serving as an initial starting point. In continuous cellular automata, real-valued states and spatial kernel dynamics shift the focus toward smooth state evolution, allowing resource availability to modulate local growth, decay, or mass transport directly. Comparing both regimes provides a way to also test whether resource-driven organization depends on discrete state thresholds or generalizes across continuous dynamics.
+Evaluating both discrete and continuous automata helps separate general resource effects from rule-specific artifacts. In discrete cellular automata, finite state sets and local neighborhood updates allow exact accounting of resource uptake, transfer, and dissipation across distinct state transitions, with Conway's Game of Life serving as an initial starting point. In continuous cellular automata, real-valued states and spatial kernel dynamics shift the focus toward smooth state evolution, allowing resource availability to modulate local growth, decay, or mass transport directly. Comparing both regimes provides a way to test whether resource-driven organization depends on discrete state thresholds or generalizes across continuous dynamics.
 
 % ---------------------------------------------------------
 % 3. Conway's Game of Life
@@ -154,8 +160,7 @@ Evaluating both discrete and continuous automata helps separate general resource
 
 \subsection{Conway Baseline}
 
-The initial model is Conway's Game of Life \cite{gardner1970} on a two-dimensional
-grid. Each cell $x$ has activity
+The initial model is Conway's Game of Life \cite{gardner1970} on a two-dimensional grid. Each cell $x$ has activity
 
 $$
 A_t(x)\in\lbrace0,1\rbrace,
@@ -174,9 +179,18 @@ A_{t+1}(x)=
 \end{cases}
 $$
 
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\columnwidth]{figures/conway-canonical-patterns.png}
+\caption{Canonical Conway structures used for baseline comparison: block,
+blinker, beacon, glider, lightweight spaceship, and Gosper glider gun
+\cite{gardner1970,berlekamp1982}.}
+\label{fig:conway-canonical-patterns}
+\end{figure}
+
 The Gosper glider gun emits a continuing stream of gliders on an unbounded
 lattice. It was described in Conway's Game of Life literature by Gardner
-and subsequently presented in the collection by Berlekamp, Conway, and Guy
+and presented in the collection by Berlekamp, Conway, and Guy
 \cite{gardner1970,berlekamp1982}.
 
 \begin{figure}[H]
@@ -224,7 +238,7 @@ $\gamma c$. When $\gamma=1$, birth and maintenance use the same
 threshold; $\gamma>1$ makes establishing a new cell costlier than
 maintaining one.
 
-Every rung begins each tick with the same substrate step: local diffusion
+In M0 and M1, each tick begins with the same substrate step: local diffusion
 over the Moore neighborhood $\mathcal{N}(x)$ with coefficient
 $\kappa\in[0,1/8]$,
 \begin{equation}
@@ -278,7 +292,7 @@ above its threshold. The activity gate is
     \mathbf{1}\bigl\{Q_t(x)>\theta_t(x)\bigr\},
     \label{eq:gate}
 \end{equation}
-with $Q_t(x)=V_t(x)$ at M1 (no sharing). Let $D_t(x)=P_t(x)-S_t(x)$ denote
+with $Q_t(x)=V_t(x)$ at M1. Let $D_t(x)=P_t(x)-S_t(x)$ denote
 sites that die or fail to be born, and let $\rho\in[0,1)$ be the fraction
 of a dying site's reserve that is returned to the substrate. The updates
 are
