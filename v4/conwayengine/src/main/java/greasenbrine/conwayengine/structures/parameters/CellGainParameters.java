@@ -1,4 +1,4 @@
-package greasenbrine.conwayengine.structures;
+package greasenbrine.conwayengine.structures.parameters;
 
 public record CellGainParameters(double maintenance, double birthGainFactor) {
     public CellGainParameters {
