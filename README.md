@@ -7,7 +7,7 @@ Emergent Dissipation is a long-term research project in artificial life and emer
 - **V1:** Continuous node dynamics with stability-energy conversion and cluster assembly. Paused.
 - **V2:** Deterministic agents following ordered local rules on a two-state lattice. Active.
 - **V3:** Classical cellular automata as references for local-rule dynamics and information loss. Active
-- **V4:** Conway's Game of Life with finite energy and dissipation. Under  Development.
+- **V4:** Conway's Game of Life with finite energy and dissipation. Under Development.
 
 ## Current Research: Resource-Bounded Conway Study
 
@@ -26,11 +26,7 @@ $$
 =\sum_x \left[E_t(x)+B_t(x)+i_t(x)\right]+H_t.
 $$
 
-At M0, $B_t(x)=0$. Under a closed budget, the total is constant. The uptake, maintenance, and return rules are modeling choices rather than laws derived from microscopic physics. The accounting makes their consequences measurable without treating the model as a physical theory of thermodynamics.
-
-The manuscript proposes three resource regimes: a non-depleting baseline, a finite closed budget with no replenishment, and an open regime with ongoing injection. Planned measurements include pattern lifetime, injection thresholds for sustained activity, and the energy cost per glider emitted by the Gosper gun. Comparisons among still lifes, oscillators, gliders, and spaceships will test whether movement changes access to less-depleted substrate. No results are reported yet. Interpretations such as a transport path or foraging edge require operational measures and intervention tests.
-
-This Conway study is one stage of the broader project. A later comparison with continuous cellular automata such as Lenia could test whether similar resource effects occur with real-valued states.
+We also propose three resource regimes: a non-depleting baseline, a finite closed budget with no replenishment, and an open regime with ongoing injection. This Conway study is designed to be one stage of the broader project. A later comparison with continuous cellular automata such as Lenia could test whether similar resource effects occur with real-valued states.
 
 See [v4/conwayengine/README.md](v4/conwayengine/README.md) for the Conway scaffold. The manuscript draft is in [manuscript/Manuscript.tex](manuscript/Manuscript.tex).
 
