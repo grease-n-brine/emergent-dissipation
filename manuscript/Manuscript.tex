@@ -10,7 +10,7 @@
 % Title and Author
 % ---------------------------------------------------------
 
-\title{Emergent Self-Organization Under Resource Bounds: A Comparative Study of State Persistence in Dissipative Cellular Automata}
+\title{Emergent Self-Organization Under Resource Constraints: State Persistence in Dissipative Cellular Automata}
 
 \author{
 \IEEEauthorblockN{Zawad Atif}
@@ -31,17 +31,17 @@ Halifax, NS, Canada
 
 \begin{abstract}
 Understanding how organized states emerge and persist under
-physical constraints is a central problem in life,
+physical constraints is a central problem in biological life,
 chemical evolution, and non-equilibrium thermodynamics. Continuous and discrete
-cellular automata provide computational models for studying how
+cellular automata provide abstract and computational models for studying how
 complex patterns arise from deliberately simple local interactions.
 However, how these patterns persist under finite resource availability
-and irreversible dissipation remains an open question.
+and irreversible dissipation remains a fairly open question.
 
 This study aims to examine resource-constrained self-organization
-in multitudinous cellular automaton frameworks by focusing on the relationship between resource availability, dissipative dynamics, and the
+in select cellular automaton frameworks by focusing on the relationship between resource availability, dissipative dynamics, and the
 persistence of organized structures. By introducing resource
-constraints, we aim to investigate how resource depletion and distribution governs the emergence and longevity of
+constraints, we aim to investigate how resource depletion and distribution can potentially govern the emergence and longevity of
 organized patterns, and whether spatial
 patterns of resource accumulation and redistribution correspond
 to distinct functional roles that sustain system activity.
@@ -334,43 +334,6 @@ M1 & Internal reserve and uptake & $g,\ B_{\max},\ \rho$ \\
 \bottomrule
 \end{tabular}
 \end{table}
-
-\subsection{Experimental Plan}
-
-The experiments below establish an unconstrained Conway baseline and compare
-persistence and resource use across M0 and M1. They state the measurements
-and hypotheses to be tested; results are not yet reported.
-
-\textbf{Motility.} Under closed budgets, compare the survival times of
-still lifes, oscillators, gliders, and spaceships. The hypothesis is
-that moving patterns outlast stationary patterns because they reach
-less-depleted substrate. This effect should be present at M0 if movement
-alone provides access to new resources.
-
-\textbf{Open-regime threshold.} Vary the injection rate $i$ to estimate
-the threshold between sustained activity and extinction, and test
-whether the transition has a recognizable universality class. For the
-Gosper gun shown in Fig.~\ref{fig:gosper-gun}, measure the minimum
-injection rate that sustains emission and the energy cost per emitted
-glider.
-
-\textbf{Measurements.} Each experiment will report population time series,
-survival time, total dissipated energy $H_t$, substrate distribution,
-and reserve distribution when applicable. Conservation identity
-Eq.~\ref{eq:balance} will be computed at every tick. Runs will use fixed
-random seeds and repeated initializations, with summary statistics reported
-across seeds.
-
-% ---------------------------------------------------------
-% 4. Baseline Run
-% ---------------------------------------------------------
-
-\section{Baseline Run}
-
-This section will establish the unconstrained Conway reference against which
-resource-constrained runs will be compared. The baseline should report
-pattern evolution, population over time, survival or emission behavior, and
-boundary effects without an energy field or resource gate.
 
 % ---------------------------------------------------------
 % 5. M0 Results
