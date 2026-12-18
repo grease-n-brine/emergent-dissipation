@@ -1,8 +1,6 @@
 package greasenbrine.conwayengine.structures;
 
-import greasenbrine.shared.structures.Entity;
-
-public enum CellState implements Entity {
+public enum CellState {
     ALIVE,
     DEAD;
 
