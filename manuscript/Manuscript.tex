@@ -9,8 +9,7 @@
 % Title and Author
 % ---------------------------------------------------------
 
-\title{Emergent Self-Organization Under Resource Bounds:
-State Persistence in Dissipative Cellular Automata}
+\title{Emergent Self-Organization Under Resource Bounds: A Comparative Study of State Persistence in Dissipative Cellular Automata}
 
 \author{
 \IEEEauthorblockN{Zawad Atif}
@@ -148,7 +147,7 @@ Evaluating both discrete and continuous automata helps separate general resource
 
 \subsection{Conway Baseline}
 
-The initial model is Conway's Game of Life \cite{gardner1970} on a finite two-dimensional
+The initial model is Conway's Game of Life \cite{gardner1970} on a two-dimensional
 grid. Each cell $x$ has activity
 
 $$
@@ -175,22 +174,126 @@ distribution of resources. Resource-density maps across space and time
 could reveal areas of accumulation and depletion, as well as possible
 redistribution associated with glider production. Comparisons with
 unconstrained Conway runs and randomized initial configurations can help
-place such patterns in context. The simulation uses a finite grid with
-fixed dead boundaries; the effect of those boundaries on gliders must be
-considered when interpreting a run.
+place such patterns in context.
 
 \subsection{Local Resource Interactions}
 
-Let $\Lambda$ be the finite two-dimensional lattice. At each site
-$x\in\Lambda$, binary activity $A(x)$ is accompanied by substrate energy
-$E(x)\geq 0$ and cell-held energy $B(x)\geq 0$, with $B(x)=0$ when
-$A(x)=0$. Energy can be supplied at selected sites or distributed across
-the substrate through specified or seeded initial conditions.
+Let $\Lambda$ be an unbounded two-dimensional lattice. At each site $x\in\Lambda$, binary activity $A_t(x)\in\{0,1\}$ is accompanied by
+substrate energy $E_t(x)\geq 0$ and cell-held internal energy
+$B_t(x)\geq 0$, with $B_t(x)=0$ whenever $A_t(x)=0$. Energy can be
+supplied at selected sites or distributed across the substrate through
+specified or seeded initial conditions, with optional external influx
+$i_t(x)\geq 0$ and where $i_t(x)=0$ in the closed-budget regime.
 
-An active cell can draw energy $u$ from its local substrate. A gain
-parameter controls the efficiency of energy uptake, providing a way to
-examine how access to resources affects the persistence of cellular
-patterns. The precise gain relation remains to be defined.
+Because energy resides on a substrate layer distinct from cell activity,
+each tick $t \to t+1$ couples the structural update to local energy
+management through four synchronous stages:
+
+\begin{enumerate}
+    \item \textbf{Substrate Uptake (Birth and maintenance):} An active
+    cell ($A_t(x)=1$) or a candidate birth ($A_t(x)=0 \to
+    \widehat{A}_{t+1}(x)=1$ under the Conway rule) draws energy
+    $u_t(x)$ from its local substrate $E_t(x)$ to establish or maintain
+    its internal reserve $B_t(x)$.
+
+    \item \textbf{Cluster-wide Equilibration:} After substrate uptake,
+    each Moore-connected component of participating sites is treated as
+    a coherent energy-sharing cluster. Internal reserves are moved
+    toward that cluster's post-uptake mean by a fraction $\alpha$,
+    computed synchronously. This redistributes energy within each
+    cluster without creating or destroying it.
+
+    \item \textbf{Metabolic Cost and Death Transition:} Cells that
+    remain active incur the baseline maintenance cost $c$, deducted from
+    $Q_t(x)$. When a cell transitions from active to inactive
+    ($A_t(x)=1 \to A_{t+1}(x)=0$) either by the Conway rule or energy
+    depletion, a fraction of its remaining internal energy is
+    irreversibly dissipated (lost to the global dissipation account
+    $H$), while a residual fraction $\rho \in [0,1)$ is returned to
+    the local substrate $E_{t+1}(x)$.
+
+    \item \textbf{Substrate Update:} The environment updates by
+    subtracting local uptake $u_t(x)$, adding any external injection
+    $i_t(x)$, and adding residual energy returned by dying cells.
+\end{enumerate}
+
+Parameter values such as the uptake gain, equilibration fraction $\alpha$,
+maintenance cost, birth gain factor, and death return fraction $\rho$ are
+left configurable to evaluate how different coupling strengths shape
+persistence, resource gradients, and emergent transport pathways.
+
+% PART 2: goes after the final paragraph of the subsection
+% ---------------------------------------------------------------
+
+Formally, let $\widehat{A}_{t+1}(x)$ be the Conway update computed from
+$A_t$, and let $P_t(x)=1$ when $A_t(x)=1$ or
+$\widehat{A}_{t+1}(x)=1$. Thus, $P_t$ includes existing cells and
+candidate births. Uptake is applied before equilibration:
+\begin{align}
+    u_t(x) &= P_t(x)\,\min\bigl\{g\,E_t(x),\;
+              \max\{0, B_{\max}-B_t(x)\}\bigr\}, \\
+    V_t(x) &= B_t(x)+u_t(x),
+\end{align}
+where $g\in[0,1]$ is the substrate-uptake gain and $B_{\max}=\infty$
+recovers the uncapped case. Construct a graph over the sites with
+$P_t(x)=1$, connecting two sites when they are Moore neighbors. Let
+$\mathcal{C}_t(x)$ be the connected component containing $x$. For
+nonparticipating sites, set $Q_t(x)=0$. The post-uptake cluster mean and
+the equilibrated reserve are
+\begin{align}
+    \overline{V}_t(\mathcal{C}) &= \frac{1}{|\mathcal{C}|}
+        \sum_{y\in\mathcal{C}}V_t(y), \\
+    Q_t(x) &=(1-\alpha)V_t(x)
+        +\alpha\,\overline{V}_t\bigl(\mathcal{C}_t(x)\bigr),
+\end{align}
+with $\alpha\in[0,1]$. Each cluster's mean is therefore calculated
+after local substrate uptake. The convex update pulls every reserve
+toward that mean while preserving the cluster's total internal energy.
+
+Let $c>0$ be the baseline maintenance cost, paid by each cell that
+remains active, and let $\gamma\geq1$ be the birth gain factor. An
+existing cell must have reserve $Q_t(x)>c$ to remain active, while a
+candidate birth must have $Q_t(x)>\gamma c$ to become active. The
+activity gate is therefore
+\begin{equation}
+    S_t(x)=\widehat{A}_{t+1}(x)\,
+    \mathbf{1}\!\left\{Q_t(x)>c\bigl[A_t(x)+\gamma(1-A_t(x))\bigr]\right\}.
+\end{equation}
+When $\gamma=1$, birth and maintenance use the same threshold; values
+$\gamma>1$ require a larger reserve to establish a new cell. Let
+$D_t(x)=P_t(x)-S_t(x)$ denote sites that die or fail to be born.
+\begin{align}
+    A_{t+1}(x) &= S_t(x), \\
+    B_{t+1}(x) &= S_t(x)\,\bigl[Q_t(x)-c\bigr], \\
+    E_{t+1}(x) &= E_t(x)-u_t(x)+i_t(x)
+        +\rho\,D_t(x)\,Q_t(x), \\
+    H_{t+1} &= H_t + \sum_{x\in\Lambda}
+        \bigl[c\,S_t(x)+(1-\rho)\,D_t(x)\,Q_t(x)\bigr].
+\end{align}
+These updates satisfy the global balance
+\begin{equation}
+    \sum_{x \in \Lambda} \bigl[E_{t+1}(x) + B_{t+1}(x)\bigr] + H_{t+1}
+    = \sum_{x \in \Lambda} \bigl[E_t(x) + B_t(x) + i_t(x)\bigr] + H_t,
+\end{equation}
+so that in the closed-budget regime the total of substrate, internal,
+and dissipated energy is constant. This identity also provides a direct
+numerical check on any implementation. When every site that the Conway
+update would leave active or birth exceeds its corresponding energy
+threshold, the activity pattern follows the Conway rule exactly;
+departures from it can therefore be attributable to energy limitation.
+
+The model is related to existing work on resource-coupled and
+conservative automata. Conti \cite{conti2010} modified the Game of Life
+so that cells draw sustenance from the energy of a surrounding
+electromagnetic field, whereas the present formulation supplies cells
+from a local substrate and tracks an explicit internal reserve. The
+coupling of metabolism to a spatial resource also draws parallel to the Sugarscape
+model \cite{epstein1996}, in which mobile agents harvest sugar, expend
+it through metabolism, and die when it is exhausted; here, cells do not
+move. Finally, Flow-Lenia \cite{plantec2025} extends Lenia
+\cite{chan2019lenia} with mass conservation, so that activity itself is
+conserved. In our model activity remains binary, and the balance applies
+to a separate energy variable together with its dissipation account.
 
 % ---------------------------------------------------------
 % References
