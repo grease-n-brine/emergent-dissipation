@@ -30,7 +30,7 @@ At M0, $B_t(x)=0$. Under a closed budget, the total is constant. The uptake, mai
 
 The manuscript proposes three resource regimes: a non-depleting baseline, a finite closed budget with no replenishment, and an open regime with ongoing injection. Planned measurements include pattern lifetime, injection thresholds for sustained activity, and the energy cost per glider emitted by the Gosper gun. Comparisons among still lifes, oscillators, gliders, and spaceships will test whether movement changes access to less-depleted substrate. No results are reported yet. Interpretations such as a transport path or foraging edge require operational measures and intervention tests.
 
-This Conway study is one stage of the broader project. A later comparison with continuous cellular automata such as Lenia could test whether similar resource effects occur with real-valued states. That resource coupling has not yet been specified.
+This Conway study is one stage of the broader project. A later comparison with continuous cellular automata such as Lenia could test whether similar resource effects occur with real-valued states.
 
 See [v4/conwayengine/README.md](v4/conwayengine/README.md) for the Conway scaffold. The manuscript draft is in [manuscript/Manuscript.tex](manuscript/Manuscript.tex).
 
