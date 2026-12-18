@@ -138,10 +138,9 @@ Rather than commit to a single energy-transfer mechanism, we build the resource 
 \begin{enumerate}
     \item \textbf{M0, diffusing substrate:} energy lives only on the substrate, diffuses locally, and active cells pay their metabolic cost directly from the substrate at their own site. There is no cell-held reserve.
     \item \textbf{M1, reserve:} cells draw substrate energy into an internal reserve and can ride out local scarcity until the reserve is exhausted. No energy is shared between cells.
-    \item \textbf{M2, range-limited sharing:} participating cells additionally exchange reserve energy within a transport radius, so that cluster geometry can affect survival.
 \end{enumerate}
 
-All rungs share the same Conway structural layer, the same substrate diffusion, and the same dissipation account, and all satisfy an exact conservation identity.
+Both rungs share the same Conway structural layer, the same substrate diffusion, and the same dissipation account, and both satisfy an exact conservation identity.
 
 \subsection{Discrete to Continuous Regimes}
 
@@ -207,8 +206,8 @@ substrate energy $E_t(x)\geq 0$. Energy can be supplied at selected sites
 or distributed across the substrate through specified or seeded initial
 conditions, with optional external influx $i_t(x)\geq 0$, where
 $i_t(x)=0$ in the closed-budget regime. A global dissipation account
-$H_t\geq 0$ accumulates all irreversibly lost energy. Rungs M1 and M2
-additionally give each site a cell-held reserve $B_t(x)\geq 0$, with
+$H_t\geq 0$ accumulates all irreversibly lost energy. M1 additionally gives
+each site a cell-held reserve $B_t(x)\geq 0$, with
 $B_t(x)=0$ whenever $A_t(x)=0$.
 
 Let $\widehat{A}_{t+1}(x)$ be the Conway update computed from $A_t$, and
@@ -294,50 +293,9 @@ are
 Relative to M0, M1 adds the uptake gain $g$, reserve cap $B_{\max}$, and
 return fraction $\rho$.
 
-\subsection{M2: Range-Limited Energy Sharing}
-
-In M2, participating sites exchange reserve energy before the activity
-gate is evaluated. Construct a graph over sites with
-$P_t(x)=1$, connecting two sites when they are Moore neighbors. Let
-$d_t(x,y)$ be the length of the shortest path between $x$ and $y$ in this
-graph, with $d_t(x,y)=\infty$ if they lie in different components. Define a
-symmetric kernel with transport radius $R$ and length scale $\lambda$,
-\begin{equation}
-    w_t(x,y)=\exp\!\bigl(-d_t(x,y)/\lambda\bigr)\,
-    \mathbf{1}\{0<d_t(x,y)\leq R\},
-    \label{eq:kernel}
-\end{equation}
-and the total weight $W_t(x)=\sum_{y}w_t(x,y)$. For nonparticipating sites
-set $Q_t(x)=0$. The equilibrated reserve is
-\begin{equation}
-    Q_t(x)=V_t(x)+\alpha\sum_{y}w_t(x,y)\bigl(V_t(y)-V_t(x)\bigr),
-    \label{eq:equil}
-\end{equation}
-with $\alpha\in[0,1]$ and the stability condition $\alpha\,W_t(x)\leq 1$
-for all $x$. This keeps $Q_t(x)\geq 0$, because
-$Q_t(x)=(1-\alpha W_t(x))V_t(x)+\alpha\sum_y w_t(x,y)V_t(y)$. Since
-$w_t(x,y)=w_t(y,x)$, the flux from $y$ to $x$ cancels the flux from $x$
-to $y$, so $\sum_x Q_t(x)=\sum_x V_t(x)$ and sharing neither creates nor
-destroys energy. The gate, reserve, substrate and dissipation updates are
-those of M1 with this $Q_t$.
-
-When $\alpha=0$, M2 reduces to M1. When $R=1$ and
-$\lambda\to\infty$, exchange is restricted to Moore-neighbor pairs, so
-energy can move at most one graph edge per tick. If $R$ is at least the
-cluster diameter and weights are uniform,
-$w_t(x,y)=1/|\mathcal{C}_t(x)|$ within a component
-$\mathcal{C}_t(x)$, the update reduces to
-$Q_t(x)=(1-\alpha)V_t(x)+\alpha\,\overline{V}_t(\mathcal{C}_t(x))$, where
-$\overline{V}_t$ is the component mean. In this limit, reserve energy
-is shared across the entire connected component in one tick. At
-intermediate values of $R$ and $\lambda$, exchange is restricted by graph
-distance and weighted by path length. Accordingly, claims about internal
-transport pathways apply to finite $R$, where cluster geometry constrains
-energy transfer.
-
 \subsection{Conservation and Conway Recovery}
 
-All three rungs satisfy a global energy balance. For M1 and M2, it is
+Both rungs satisfy a global energy balance. For M1, it is
 \begin{equation}
     \sum_{x \in \Lambda} \bigl[E_{t+1}(x) + B_{t+1}(x)\bigr] + H_{t+1}
     = \sum_{x \in \Lambda} \bigl[E_t(x) + B_t(x) + i_t(x)\bigr] + H_t,
@@ -359,16 +317,15 @@ Rung & Added mechanism & New parameters \\
 \midrule
 M0 & Substrate diffusion, local cost & $c,\ \kappa,\ \gamma,\ i$ \\
 M1 & Internal reserve and uptake & $g,\ B_{\max},\ \rho$ \\
-M2 & Range-limited sharing & $\alpha,\ R,\ \lambda$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Experimental Plan}
 
-The experiments below compare persistence and resource use across the
-three rungs. They state the measurements and hypotheses to be tested;
-results are not yet reported.
+The experiments below establish an unconstrained Conway baseline and compare
+persistence and resource use across M0 and M1. They state the measurements
+and hypotheses to be tested; results are not yet reported.
 
 \textbf{Motility.} Under closed budgets, compare the survival times of
 still lifes, oscillators, gliders, and spaceships. The hypothesis is
@@ -391,52 +348,47 @@ random seeds and repeated initializations, with summary statistics reported
 across seeds.
 
 % ---------------------------------------------------------
-% 4. Results
+% 4. Baseline Run
 % ---------------------------------------------------------
 
-\section{Results}
+\section{Baseline Run}
 
-This section is reserved for numerical results. It will be organized after
-the implementation and parameter sweep are complete.
-
-\subsection{Closed-Budget Persistence}
-
-\textit{Placeholding section. Results on survival time, population
-persistence, and resource depletion for still lifes, oscillators, gliders,
-and spaceships will be presented here.}
-
-\subsection{Open-Regime Threshold}
-
-\textit{Placeholding section. Results on sustained activity, extinction
-thresholds, Gosper gun emission, and energy cost per emitted glider will
-be presented here.}
-
-\subsubsection{Rung Comparison and Conservation}
-
-\textit{Placeholding section. Results comparing M0, M1, and M2 will be
-presented alongside numerical conservation checks for substrate energy,
-reserve energy, and the dissipation account.}
+This section will establish the unconstrained Conway reference against which
+resource-constrained runs will be compared. The baseline should report
+pattern evolution, population over time, survival or emission behavior, and
+boundary effects without an energy field or resource gate.
 
 % ---------------------------------------------------------
-% 5. Discussion
+% 5. M0 Results
+% ---------------------------------------------------------
+
+\section{M0: Diffusing Substrate Results}
+
+% ---------------------------------------------------------
+% 6. M1 Results
+% ---------------------------------------------------------
+
+\section{M1: Cell-Held Reserve Results}
+
+% ---------------------------------------------------------
+% 7. Cross-Rung Results
+% ---------------------------------------------------------
+
+\section{Baseline and Rung Comparison}
+
+% ---------------------------------------------------------
+% 8. Discussion
 % ---------------------------------------------------------
 
 \section{Discussion}
-
-\textit{Placeholding section. Interpretation of the empirical results will
-follow here, including whether motility or reserve sharing changes survival,
-how resource gradients correspond to spatial organization, and whether
-observed threshold behavior depends on the Conway rule or generalizes across
-resource-coupled automata. Limitations of finite grids, boundary policies,
-parameter resolution, and sample size will also be discussed.}
 
 \subsection{Related Work}
 
 The proposed framework relates to resource-coupled and conservative
 automata. Conti \cite{conti2010} modified the Game of Life so that cells draw
 sustenance from an electromagnetic field, whereas the present formulation
-supplies cells from a diffusing local substrate and, at M1 and M2, tracks an
-explicit internal reserve. The coupling of metabolism to a spatial resource
+supplies cells from a diffusing local substrate and, at M1, tracks an explicit
+internal reserve. The coupling of metabolism to a spatial resource
 also parallels Sugarscape \cite{epstein1996}, in which mobile agents harvest
 sugar and expend it through metabolism. Unlike Sugarscape, the Conway cells
 in this study do not move independently of the structural rule. Finally,
@@ -446,7 +398,7 @@ activity remains binary, and conservation applies to a separate energy
 variable together with its dissipation account.
 
 % ---------------------------------------------------------
-% 6. Conclusion
+% 9. Conclusion
 % ---------------------------------------------------------
 
 \section{Conclusion}
