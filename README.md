@@ -31,10 +31,10 @@ We also propose three resource regimes: a non-depleting baseline, a finite close
 See [v4/conwayengine/README.md](v4/conwayengine/README.md) for the Conway scaffold. The manuscript draft is in [manuscript/Manuscript.tex](manuscript/Manuscript.tex).
 
 ## Repository Layout
-
+z
 - `shared/`: version-independent structures and interfaces.
 - `v1/`: an earlier continuous node model, currently paused.
-- `v2/`: deterministic ordered local rules on a two-state lattice.
+- `v2/`: deterministic ordered local rules on a two-state , ie, Langton's Ant.
 - `v3/`: classical cellular automata used as reference systems.
 - `v4/conwayengine/`: Conway baseline scaffold for the resource-constrained research line.
 - `manuscript/`: manuscript draft and bibliography for the resource-constrained cellular-automata study.
