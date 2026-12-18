@@ -11,15 +11,12 @@ Emergent Dissipation is a long-term research project in artificial life and emer
 
 ## Current Research: Resource-Bounded Conway Study
 
-The V4 manuscript separates Conway's structural update from a resource layer that accounts for substrate energy, uptake, transport, metabolic cost, and dissipation.
-
-The proposed resource layer has three nested models:
+The V4 manuscript separates Conway's structural update from a resource layer that accounts for substrate energy, uptake, metabolic cost, and dissipation. It begins with an unconstrained Conway baseline, then evaluates two nested resource rungs:
 
 1. **M0, diffusing substrate.** Energy remains in the substrate, which diffuses over the Moore neighborhood. Active cells pay their metabolic cost at their own sites. There is no cell-held reserve.
 2. **M1, cell-held reserve.** Cells draw energy from the diffused substrate into an internal reserve. Each reserve is local to its cell, allowing activity to continue through temporary substrate scarcity.
-3. **M2, range-limited sharing.** Participating cells exchange reserve energy over a finite range in the graph formed by Moore-neighbor cells. The exchange is symmetric, so it redistributes reserve energy without changing the total. Its range and distance weighting determine which parts of a connected pattern can exchange energy within a tick.
 
-All three models use the same Conway update and substrate diffusion. Their energy accounting includes substrate energy, cell-held reserves where present, and cumulative dissipation. For M1 and M2, the balance is
+Both resource rungs use the same Conway update and substrate diffusion. Their energy accounting includes substrate energy, cell-held reserves where present, and cumulative dissipation. For M1, the balance is
 
 $$
 \sum_x \left[E_{t+1}(x)+B_{t+1}(x)\right]+H_{t+1}
