@@ -204,7 +204,7 @@ $$
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.88\columnwidth]{figures/conway-canonical-patterns.png}
-\caption{Canonical Conway structures used for baseline comparison: block,
+\caption{Canonical Conway structures: block,
 blinker, beacon, glider, lightweight spaceship, and Gosper glider gun
 \cite{berlekamp1982}.}
 \label{fig:conway-canonical-patterns}
@@ -260,8 +260,7 @@ emission, but cannot contain an indefinitely growing glider stream of cells.
 
 \subsection{Common Resource Layer}
 
-Let $\Lambda$ be an unbounded two-dimensional lattice. At each site
-$x\in\Lambda$, binary activity $A_t(x)\in\{0,1\}$ is accompanied by
+At each simulated site $x\in\Omega$, binary activity $A_t(x)\in\{0,1\}$ is accompanied by
 substrate energy $E_t(x)\geq 0$. Energy can be supplied at selected sites
 or distributed across the substrate through specified or seeded initial
 conditions, with optional external influx $i_t(x)\geq 0$, where
@@ -282,16 +281,17 @@ threshold; $\gamma>1$ raises the energy required for birth eligibility
 and every accepted active site consumes $c$.
 
 In M0, each tick begins with the substrate step: local diffusion
-over the in-grid Moore neighborhood $\mathcal{N}(x)$ with coefficient
+over the in-domain Moore neighborhood $\mathcal{N}_{\Omega}(x)$ with coefficient
 $\kappa\in[0,1/8]$,
 \begin{equation}
-    \tilde{E}_t(x)=E_t(x)+\kappa\sum_{y\in\mathcal{N}(x)}
+    \tilde{E}_t(x)=E_t(x)+\kappa\sum_{y\in\mathcal{N}_{\Omega}(x)}
         \bigl(E_t(y)-E_t(x)\bigr).
     \label{eq:diffusion}
 \end{equation}
-The exchange is symmetric, so $\sum_x\tilde{E}_t(x)=\sum_x E_t(x)$, and the
+The exchange is symmetric within $\Omega$, so
+$\sum_{x\in\Omega}\tilde{E}_t(x)=\sum_{x\in\Omega}E_t(x)$, and the
 bound $8\kappa\leq 1$ keeps $\tilde{E}_t(x)\geq 0$. Setting $\kappa=0$
-recovers a static substrate.
+completely eliminates substrate diffusion.
 
 \subsection{M0: Diffusing Substrate, Zero Reserve}
 
@@ -308,7 +308,7 @@ and the updates are
 \begin{align}
     A_{t+1}(x) &= S_t(x), \\
     E_{t+1}(x) &= \tilde{E}_t(x)-c\,S_t(x)+i_t(x), \\
-    H_{t+1} &= H_t+c\sum_{x\in\Lambda}S_t(x).
+    H_{t+1} &= H_t+c\sum_{x\in\Omega}S_t(x).
 \end{align}
 Injection is added after the gate and cost deduction, so it first becomes
 available for activity on the following tick.
@@ -321,8 +321,8 @@ allows study of local depletion and movement.
 
 M0 satisfies a global energy balance:
 \begin{equation}
-    \sum_{x \in \Lambda} E_{t+1}(x)+H_{t+1}
-    = \sum_{x \in \Lambda}\bigl[E_t(x)+i_t(x)\bigr]+H_t,
+    \sum_{x \in \Omega} E_{t+1}(x)+H_{t+1}
+    = \sum_{x \in \Omega}\bigl[E_t(x)+i_t(x)\bigr]+H_t,
     \label{eq:balance}
 \end{equation}
 Under a closed budget, the sum of substrate and dissipated energy is constant.
