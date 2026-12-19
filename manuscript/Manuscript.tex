@@ -136,7 +136,7 @@ This distinction is useful when framed around emergent functional organization.
 If patterns simply fade in density under scarcity, resource coupling acts as a trivial 
 filter. If persistence instead depends on spatial positioning, substrate redistribution, or
 harvesting dynamics, the constraint can reveal differentiated roles, such as foraging edges, 
-transport paths, and core regions, that do not appear in unconstrained runs. The study uses 
+transport paths, and core regions, that do not appear in unconstrained runs. The study uses
 an unconstrained reference and two resource regimes.
 
 \subsection{Unconstrained Baseline}
@@ -153,8 +153,8 @@ the system.
 \subsection{Open-Driven Dissipation}
 
 The open-driven regime adds external injection $i_t(x)\geq 0$, positive at selected sites and ticks,
-while retaining ongoing dissipation. Injection tests whether sustained activity can 
-approach a steady state near resource gradients and whether continued emission can 
+while retaining ongoing dissipation. Injection tests whether sustained activity can
+approach a steady state near resource gradients and whether continued emission can
 be supported or influenced by a supply threshold.
 The current implementation supports fixed per-site injection repeated each tick;
 seeded stochastic injection schedules remain planned.
@@ -166,11 +166,11 @@ The resource layer is M0, a substrate-only model. M0 couples the unconstrained C
 \subsection{Discrete to Continuous Regimes}
 
 Evaluating both discrete and continuous automata helps separate general resource 
-effects from rule-specific artifacts. In discrete cellular automata, finite state 
+effects from rule-specific artifacts. In discrete cellular automata, finite state
 sets and local neighborhood updates allow explicit accounting of resource uptake, transfer, 
-and dissipation across distinct state transitions, with Conway's Game of Life serving as 
-an initial starting point. In continuous cellular automata, real-valued states and spatial 
-kernel dynamics shift the focus toward smooth state evolution, allowing resource availability 
+and dissipation across distinct state transitions, with Conway's Game of Life serving as
+an initial starting point. In continuous cellular automata, real-valued states and spatial
+kernel dynamics shift the focus toward smooth state evolution, allowing resource availability
 to modulate local growth, decay, or mass transport directly.
 
 % ---------------------------------------------------------
@@ -206,14 +206,13 @@ $$
 \includegraphics[width=0.88\columnwidth]{figures/conway-canonical-patterns.png}
 \caption{Canonical Conway structures used for baseline comparison: block,
 blinker, beacon, glider, lightweight spaceship, and Gosper glider gun
-\cite{gardner1970,berlekamp1982}.}
+\cite{berlekamp1982}.}
 \label{fig:conway-canonical-patterns}
 \end{figure}
 
 The Gosper glider gun emits a continuing stream of gliders on an unbounded
-lattice. It was described in Conway's Game of Life literature by Gardner
-and presented in the collection by Berlekamp, Conway, and Guy
-\cite{gardner1970,berlekamp1982}.
+lattice and is presented in the collection by Berlekamp, Conway, and Guy
+\cite{berlekamp1982}.
 
 \begin{figure}[H]
 \centering
@@ -221,7 +220,7 @@ and presented in the collection by Berlekamp, Conway, and Guy
 \caption{Gosper glider gun in Conway's Game of Life. The three sequential panels show
 the initial gun at generation 0 and emitted glider patterns at generations
 30 and 60. Black squares denote alive cells
-\cite{gardner1970,berlekamp1982}.}
+\cite{berlekamp1982}.}
 \label{fig:gosper-gun}
 \end{figure}
 
@@ -242,13 +241,10 @@ substrate energy $E_t(x)\geq 0$. Energy can be supplied at selected sites
 or distributed across the substrate through specified or seeded initial
 conditions, with optional external influx $i_t(x)\geq 0$, where
 $i_t(x)=0$ in the closed-budget regime. A global dissipation account
-$H_t\geq 0$ accumulates all irreversibly lost energy. M1 additionally gives
-each site a cell-held reserve $B_t(x)\geq 0$, with
-$B_t(x)=0$ whenever $A_t(x)=0$.
+$H_t\geq 0$ accumulates all irreversibly lost energy.
 
-Let $\widehat{A}_{t+1}(x)$ be the Conway update computed from $A_t$, and
-let $P_t(x)=1$ when $A_t(x)=1$ or $\widehat{A}_{t+1}(x)=1$. Thus $P_t$
-includes existing cells and candidate births. Let $c>0$ be the baseline
+Let $\widehat{A}_{t+1}(x)$ be the Conway update computed from $A_t$.
+Let $c>0$ be the baseline
 maintenance cost and $\gamma\geq 1$ the birth gain factor. The energy
 threshold at a site is
 \begin{equation}
@@ -257,11 +253,11 @@ threshold at a site is
 \end{equation}
 so an existing cell must exceed $c$ and a candidate birth must exceed
 $\gamma c$. When $\gamma=1$, birth and maintenance use the same
-threshold; $\gamma>1$ makes establishing a new cell costlier than
-maintaining one.
+threshold; $\gamma>1$ raises the energy required for birth eligibility 
+and every accepted active site consumes $c$.
 
-In M0 and M1, each tick begins with the same substrate step: local diffusion
-over the Moore neighborhood $\mathcal{N}(x)$ with coefficient
+In M0, each tick begins with the substrate step: local diffusion
+over the in-grid Moore neighborhood $\mathcal{N}(x)$ with coefficient
 $\kappa\in[0,1/8]$,
 \begin{equation}
     \tilde{E}_t(x)=E_t(x)+\kappa\sum_{y\in\mathcal{N}(x)}
@@ -276,8 +272,8 @@ recovers a static substrate.
 
 In M0, cells have no internal reserve. A site remains active only when
 its post-diffusion substrate energy exceeds the applicable threshold.
-Each surviving cell then pays $c$ from the substrate at that site. The
-activity gate is
+Each accepted active site, including a birth, pays $c$ from the substrate at that site. The
+activity gate is defined as
 \begin{equation}
     S_t(x)=\widehat{A}_{t+1}(x)\,
     \mathbf{1}\bigl\{\tilde{E}_t(x)>\theta_t(x)\bigr\},
@@ -289,70 +285,38 @@ and the updates are
     E_{t+1}(x) &= \tilde{E}_t(x)-c\,S_t(x)+i_t(x), \\
     H_{t+1} &= H_t+c\sum_{x\in\Lambda}S_t(x).
 \end{align}
+Injection is added after the gate and cost deduction, so it first becomes
+available for activity on the following tick.
 The resource parameters in M0 are $c$, $\kappa$, $\gamma$, and $i$.
-Because there is no internal reserve, a cell cannot persist through a
+Because there is no deliberate internal reserve, a cell cannot persist through a
 tick in which its local substrate fails to meet the threshold. This
-model isolates the effect of local depletion on movement: stationary
-patterns continue to draw on the same sites, while moving patterns may
-encounter less-depleted substrate.
-
-\subsection{M1: Cell-Held Reserve}
-
-In M1, active cells and candidate births draw from the diffused substrate
-to fill an internal reserve $B_t(x)$:
-\begin{align}
-    u_t(x) &= P_t(x)\,\min\bigl\{g\,\tilde{E}_t(x),\;
-              \max\{0, B_{\max}-B_t(x)\}\bigr\}, \\
-    V_t(x) &= B_t(x)+u_t(x),
-\end{align}
-where $g\in[0,1]$ is the substrate-uptake gain and $B_{\max}=\infty$
-recovers the uncapped case. The reserve allows a cell to remain active
-through temporary local substrate scarcity, provided that it remains
-above its threshold. The activity gate is
-\begin{equation}
-    S_t(x)=\widehat{A}_{t+1}(x)\,
-    \mathbf{1}\bigl\{Q_t(x)>\theta_t(x)\bigr\},
-    \label{eq:gate}
-\end{equation}
-with $Q_t(x)=V_t(x)$ at M1. Let $D_t(x)=P_t(x)-S_t(x)$ denote
-sites that die or fail to be born, and let $\rho\in[0,1)$ be the fraction
-of a dying site's reserve that is returned to the substrate. The updates
-are
-\begin{align}
-    A_{t+1}(x) &= S_t(x), \\
-    B_{t+1}(x) &= S_t(x)\,\bigl[Q_t(x)-c\bigr], \\
-    E_{t+1}(x) &= \tilde{E}_t(x)-u_t(x)+i_t(x)
-        +\rho\,D_t(x)\,Q_t(x), \\
-    H_{t+1} &= H_t + \sum_{x\in\Lambda}
-        \bigl[c\,S_t(x)+(1-\rho)\,D_t(x)\,Q_t(x)\bigr].
-\end{align}
-Relative to M0, M1 adds the uptake gain $g$, reserve cap $B_{\max}$, and
-return fraction $\rho$.
+allows study of local depletion and movement.
 
 \subsection{Conservation and Conway Recovery}
 
-Both rungs satisfy a global energy balance. For M1, it is
+M0 satisfies a global energy balance:
 \begin{equation}
-    \sum_{x \in \Lambda} \bigl[E_{t+1}(x) + B_{t+1}(x)\bigr] + H_{t+1}
-    = \sum_{x \in \Lambda} \bigl[E_t(x) + B_t(x) + i_t(x)\bigr] + H_t,
+    \sum_{x \in \Lambda} E_{t+1}(x)+H_{t+1}
+    = \sum_{x \in \Lambda}\bigl[E_t(x)+i_t(x)\bigr]+H_t,
     \label{eq:balance}
 \end{equation}
-At M0, the same identity holds with $B\equiv 0$. Under a closed budget,
-the sum of substrate, internal, and dissipated energy is constant. This
-balance can be checked directly in simulations. If every site that the
-Conway update would keep active or activate exceeds its corresponding
-threshold, the resource gate leaves the Conway update unchanged.
+Under a closed budget, the sum of substrate and dissipated energy is constant.
+This identity holds in exact arithmetic; numerical checks use floating-point
+tolerances and exclude external state edits. Since each accepted active site
+consumes $c>0$, a finite closed budget permits only finitely many active
+site-ticks. Closed-budget persistence is therefore transient. Once activity
+vanishes everywhere, the Conway rule prevents its spontaneous return even
+if injection continues.
 
 \begin{table}[t]
 \centering
-\caption{Mechanisms and parameters added at each rung.}
+\caption{Mechanisms and parameters used in M0.}
 \label{tab:ladder}
 \begin{tabular}{@{}lll@{}}
 \toprule
-Rung & Added mechanism & New parameters \\
+Model & Mechanism & Parameters \\
 \midrule
 M0 & Substrate diffusion, local cost & $c,\ \kappa,\ \gamma,\ i$ \\
-M1 & Internal reserve and uptake & $g,\ B_{\max},\ \rho$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -364,16 +328,24 @@ M1 & Internal reserve and uptake & $g,\ B_{\max},\ \rho$ \\
 \section{M0: Diffusing Substrate Results}
 
 % ---------------------------------------------------------
-% 6. M1 Results
+% 7. Baseline and M0 Comparison
 % ---------------------------------------------------------
 
-\section{M1: Cell-Held Reserve Results}
+\section{Baseline and M0 Comparison}
 
-% ---------------------------------------------------------
-% 7. Cross-Rung Results
-% ---------------------------------------------------------
+\section{Lenia}
 
-\section{Baseline and Rung Comparison}
+\subsection{Lenia Baseline}
+
+\subsection{Common Resource Layer}
+
+\subsection{Resource-Constrained Dynamics}
+
+\subsection{Conservation and Lenia Recovery}
+
+\section{Lenia Resource-Constrained Results}
+
+\section{Lenia Baseline and Resource-Constrained Comparison}
 
 % ---------------------------------------------------------
 % 8. Discussion
@@ -386,15 +358,13 @@ M1 & Internal reserve and uptake & $g,\ B_{\max},\ \rho$ \\
 The proposed framework relates to resource-coupled and conservative
 automata. Conti \cite{conti2010} modified the Game of Life so that cells draw
 sustenance from an electromagnetic field, whereas the present formulation
-supplies cells from a diffusing local substrate and, at M1, tracks an explicit
-internal reserve. The coupling of metabolism to a spatial resource
+supplies cells from a diffusing local substrate and tracks exact substrate accounting.
+The coupling of metabolism to a spatial resource
 also parallels Sugarscape \cite{epstein1996}, in which mobile agents harvest
 sugar and expend it through metabolism. Unlike Sugarscape, the Conway cells
 in this study do not move independently of the structural rule. Finally,
 Flow-Lenia \cite{plantec2025} extends Lenia \cite{chan2019lenia} with mass
-conservation so that activity itself is conserved. In the present model,
-activity remains binary, and conservation applies to a separate energy
-variable together with its dissipation account.
+conservation so that activity itself is conserved.
 
 % ---------------------------------------------------------
 % 9. Conclusion
