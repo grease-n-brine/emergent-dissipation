@@ -1,0 +1,13 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Build manuscript PDF",
+			"type": "shell",
+			"command": "cd \"${workspaceFolder}/manuscript\" && tectonic --outdir \"${workspaceFolder}\" Manuscript.tex",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		}
+	]
+}
