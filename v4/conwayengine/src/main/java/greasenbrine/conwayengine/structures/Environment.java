@@ -42,10 +42,10 @@ public class Environment implements StateSpace<State> {
             this.diffusion = null;
             this.gains = null;
         }
-
         this.injection = new double[rows][columns];
         this.grid = new State[rows][columns];
         this.nextGrid = new State[rows][columns];
+
         for (int row = 0; row < rows; row++) {
             for (int column = 0; column < columns; column++) {
                 grid[row][column] = new State(CellState.DEAD, 0.0);
@@ -88,8 +88,8 @@ public class Environment implements StateSpace<State> {
                 int neighbors = countAliveNeighbors(row, column);
                 boolean conwayAlive = rule.next(currentAlive, neighbors);
                 double substrateEnergy = grid[row][column].substrateEnergy();
-
                 boolean survives = false;
+
                 if (conwayAlive) {
                     double threshold = currentAlive
                             ? gains.maintenance()
@@ -100,13 +100,11 @@ public class Environment implements StateSpace<State> {
                         nextDissipation += gains.maintenance();
                     }
                 }
-
                 substrateEnergy += injection[row][column];
                 nextGrid[row][column] = new State(survives ? CellState.ALIVE : CellState.DEAD,
                         substrateEnergy);
             }
         }
-
         swapGrids();
         dissipation = nextDissipation;
     }
@@ -115,8 +113,8 @@ public class Environment implements StateSpace<State> {
         if (model != Model.M0) {
             return;
         }
-
         double coefficient = diffusion.coefficient();
+
         for (int row = 0; row < rows; row++) {
             for (int column = 0; column < columns; column++) {
                 double substrateEnergy = grid[row][column].substrateEnergy();
@@ -140,8 +138,7 @@ public class Environment implements StateSpace<State> {
                             }
                         }
                     }
-                    substrateEnergy = (1.0 - degree * coefficient) * substrateEnergy
-                            + incomingEnergy;
+                    substrateEnergy = (1.0 - degree * coefficient) * substrateEnergy + incomingEnergy;
                 }
                 nextGrid[row][column] = new State(grid[row][column].cellState(), substrateEnergy);
             }
@@ -306,6 +303,7 @@ public class Environment implements StateSpace<State> {
                 }
                 int neighborRow = row + rowOffset;
                 int neighborColumn = column + columnOffset;
+                
                 if (neighborRow >= 0 && neighborRow < rows
                         && neighborColumn >= 0 && neighborColumn < columns
                         && grid[neighborRow][neighborColumn].cellState().isAlive()) {
