@@ -127,10 +127,10 @@ public class Environment implements StateSpace<State> {
             return;
         }
         double coefficient = diffusion.coefficient();
+
         if (coefficient == 0.0) {
             return;
         }
-
         for (int row = 0; row < rows; row++) {
             for (int column = 0; column < columns; column++) {
                 double substrateEnergy = grid[row][column].substrateEnergy();
