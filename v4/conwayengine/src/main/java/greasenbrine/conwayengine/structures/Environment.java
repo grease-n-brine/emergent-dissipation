@@ -15,18 +15,6 @@ public class Environment implements StateSpace<State> {
     private State[][] nextGrid;
     private long generation;
 
-    public Environment(int rows, int columns) {
-        this(rows, columns, ConwayRule.CONWAY, new DiffusionParameters(0.0));
-    }
-
-    public Environment(int rows, int columns, ConwayRule rule) {
-        this(rows, columns, rule, new DiffusionParameters(0.0));
-    }
-
-    public Environment(int rows, int columns, DiffusionParameters diffusion) {
-        this(rows, columns, ConwayRule.CONWAY, diffusion);
-    }
-
     public Environment(int rows, int columns, ConwayRule rule, DiffusionParameters diffusion) {
         if (rows <= 0 || columns <= 0) {
             throw new IllegalArgumentException("World dimensions must be positive.");
