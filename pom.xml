@@ -18,6 +18,7 @@
         <module>v3/elementary</module>
         <module>v3/briansbrain</module>
         <module>v4/conwayengine</module>
+        <module>v4/leniaengine</module>
     </modules>
 
     <properties>
