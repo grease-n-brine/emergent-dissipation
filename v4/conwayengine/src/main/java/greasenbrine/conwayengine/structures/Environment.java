@@ -105,14 +105,14 @@ public class Environment implements StateSpace<State> {
                 boolean conwayAlive = rule.next(currentAlive, neighbors);
                 double substrateEnergy = grid[row][column].substrateEnergy();
                 double threshold = currentAlive // true for maintenance, false for birth
-                            ? gains.maintenance()
-                            : gains.maintenance() * gains.birthGainFactor();
+                        ? gains.maintenance()
+                        : gains.maintenance() * gains.birthGainFactor();
                 boolean survives = conwayAlive && substrateEnergy > threshold;
 
                 if (survives) {
-                        substrateEnergy -= gains.maintenance();
-                        nextDissipation += gains.maintenance();
-                    }
+                    substrateEnergy -= gains.maintenance();
+                    nextDissipation += gains.maintenance();
+                }
                 substrateEnergy += injection[row][column];
                 nextGrid[row][column] = new State(survives ? CellState.ALIVE : CellState.DEAD,
                         substrateEnergy);
@@ -135,24 +135,24 @@ public class Environment implements StateSpace<State> {
             for (int column = 0; column < columns; column++) {
                 double substrateEnergy = grid[row][column].substrateEnergy();
 
-                    int degree = 0;
-                    double incomingEnergy = 0.0;
-                    for (int rowOffset = -1; rowOffset <= 1; rowOffset++) {
-                        for (int columnOffset = -1; columnOffset <= 1; columnOffset++) {
-                            if (rowOffset == 0 && columnOffset == 0) {
-                                continue;
-                            }
-                            int neighborRow = row + rowOffset;
-                            int neighborColumn = column + columnOffset;
+                int degree = 0;
+                double incomingEnergy = 0.0;
+                for (int rowOffset = -1; rowOffset <= 1; rowOffset++) {
+                    for (int columnOffset = -1; columnOffset <= 1; columnOffset++) {
+                        if (rowOffset == 0 && columnOffset == 0) {
+                            continue;
+                        }
+                        int neighborRow = row + rowOffset;
+                        int neighborColumn = column + columnOffset;
 
                         if (isInsideSimulation(neighborRow, neighborColumn)) {
-                                degree++;
-                                incomingEnergy += coefficient
-                                        * grid[neighborRow][neighborColumn].substrateEnergy();
-                            }
+                            degree++;
+                            incomingEnergy += coefficient
+                                    * grid[neighborRow][neighborColumn].substrateEnergy();
                         }
                     }
-                    substrateEnergy = (1.0 - degree * coefficient) * substrateEnergy + incomingEnergy;
+                }
+                substrateEnergy = (1.0 - degree * coefficient) * substrateEnergy + incomingEnergy;
                 nextGrid[row][column] = new State(grid[row][column].cellState(), substrateEnergy);
             }
         }
@@ -276,15 +276,40 @@ public class Environment implements StateSpace<State> {
         return population;
     }
 
+    public int getVisiblePopulation() {
+        int population = 0;
+
+        for (int row = bufferWidth; row < bufferWidth + visibleRows; row++) {
+            for (int column = bufferWidth; column < bufferWidth + visibleColumns; column++) {
+                if (grid[row][column].cellState().isAlive()) {
+                    population++;
+                }
+            }
+        }
+        return population;
+    }
+
     public long getGeneration() {
         return generation;
     }
 
     public int getRows() {
-        return rows;
+        return visibleRows;
     }
 
     public int getColumns() {
+        return visibleColumns;
+    }
+
+    public int getBufferWidth() {
+        return bufferWidth;
+    }
+
+    public int getSimulationRows() {
+        return rows;
+    }
+
+    public int getSimulationColumns() {
         return columns;
     }
 
@@ -296,18 +321,18 @@ public class Environment implements StateSpace<State> {
     @Override
     public int getExtent(int axis) {
         return switch (axis) {
-            case 0 -> columns;
-            case 1 -> rows;
+            case 0 -> visibleColumns;
+            case 1 -> visibleRows;
             default -> throw new IllegalArgumentException("Axis must be 0 or 1.");
         };
     }
 
     public int getWidth() {
-        return columns;
+        return visibleColumns;
     }
 
     public int getHeight() {
-        return rows;
+        return visibleRows;
     }
 
     private int countAliveNeighbors(int row, int column) {
@@ -321,8 +346,7 @@ public class Environment implements StateSpace<State> {
                 int neighborRow = row + rowOffset;
                 int neighborColumn = column + columnOffset;
                 
-                if (neighborRow >= 0 && neighborRow < rows
-                        && neighborColumn >= 0 && neighborColumn < columns
+                if (isInsideSimulation(neighborRow, neighborColumn)
                         && grid[neighborRow][neighborColumn].cellState().isAlive()) {
                     neighbors++;
                 }
@@ -337,9 +361,21 @@ public class Environment implements StateSpace<State> {
         nextGrid = previousGrid;
     }
 
+    private boolean isInsideSimulation(int row, int column) {
+        return row >= 0 && row < rows && column >= 0 && column < columns;
+    }
+
     private void requireInside(int row, int column) {
-        if (row < 0 || row >= rows || column < 0 || column >= columns) {
-            throw new IndexOutOfBoundsException("Cell is outside environment bounds.");
+        if (row < 0 || row >= visibleRows || column < 0 || column >= visibleColumns) {
+            throw new IndexOutOfBoundsException("Cell is outside the visible environment bounds.");
         }
+    }
+
+    private int toSimulationRow(int row) {
+        return row + bufferWidth;
+    }
+
+    private int toSimulationColumn(int column) {
+        return column + bufferWidth;
     }
 }
