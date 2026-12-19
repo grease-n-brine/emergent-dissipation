@@ -187,23 +187,25 @@ public class Environment implements StateSpace<State> {
 
     public State getState(int row, int column) {
         requireInside(row, column);
-        return grid[row][column];
+        return grid[toSimulationRow(row)][toSimulationColumn(column)];
     }
 
     public void setState(int row, int column, State state) {
         requireInside(row, column);
-        grid[row][column] = Objects.requireNonNull(state, "state");
+        grid[toSimulationRow(row)][toSimulationColumn(column)] = Objects.requireNonNull(state, "state");
     }
 
     public double getSubstrateEnergy(int row, int column) {
         requireInside(row, column);
-        return grid[row][column].substrateEnergy();
+        return grid[toSimulationRow(row)][toSimulationColumn(column)].substrateEnergy();
     }
 
     public void setSubstrateEnergy(int row, int column, double substrateEnergy) {
         requireInside(row, column);
-        State current = grid[row][column];
-        grid[row][column] = new State(current.cellState(), substrateEnergy);
+        int simulationRow = toSimulationRow(row);
+        int simulationColumn = toSimulationColumn(column);
+        State current = grid[simulationRow][simulationColumn];
+        grid[simulationRow][simulationColumn] = new State(current.cellState(), substrateEnergy);
     }
 
     public void setInjection(int row, int column, double energy) {
@@ -212,7 +214,7 @@ public class Environment implements StateSpace<State> {
         if (!Double.isFinite(energy) || energy < 0.0) {
             throw new IllegalArgumentException("injection must be finite and non-negative");
         }
-        injection[row][column] = energy;
+        injection[toSimulationRow(row)][toSimulationColumn(column)] = energy;
     }
 
     public void setUniformInjection(double energy) {
@@ -228,7 +230,7 @@ public class Environment implements StateSpace<State> {
 
     public double getInjection(int row, int column) {
         requireInside(row, column);
-        return injection[row][column];
+        return injection[toSimulationRow(row)][toSimulationColumn(column)];
     }
 
     public double getTotalSubstrateEnergy() {
