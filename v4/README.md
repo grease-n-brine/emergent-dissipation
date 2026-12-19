@@ -1,21 +1,10 @@
-# Conway Engine
+# Resource-Constrained Cellular Automata
 
-> **Project Status: UNDER DEVELOPMENT.** The Conway rule and grid environment are implemented. The resource-constrained model remains under development.
+> **Project Status: UNDER DEVELOPMENT.**
 
-This module provides the binary Conway's Game of Life reference implementation for the v4 line. It establishes a classical cellular-automata baseline alongside the resource-bounded manuscript placeholder.
+V4 studies resource constraints and dissipation in cellular automata. The unconstrained Conway reference is separate from the closed-budget and open-driven M0 experiments. The Lenia comparison is planned as well for future work.
 
-## Quick Start
+## Modules
 
-From the repository root:
-
-```sh
-mvn -q -pl v4/conwayengine -am compile
-```
-
-See the [Conway Engine README](conwayengine/README.md) for the module overview. The entry point is a placeholder.
-
-## Components
-
-- `ConwayRule` implements B3/S23.
-- `Environment` holds the two-dimensional grid and advances generations with two buffers.
-- `CellState` represents alive and dead cells.
+- [Conway Engine](conwayengine/README.md): synchronous B3/S23 and M0 substrate accounting.
+- [Lenia Engine](leniaengine/README.md): empty rule, environment, state, and parameter placeholders.
