@@ -7,23 +7,22 @@ Emergent Dissipation is a long-term research project in artificial life and emer
 - **V1:** Continuous node dynamics with stability-energy conversion and cluster assembly. Paused.
 - **V2:** Deterministic agents following ordered local rules on a two-state lattice. Active.
 - **V3:** Classical cellular automata as references for local-rule dynamics and information loss. Active
-- **V4:** Conway's Game of Life with finite energy and dissipation. Under Development.
+- **V4:** Resource-constrained cellular automata. Conway baseline and M0 implemented; Lenia scaffold added. Under Development.
 
 ## Current Research: Resource-Constrained Conway Study
 
-The V4 manuscript separates Conway's structural update from a resource layer that accounts for substrate energy, uptake, metabolic cost, and dissipation. It begins with an unconstrained Conway baseline, then evaluates two nested resource rungs:
+The V4 manuscript separates Conway's structural update from an M0 substrate resource layer that accounts for diffusion, maintenance cost, birth eligibility, injection, and dissipation. It begins with an unconstrained Conway baseline, followed by M0.
 
-1. **M0, diffusing substrate.** Energy remains in the substrate, which diffuses over the Moore neighborhood. Active cells pay their metabolic cost at their own sites. There is no cell-held reserve.
-2. **M1, cell-held reserve.** Cells draw energy from the diffused substrate into an internal reserve. Each reserve is local to its cell, allowing activity to continue through temporary substrate scarcity.
+1. **M0, diffusing substrate.** Energy remains in the substrate and diffuses over the Moore neighborhood. Conway survivors and candidate births must strictly exceed their respective substrate thresholds. Each accepted active site pays the same maintenance cost, while dissipation is accumulated explicitly.
 
-Both resource rungs use the same Conway update and substrate diffusion. Their energy accounting includes substrate energy, cell-held reserves where present, and cumulative dissipation. For M1, the balance is
+M0 gates the baseline Conway update using a separate substrate field. M0 energy accounting includes substrate energy and cumulative dissipation accounting:
 
 $$
-\sum_x \left[E_{t+1}(x)+B_{t+1}(x)\right]+H_{t+1}
-=\sum_x \left[E_t(x)+B_t(x)+i_t(x)\right]+H_t.
+\sum_x E_{t+1}(x)+H_{t+1}
+=\sum_x\left[E_t(x)+i_t(x)\right]+H_t.
 $$
 
-We also propose three resource regimes: a non-depleting baseline, a finite closed budget with no replenishment, and an open regime with ongoing injection. This Conway study is designed to be one stage of the broader project. A later comparison with continuous cellular automata such as Lenia are planned as part of scope.
+We also propose M0 has two resource regimes: a finite closed budget with no replenishment and an open regime with ongoing injection. The unconstrained Conway baseline is a well understood reference against these proposed dynamics.
 
 The manuscript draft is in [manuscript/Manuscript.tex](manuscript/Manuscript.tex).
 
@@ -33,6 +32,7 @@ The manuscript draft is in [manuscript/Manuscript.tex](manuscript/Manuscript.tex
 - `v1/`: an earlier continuous node model, currently paused.
 - `v2/`: deterministic ordered local rules on a two-state , ie, Langton's Ant.
 - `v3/`: classical cellular automata used as reference systems.
-- `v4/conwayengine/`: Conway baseline scaffold for the resource-constrained research line.
+- `v4/conwayengine/`: Conway engine, Conway's Game of Life
+- `v4/leniaengine/`: Lenia Engine, based on Chan, 2019
 - `manuscript/`: manuscript draft and bibliography for the resource-constrained cellular-automata study.
 
