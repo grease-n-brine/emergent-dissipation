@@ -181,8 +181,8 @@ to modulate local growth, decay, or mass transport directly.
 
 \subsection{Conway Baseline}
 
-The initial model is Conway's Game of Life \cite{gardner1970} on a two-dimensional grid. 
-Each cell $x$ has activity
+The initial model is Conway's Game of Life \cite{gardner1970} on a finite
+two-dimensional grid $\Omega\subset\mathbb{Z}^2$. Each cell $x\in\Omega$ has activity
 
 $$
 A_t(x)\in\lbrace0,1\rbrace,
@@ -210,9 +210,10 @@ blinker, beacon, glider, lightweight spaceship, and Gosper glider gun
 \label{fig:conway-canonical-patterns}
 \end{figure}
 
-The Gosper glider gun emits a continuing stream of gliders on an unbounded
-lattice and is presented in the collection by Berlekamp, Conway, and Guy
-\cite{berlekamp1982}.
+The Gosper glider gun periodically emits gliders and is presented in the
+collection by Berlekamp, Conway, and Guy \cite{berlekamp1982}. On a finite
+grid, emitted gliders may reach the boundary, where their subsequent evolution
+is affected by the boundary rules.
 
 \begin{figure}[H]
 \centering
@@ -232,6 +233,30 @@ could reveal areas of accumulation and depletion, as well as possible
 redistribution associated with glider production. Comparisons with
 unconstrained Conway runs and randomized initial configurations can help
 place such patterns in context.
+
+\subsection{Spatial Domain and Boundary Conditions}
+
+The simulated region $\Omega$ is a finite rectangle. Activity beyond its
+outer edge is treated as inactive, and substrate does not diffuse across that
+boundary. Select experiments use a visible viewport $V\subseteq\Omega$
+surrounded by a hidden buffer $b$ cells wide. The buffer is hidden from view,
+but its cells are simulated alongside those in $V$. Activity can therefore
+extend beyond the visible viewport. The buffer has a fixed width throughout a
+run, with an implementation default of 100 cells on each side; its width can
+also be set to zero for constrained boundary runs. Global resource and dissipation totals include the entire
+simulated region, including the buffer.
+
+The buffer separates the visible viewport from the computational boundary,
+but that boundary can influence the observed dynamics over time. If $b>T$,
+the outer boundary cannot influence the viewport during the first $T$
+generations because each update cascades at most one moore-neighborhood distance per generation.
+
+The local rules could be extended to an unbounded lattice, for example through
+a computational region that pads as needed. This extension is not part of
+the present implementation. On an unbounded Conway lattice, an isolated Gosper
+glider gun emits gliders that travel indefinitely, allowing its population to
+grow without bound. A finite grid can still represent the gun and glider
+emission, but cannot contain an indefinitely growing glider stream of cells.
 
 \subsection{Common Resource Layer}
 
