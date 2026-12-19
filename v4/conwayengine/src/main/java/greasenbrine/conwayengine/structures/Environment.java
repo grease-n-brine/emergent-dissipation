@@ -3,98 +3,149 @@ package greasenbrine.conwayengine.structures;
 import java.util.Objects;
 
 import greasenbrine.conwayengine.rule.ConwayRule;
+import greasenbrine.conwayengine.structures.parameters.CellGainParameters;
 import greasenbrine.conwayengine.structures.parameters.DiffusionParameters;
 import greasenbrine.shared.structures.StateSpace;
 
 public class Environment implements StateSpace<State> {
+    public enum Model {
+        BASELINE,
+        M0
+    }
+
     private final int rows;
     private final int columns;
     private final ConwayRule rule;
+    private final Model model;
     private final DiffusionParameters diffusion;
+    private final CellGainParameters gains;
+    private final double[][] injection;
     private State[][] grid;
     private State[][] nextGrid;
+    private double dissipation;
     private long generation;
 
-    public Environment(int rows, int columns) {
-        this(rows, columns, ConwayRule.CONWAY, new DiffusionParameters(0.0));
-    }
-
-    public Environment(int rows, int columns, ConwayRule rule) {
-        this(rows, columns, rule, new DiffusionParameters(0.0));
-    }
-
-    public Environment(int rows, int columns, DiffusionParameters diffusion) {
-        this(rows, columns, ConwayRule.CONWAY, diffusion);
-    }
-
-    public Environment(int rows, int columns, ConwayRule rule, DiffusionParameters diffusion) {
+    private Environment(int rows, int columns, ConwayRule rule, Model model,
+            DiffusionParameters diffusion, CellGainParameters gains) {
         if (rows <= 0 || columns <= 0) {
             throw new IllegalArgumentException("World dimensions must be positive.");
         }
         this.rows = rows;
         this.columns = columns;
         this.rule = Objects.requireNonNull(rule, "rule");
-        this.diffusion = Objects.requireNonNull(diffusion, "diffusion");
+        this.model = Objects.requireNonNull(model, "model");
+
+        if (model == Model.M0) {
+            this.diffusion = Objects.requireNonNull(diffusion, "diffusion");
+            this.gains = Objects.requireNonNull(gains, "gains");
+        } else {
+            this.diffusion = null;
+            this.gains = null;
+        }
+
+        this.injection = new double[rows][columns];
         this.grid = new State[rows][columns];
         this.nextGrid = new State[rows][columns];
-
         for (int row = 0; row < rows; row++) {
             for (int column = 0; column < columns; column++) {
                 grid[row][column] = new State(CellState.DEAD, 0.0);
                 nextGrid[row][column] = new State(CellState.DEAD, 0.0);
+                injection[row][column] = 0.0;
             }
         }
+        dissipation = 0.0;
         generation = 0;
     }
 
     public void step() {
-        diffuse();
+        if (model == Model.M0) {
+            stepM0();
+        } else {
+            stepBaseline();
+        }
+        generation++;
+    }
 
+    private void stepBaseline() {
         for (int row = 0; row < rows; row++) {
             for (int column = 0; column < columns; column++) {
                 int neighbors = countAliveNeighbors(row, column);
                 boolean nextAlive = rule.next(isAlive(row, column), neighbors);
-                double substrateEnergy = grid[row][column].substrateEnergy();
                 nextGrid[row][column] = new State(nextAlive ? CellState.ALIVE : CellState.DEAD,
+                        grid[row][column].substrateEnergy());
+            }
+        }
+        swapGrids();
+    }
+
+    private void stepM0() {
+        diffuse();
+
+        double nextDissipation = dissipation;
+        for (int row = 0; row < rows; row++) {
+            for (int column = 0; column < columns; column++) {
+                boolean currentAlive = grid[row][column].cellState().isAlive();
+                int neighbors = countAliveNeighbors(row, column);
+                boolean conwayAlive = rule.next(currentAlive, neighbors);
+                double substrateEnergy = grid[row][column].substrateEnergy();
+
+                boolean survives = false;
+                if (conwayAlive) {
+                    double threshold = currentAlive
+                            ? gains.maintenance()
+                            : gains.maintenance() * gains.birthGainFactor();
+                    if (substrateEnergy > threshold) {
+                        survives = true;
+                        substrateEnergy -= gains.maintenance();
+                        nextDissipation += gains.maintenance();
+                    }
+                }
+
+                substrateEnergy += injection[row][column];
+                nextGrid[row][column] = new State(survives ? CellState.ALIVE : CellState.DEAD,
                         substrateEnergy);
             }
         }
 
         swapGrids();
-        generation++;
+        dissipation = nextDissipation;
     }
 
     public void diffuse() {
-        double coefficient = diffusion.getCoefficient(0);
+        if (model != Model.M0) {
+            return;
+        }
 
+        double coefficient = diffusion.coefficient();
         for (int row = 0; row < rows; row++) {
             for (int column = 0; column < columns; column++) {
                 double substrateEnergy = grid[row][column].substrateEnergy();
 
                 if (coefficient != 0.0) {
-                    double differenceSum = 0.0;
+                    int degree = 0;
+                    double incomingEnergy = 0.0;
                     for (int rowOffset = -1; rowOffset <= 1; rowOffset++) {
                         for (int columnOffset = -1; columnOffset <= 1; columnOffset++) {
                             if (rowOffset == 0 && columnOffset == 0) {
                                 continue;
                             }
-
                             int neighborRow = row + rowOffset;
                             int neighborColumn = column + columnOffset;
+
                             if (neighborRow >= 0 && neighborRow < rows
                                     && neighborColumn >= 0 && neighborColumn < columns) {
-                                differenceSum += grid[neighborRow][neighborColumn].substrateEnergy()
-                                        - substrateEnergy;
+                                degree++;
+                                incomingEnergy += coefficient
+                                        * grid[neighborRow][neighborColumn].substrateEnergy();
                             }
                         }
                     }
-                    substrateEnergy += coefficient * differenceSum;
+                    substrateEnergy = (1.0 - degree * coefficient) * substrateEnergy
+                            + incomingEnergy;
                 }
-
                 nextGrid[row][column] = new State(grid[row][column].cellState(), substrateEnergy);
             }
         }
-
         swapGrids();
     }
 
@@ -103,8 +154,10 @@ public class Environment implements StateSpace<State> {
             for (int column = 0; column < columns; column++) {
                 grid[row][column] = new State(CellState.DEAD, 0.0);
                 nextGrid[row][column] = new State(CellState.DEAD, 0.0);
+                injection[row][column] = 0.0;
             }
         }
+        dissipation = 0.0;
         generation = 0;
     }
 
@@ -141,14 +194,59 @@ public class Environment implements StateSpace<State> {
         grid[row][column] = new State(current.cellState(), substrateEnergy);
     }
 
+    public void setInjection(int row, int column, double energy) {
+        requireInside(row, column);
+        
+        if (!Double.isFinite(energy) || energy < 0.0) {
+            throw new IllegalArgumentException("injection must be finite and non-negative");
+        }
+        injection[row][column] = energy;
+    }
+
+    public void setUniformInjection(double energy) {
+        if (!Double.isFinite(energy) || energy < 0.0) {
+            throw new IllegalArgumentException("injection must be finite and non-negative");
+        }
+        for (int row = 0; row < rows; row++) {
+            for (int column = 0; column < columns; column++) {
+                injection[row][column] = energy;
+            }
+        }
+    }
+
+    public double getInjection(int row, int column) {
+        requireInside(row, column);
+        return injection[row][column];
+    }
+
     public double getTotalSubstrateEnergy() {
         double total = 0.0;
+
         for (int row = 0; row < rows; row++) {
             for (int column = 0; column < columns; column++) {
                 total += grid[row][column].substrateEnergy();
             }
         }
         return total;
+    }
+
+    public double getTotalInjection() {
+        double total = 0.0;
+
+        for (int row = 0; row < rows; row++) {
+            for (int column = 0; column < columns; column++) {
+                total += injection[row][column];
+            }
+        }
+        return total;
+    }
+
+    public double getDissipation() {
+        return dissipation;
+    }
+
+    public Model getModel() {
+        return model;
     }
 
     public int getPopulation() {
@@ -208,7 +306,6 @@ public class Environment implements StateSpace<State> {
                 }
                 int neighborRow = row + rowOffset;
                 int neighborColumn = column + columnOffset;
-
                 if (neighborRow >= 0 && neighborRow < rows
                         && neighborColumn >= 0 && neighborColumn < columns
                         && grid[neighborRow][neighborColumn].cellState().isAlive()) {
