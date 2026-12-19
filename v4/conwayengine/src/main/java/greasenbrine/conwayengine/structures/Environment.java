@@ -86,7 +86,7 @@ public class Environment implements StateSpace<State> {
         for (int row = 0; row < rows; row++) {
             for (int column = 0; column < columns; column++) {
                 int neighbors = countAliveNeighbors(row, column);
-                boolean nextAlive = rule.next(isAlive(row, column), neighbors);
+                boolean nextAlive = rule.next(grid[row][column].cellState().isAlive(), neighbors);
                 nextGrid[row][column] = new State(nextAlive ? CellState.ALIVE : CellState.DEAD,
                         grid[row][column].substrateEnergy());
             }
@@ -96,26 +96,23 @@ public class Environment implements StateSpace<State> {
 
     private void stepM0() {
         diffuse();
-
         double nextDissipation = dissipation;
+
         for (int row = 0; row < rows; row++) {
             for (int column = 0; column < columns; column++) {
                 boolean currentAlive = grid[row][column].cellState().isAlive();
                 int neighbors = countAliveNeighbors(row, column);
                 boolean conwayAlive = rule.next(currentAlive, neighbors);
                 double substrateEnergy = grid[row][column].substrateEnergy();
-                boolean survives = false;
-
-                if (conwayAlive) {
-                    double threshold = currentAlive
+                double threshold = currentAlive // true for maintenance, false for birth
                             ? gains.maintenance()
                             : gains.maintenance() * gains.birthGainFactor();
-                    if (substrateEnergy > threshold) {
-                        survives = true;
+                boolean survives = conwayAlive && substrateEnergy > threshold;
+
+                if (survives) {
                         substrateEnergy -= gains.maintenance();
                         nextDissipation += gains.maintenance();
                     }
-                }
                 substrateEnergy += injection[row][column];
                 nextGrid[row][column] = new State(survives ? CellState.ALIVE : CellState.DEAD,
                         substrateEnergy);
@@ -126,16 +123,18 @@ public class Environment implements StateSpace<State> {
     }
 
     public void diffuse() {
-        if (model != Model.M0) {
+        if (model == Model.BASELINE) {
             return;
         }
         double coefficient = diffusion.coefficient();
+        if (coefficient == 0.0) {
+            return;
+        }
 
         for (int row = 0; row < rows; row++) {
             for (int column = 0; column < columns; column++) {
                 double substrateEnergy = grid[row][column].substrateEnergy();
 
-                if (coefficient != 0.0) {
                     int degree = 0;
                     double incomingEnergy = 0.0;
                     for (int rowOffset = -1; rowOffset <= 1; rowOffset++) {
@@ -146,8 +145,7 @@ public class Environment implements StateSpace<State> {
                             int neighborRow = row + rowOffset;
                             int neighborColumn = column + columnOffset;
 
-                            if (neighborRow >= 0 && neighborRow < rows
-                                    && neighborColumn >= 0 && neighborColumn < columns) {
+                        if (isInsideSimulation(neighborRow, neighborColumn)) {
                                 degree++;
                                 incomingEnergy += coefficient
                                         * grid[neighborRow][neighborColumn].substrateEnergy();
@@ -155,7 +153,6 @@ public class Environment implements StateSpace<State> {
                         }
                     }
                     substrateEnergy = (1.0 - degree * coefficient) * substrateEnergy + incomingEnergy;
-                }
                 nextGrid[row][column] = new State(grid[row][column].cellState(), substrateEnergy);
             }
         }
@@ -176,13 +173,15 @@ public class Environment implements StateSpace<State> {
 
     public boolean isAlive(int row, int column) {
         requireInside(row, column);
-        return grid[row][column].cellState().isAlive();
+        return grid[toSimulationRow(row)][toSimulationColumn(column)].cellState().isAlive();
     }
 
     public void setAlive(int row, int column, boolean alive) {
         requireInside(row, column);
-        State current = grid[row][column];
-        grid[row][column] = new State(alive ? CellState.ALIVE : CellState.DEAD,
+        int simulationRow = toSimulationRow(row);
+        int simulationColumn = toSimulationColumn(column);
+        State current = grid[simulationRow][simulationColumn];
+        grid[simulationRow][simulationColumn] = new State(alive ? CellState.ALIVE : CellState.DEAD,
                 current.substrateEnergy());
     }
 
