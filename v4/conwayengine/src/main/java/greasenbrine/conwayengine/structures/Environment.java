@@ -47,7 +47,6 @@ public class Environment implements StateSpace<State> {
                         substrateEnergy);
             }
         }
-
         swapGrids();
         generation++;
     }
@@ -66,9 +65,9 @@ public class Environment implements StateSpace<State> {
                             if (rowOffset == 0 && columnOffset == 0) {
                                 continue;
                             }
-
                             int neighborRow = row + rowOffset;
                             int neighborColumn = column + columnOffset;
+
                             if (neighborRow >= 0 && neighborRow < rows
                                     && neighborColumn >= 0 && neighborColumn < columns) {
                                 differenceSum += grid[neighborRow][neighborColumn].substrateEnergy()
@@ -78,11 +77,9 @@ public class Environment implements StateSpace<State> {
                     }
                     substrateEnergy += coefficient * differenceSum;
                 }
-
                 nextGrid[row][column] = new State(grid[row][column].cellState(), substrateEnergy);
             }
         }
-
         swapGrids();
     }
 
@@ -131,6 +128,7 @@ public class Environment implements StateSpace<State> {
 
     public double getTotalSubstrateEnergy() {
         double total = 0.0;
+        
         for (int row = 0; row < rows; row++) {
             for (int column = 0; column < columns; column++) {
                 total += grid[row][column].substrateEnergy();

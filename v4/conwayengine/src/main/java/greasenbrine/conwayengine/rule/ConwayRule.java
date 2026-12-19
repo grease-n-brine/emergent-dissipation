@@ -10,11 +10,9 @@ public final class ConwayRule {
         if (neighbors < 0 || neighbors > 8) {
             throw new IllegalArgumentException("Neighbor count must be between 0 and 8.");
         }
-
         if (alive) {
             return neighbors == 2 || neighbors == 3;
         }
-
         return neighbors == 3;
     }
 }
