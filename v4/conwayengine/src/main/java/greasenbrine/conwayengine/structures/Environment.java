@@ -8,6 +8,8 @@ import greasenbrine.conwayengine.structures.parameters.DiffusionParameters;
 import greasenbrine.shared.structures.StateSpace;
 
 public class Environment implements StateSpace<State> {
+    public static final int DEFAULT_BUFFER_WIDTH = 100;
+
     public enum Model {
         BASELINE,
         M0
@@ -15,6 +17,9 @@ public class Environment implements StateSpace<State> {
 
     private final int rows;
     private final int columns;
+    private final int visibleRows;
+    private final int visibleColumns;
+    private final int bufferWidth;
     private final ConwayRule rule;
     private final Model model;
     private final DiffusionParameters diffusion;
@@ -25,9 +30,14 @@ public class Environment implements StateSpace<State> {
     private double dissipation;
     private long generation;
 
-    private Environment(int rows, int columns, ConwayRule rule, Model model,
+    public Environment(int rows, int columns, ConwayRule rule, Model model,
             DiffusionParameters diffusion, CellGainParameters gains) {
-        if (rows <= 0 || columns <= 0) {
+        this(rows, columns, DEFAULT_BUFFER_WIDTH, rule, model, diffusion, gains);
+    }
+
+    public Environment(int visibleRows, int visibleColumns, int bufferWidth,
+            ConwayRule rule, Model model, DiffusionParameters diffusion, CellGainParameters gains) {
+        if (visibleRows <= 0 || visibleColumns <= 0) {
             throw new IllegalArgumentException("World dimensions must be positive.");
         }
         this.rows = rows;
