@@ -40,8 +40,14 @@ public class Environment implements StateSpace<State> {
         if (visibleRows <= 0 || visibleColumns <= 0) {
             throw new IllegalArgumentException("World dimensions must be positive.");
         }
-        this.rows = rows;
-        this.columns = columns;
+        if (bufferWidth < 0) {
+            throw new IllegalArgumentException("Buffer width must be non-negative.");
+        }
+        this.visibleRows = visibleRows;
+        this.visibleColumns = visibleColumns;
+        this.bufferWidth = bufferWidth;
+        this.rows = Math.addExact(visibleRows, Math.multiplyExact(bufferWidth, 2));
+        this.columns = Math.addExact(visibleColumns, Math.multiplyExact(bufferWidth, 2));
         this.rule = Objects.requireNonNull(rule, "rule");
         this.model = Objects.requireNonNull(model, "model");
 
