@@ -85,7 +85,7 @@ with life-like characteristics, including organized
 morphologies and movement
 \cite{chan2019lenia,chan2020expanded}.
 
-However, the Lenia formulation considered here does not
+However, the standard Lenia formulation does not
 explicitly model a finite, depletable resource budget
 that constrains the continued evolution of its patterns.
 This distinction motivates a related question: how does
@@ -117,7 +117,7 @@ functional organization in the system.
 
 To study persistence under finite budgets, we decouple the automaton into 
 a structural dynamics layer, governing rule-based state transitions, 
-and a resource-dissipation layer, governing birthday, uptake, diffusion, and irreversible 
+and a resource-dissipation layer, governing birth eligibility, local consumption, diffusion, and irreversible
 loss. Rather than replacing baseline transition rules, the resource layer gates or 
 modulates local state updates.
 
@@ -134,10 +134,10 @@ dissipation \cite{michaelian2023}.
 
 This distinction is useful when framed around emergent functional organization. 
 If patterns simply fade in density under scarcity, resource coupling acts as a trivial 
-filter. If persistence instead depends on spatial positioning, internal transfer, or 
+filter. If persistence instead depends on spatial positioning, substrate redistribution, or
 harvesting dynamics, the constraint can reveal differentiated roles, such as foraging edges, 
 transport paths, and core regions, that do not appear in unconstrained runs. The study uses 
-three separate resource regimes.
+an unconstrained reference and two resource regimes.
 
 \subsection{Unconstrained Baseline}
 
@@ -152,30 +152,22 @@ the system.
 
 \subsection{Open-Driven Dissipation}
 
-The open-driven regime adds localized, stochastic and seeded external injection $i_t(x)>0$ 
+The open-driven regime adds external injection $i_t(x)\geq 0$, positive at selected sites and ticks,
 while retaining ongoing dissipation. Injection tests whether sustained activity can 
 approach a steady state near resource gradients and whether continued emission can 
 be supported or influenced by a supply threshold.
+The current implementation supports fixed per-site injection repeated each tick;
+seeded stochastic injection schedules remain planned.
 
-\subsection{A Ladder of Nested Energy Models}
+\subsection{Substrate Resource Model}
 
-Rather than commit to a single energy-transfer mechanism, we build the resource layer 
-as a ladder in which each iteration adds exactly one mechanism to the previous one. 
-The iterations are:
-
-\begin{enumerate}
-    \item \textbf{M0, diffusing substrate:} energy lives only on the substrate, diffuses locally, and active cells pay their metabolic cost directly from the substrate at their own site. There is no cell-held reserve.
-    \item \textbf{M1, reserve:} cells draw substrate energy into an internal reserve and can ride out local scarcity until the reserve is exhausted.
-\end{enumerate}
-
-Both rungs share the same Conway structural layer, the same substrate diffusion, 
-and the same dissipation account, and both satisfy an exact conservation identity.
+The resource layer is M0, a substrate-only model. M0 couples the unconstrained Conway baseline to diffusing substrate energy through local eligibility thresholds and metabolic cost.
 
 \subsection{Discrete to Continuous Regimes}
 
 Evaluating both discrete and continuous automata helps separate general resource 
 effects from rule-specific artifacts. In discrete cellular automata, finite state 
-sets and local neighborhood updates allow exact accounting of resource uptake, transfer, 
+sets and local neighborhood updates allow explicit accounting of resource uptake, transfer, 
 and dissipation across distinct state transitions, with Conway's Game of Life serving as 
 an initial starting point. In continuous cellular automata, real-valued states and spatial 
 kernel dynamics shift the focus toward smooth state evolution, allowing resource availability 
