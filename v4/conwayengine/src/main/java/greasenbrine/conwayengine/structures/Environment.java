@@ -3,16 +3,26 @@ package greasenbrine.conwayengine.structures;
 import java.util.Objects;
 
 import greasenbrine.conwayengine.rule.ConwayRule;
+import greasenbrine.conwayengine.structures.parameters.CellGainParameters;
 import greasenbrine.conwayengine.structures.parameters.DiffusionParameters;
 import greasenbrine.shared.structures.StateSpace;
 
 public class Environment implements StateSpace<State> {
+    public enum Model {
+        BASELINE,
+        M0
+    }
+
     private final int rows;
     private final int columns;
     private final ConwayRule rule;
+    private final Model model;
     private final DiffusionParameters diffusion;
+    private final CellGainParameters gains;
+    private final double[][] injection;
     private State[][] grid;
     private State[][] nextGrid;
+    private double dissipation;
     private long generation;
 
     public Environment(int rows, int columns, ConwayRule rule, DiffusionParameters diffusion) {
