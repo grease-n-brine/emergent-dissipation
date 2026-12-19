@@ -4,6 +4,7 @@
 		{
 			"label": "Build manuscript PDF",
 			"type": "shell",
+			// From the repository root: (cd manuscript && tectonic --outdir .. Manuscript.tex)
 			"command": "cd \"${workspaceFolder}/manuscript\" && tectonic --outdir \"${workspaceFolder}\" Manuscript.tex",
 			"isBackground": false,
 			"problemMatcher": [],
