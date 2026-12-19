@@ -46,7 +46,6 @@ public class Environment implements StateSpace<State> {
         this.injection = new double[rows][columns];
         this.grid = new State[rows][columns];
         this.nextGrid = new State[rows][columns];
-
         for (int row = 0; row < rows; row++) {
             for (int column = 0; column < columns; column++) {
                 grid[row][column] = new State(CellState.DEAD, 0.0);
@@ -197,6 +196,7 @@ public class Environment implements StateSpace<State> {
 
     public void setInjection(int row, int column, double energy) {
         requireInside(row, column);
+        
         if (!Double.isFinite(energy) || energy < 0.0) {
             throw new IllegalArgumentException("injection must be finite and non-negative");
         }
@@ -221,6 +221,7 @@ public class Environment implements StateSpace<State> {
 
     public double getTotalSubstrateEnergy() {
         double total = 0.0;
+
         for (int row = 0; row < rows; row++) {
             for (int column = 0; column < columns; column++) {
                 total += grid[row][column].substrateEnergy();
@@ -231,6 +232,7 @@ public class Environment implements StateSpace<State> {
 
     public double getTotalInjection() {
         double total = 0.0;
+
         for (int row = 0; row < rows; row++) {
             for (int column = 0; column < columns; column++) {
                 total += injection[row][column];
@@ -249,6 +251,7 @@ public class Environment implements StateSpace<State> {
 
     public int getPopulation() {
         int population = 0;
+
         for (int row = 0; row < rows; row++) {
             for (int column = 0; column < columns; column++) {
                 if (grid[row][column].cellState().isAlive()) {
@@ -295,6 +298,7 @@ public class Environment implements StateSpace<State> {
 
     private int countAliveNeighbors(int row, int column) {
         int neighbors = 0;
+
         for (int rowOffset = -1; rowOffset <= 1; rowOffset++) {
             for (int columnOffset = -1; columnOffset <= 1; columnOffset++) {
                 if (rowOffset == 0 && columnOffset == 0) {
