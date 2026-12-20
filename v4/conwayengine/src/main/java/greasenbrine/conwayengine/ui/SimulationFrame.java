@@ -76,13 +76,13 @@ public class SimulationFrame {
                 new CellGainParameters(0.05, 1.5));
     }
 
-    /** Randomizes visible activity and initializes every visible site with unit energy. */
+    /** Randomizes visible activity and substrate energy for an initial run. */
     private void seed() {
         SplittableRandom random = new SplittableRandom();
         for (int row = 0; row < GRID_SIZE; row++) {
             for (int column = 0; column < GRID_SIZE; column++) {
-                environment.setAlive(row, column, random.nextDouble() < 0.25);
-                environment.setSubstrateEnergy(row, column, 1.0);
+                environment.setAlive(row, column, random.nextDouble() < 0.50);
+                environment.setSubstrateEnergy(row, column, random.nextDouble() * 5.0);
             }
         }
     }
