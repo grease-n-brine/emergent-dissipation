@@ -23,6 +23,8 @@ Halifax, NS, Canada
 
 \begin{document}
 
+\bstctlcite{IEEEtranBSTControl}
+
 \maketitle
 
 % ---------------------------------------------------------
@@ -181,8 +183,8 @@ to modulate local growth, decay, or mass transport directly.
 
 \subsection{Conway Baseline}
 
-The initial model is Conway's Game of Life \cite{gardner1970} on a two-dimensional grid. 
-Each cell $x$ has activity
+The initial model is Conway's Game of Life \cite{gardner1970} on a finite
+two-dimensional grid $\Omega\subset\mathbb{Z}^2$. Each cell $x\in\Omega$ has activity
 
 $$
 A_t(x)\in\lbrace0,1\rbrace,
@@ -204,15 +206,16 @@ $$
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.88\columnwidth]{figures/conway-canonical-patterns.png}
-\caption{Canonical Conway structures used for baseline comparison: block,
+\caption{Canonical Conway structures: block,
 blinker, beacon, glider, lightweight spaceship, and Gosper glider gun
 \cite{berlekamp1982}.}
 \label{fig:conway-canonical-patterns}
 \end{figure}
 
-The Gosper glider gun emits a continuing stream of gliders on an unbounded
-lattice and is presented in the collection by Berlekamp, Conway, and Guy
-\cite{berlekamp1982}.
+The Gosper glider gun periodically emits gliders and is presented in the
+collection by Berlekamp, Conway, and Guy \cite{berlekamp1982}. On a finite
+grid, emitted gliders may reach the boundary, where their subsequent evolution
+is affected by the boundary rules.
 
 \begin{figure}[H]
 \centering
@@ -233,10 +236,33 @@ redistribution associated with glider production. Comparisons with
 unconstrained Conway runs and randomized initial configurations can help
 place such patterns in context.
 
+\subsection{Spatial Domain and Boundary Conditions}
+
+The simulated region $\Omega$ is a finite rectangle. Activity beyond its
+outer edge is treated as inactive, and substrate does not diffuse across that
+boundary. Select experiments use a visible viewport $V\subseteq\Omega$
+surrounded by a hidden buffer $b$ cells wide. The buffer is hidden from view,
+but its cells are simulated alongside those in $V$. Activity can therefore
+extend beyond the visible viewport. The buffer has a fixed width throughout a
+run, with an implementation default of 100 cells on each side; its width can
+also be set to zero for constrained boundary runs. Global resource and dissipation totals include the entire
+simulated region, including the buffer.
+
+The buffer separates the visible viewport from the computational boundary,
+but that boundary can influence the observed dynamics over time. If $b>T$,
+the outer boundary cannot influence the viewport during the first $T$
+generations because each update cascades at most one moore-neighborhood distance per generation.
+
+The local rules could be extended to an unbounded lattice, for example through
+a computational region that pads as needed. This extension is not part of
+the present implementation. On an unbounded Conway lattice, an isolated Gosper
+glider gun emits gliders that travel indefinitely, allowing its population to
+grow without bound. A finite grid can still represent the gun and glider
+emission, but cannot contain an indefinitely growing glider stream of cells.
+
 \subsection{Common Resource Layer}
 
-Let $\Lambda$ be an unbounded two-dimensional lattice. At each site
-$x\in\Lambda$, binary activity $A_t(x)\in\{0,1\}$ is accompanied by
+At each simulated site $x\in\Omega$, binary activity $A_t(x)\in\{0,1\}$ is accompanied by
 substrate energy $E_t(x)\geq 0$. Energy can be supplied at selected sites
 or distributed across the substrate through specified or seeded initial
 conditions, with optional external influx $i_t(x)\geq 0$, where
@@ -257,16 +283,17 @@ threshold; $\gamma>1$ raises the energy required for birth eligibility
 and every accepted active site consumes $c$.
 
 In M0, each tick begins with the substrate step: local diffusion
-over the in-grid Moore neighborhood $\mathcal{N}(x)$ with coefficient
+over the in-domain Moore neighborhood $\mathcal{N}_{\Omega}(x)$ with coefficient
 $\kappa\in[0,1/8]$,
 \begin{equation}
-    \tilde{E}_t(x)=E_t(x)+\kappa\sum_{y\in\mathcal{N}(x)}
+    \tilde{E}_t(x)=E_t(x)+\kappa\sum_{y\in\mathcal{N}_{\Omega}(x)}
         \bigl(E_t(y)-E_t(x)\bigr).
     \label{eq:diffusion}
 \end{equation}
-The exchange is symmetric, so $\sum_x\tilde{E}_t(x)=\sum_x E_t(x)$, and the
+The exchange is symmetric within $\Omega$, so
+$\sum_{x\in\Omega}\tilde{E}_t(x)=\sum_{x\in\Omega}E_t(x)$, and the
 bound $8\kappa\leq 1$ keeps $\tilde{E}_t(x)\geq 0$. Setting $\kappa=0$
-recovers a static substrate.
+completely eliminates substrate diffusion.
 
 \subsection{M0: Diffusing Substrate, Zero Reserve}
 
@@ -283,7 +310,7 @@ and the updates are
 \begin{align}
     A_{t+1}(x) &= S_t(x), \\
     E_{t+1}(x) &= \tilde{E}_t(x)-c\,S_t(x)+i_t(x), \\
-    H_{t+1} &= H_t+c\sum_{x\in\Lambda}S_t(x).
+    H_{t+1} &= H_t+c\sum_{x\in\Omega}S_t(x).
 \end{align}
 Injection is added after the gate and cost deduction, so it first becomes
 available for activity on the following tick.
@@ -296,8 +323,8 @@ allows study of local depletion and movement.
 
 M0 satisfies a global energy balance:
 \begin{equation}
-    \sum_{x \in \Lambda} E_{t+1}(x)+H_{t+1}
-    = \sum_{x \in \Lambda}\bigl[E_t(x)+i_t(x)\bigr]+H_t,
+    \sum_{x \in \Omega} E_{t+1}(x)+H_{t+1}
+    = \sum_{x \in \Omega}\bigl[E_t(x)+i_t(x)\bigr]+H_t,
     \label{eq:balance}
 \end{equation}
 Under a closed budget, the sum of substrate and dissipated energy is constant.
