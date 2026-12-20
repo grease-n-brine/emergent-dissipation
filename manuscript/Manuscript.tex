@@ -10,7 +10,7 @@
 % Title and Author
 % ---------------------------------------------------------
 
-\title{Emergent Self-Organization Under Resource Constraints: State Persistence in Dissipative Cellular Automata}
+\title{Emergent Self-Organization Under Resource Constraints: State Persistence in Conway's Game of Life}
 
 \author{
 \IEEEauthorblockN{Zawad Atif}
@@ -34,19 +34,18 @@ Halifax, NS, Canada
 \begin{abstract}
 Understanding how organized states emerge and persist under
 physical constraints is a central problem in biological life,
-chemical evolution, and non-equilibrium thermodynamics. Continuous and discrete
-cellular automata provide abstract and computational models for studying how
-complex patterns arise from deliberately simple local interactions.
+chemical evolution, and non-equilibrium thermodynamics. Cellular automata
+provide abstract computational models for studying how complex patterns
+arise from simple local interactions.
 However, how these patterns persist under finite resource availability
 and irreversible dissipation remains a fairly open question.
 
-This study aims to examine resource-constrained self-organization
-in select cellular automaton frameworks by focusing on the relationship between resource availability, dissipative dynamics, and the
-persistence of organized structures. By introducing resource
-constraints, we aim to investigate how resource depletion and distribution can potentially govern the emergence and longevity of
-organized patterns, and whether spatial
-patterns of resource accumulation and redistribution correspond
-to distinct functional roles that sustain system activity.
+This study examines resource-constrained self-organization in Conway's Game
+of Life, focusing on how resource availability and dissipation affect
+activity persistence. It introduces resource constraints to investigate how
+depletion and redistribution may shape the emergence and longevity of
+organized patterns, and whether spatial resource distributions correspond
+to distinct functional roles that sustain activity.
 \end{abstract}
 
 % ---------------------------------------------------------
@@ -87,13 +86,11 @@ with life-like characteristics, including organized
 morphologies and movement
 \cite{chan2019lenia,chan2020expanded}.
 
-However, the standard Lenia formulation does not
-explicitly model a finite, depletable resource budget
-that constrains the continued evolution of its patterns.
-This distinction motivates a related question: how does
-organized structure emerge and persist when its dynamics
-are subject to resource availability and
-dissipative processes?
+However, the standard formulations of Lenia and Conway's Game of Life do not
+explicitly model a finite, depletable resource budget that constrains the
+continued evolution of their patterns. This contrast motivates the question
+examined here: how does activity in Conway's Game of Life persist when its
+dynamics are subject to resource availability and dissipative processes?
 
 This question aims to connect artificial-life research with
 non-equilibrium thermodynamics. Biological systems
@@ -138,8 +135,7 @@ This distinction is useful when framed around emergent functional organization.
 If patterns simply fade in density under scarcity, resource coupling acts as a trivial 
 filter. If persistence instead depends on spatial positioning, substrate redistribution, or
 harvesting dynamics, the constraint can reveal differentiated roles, such as foraging edges, 
-transport paths, and core regions, that do not appear in unconstrained runs. The study uses
-an unconstrained reference and two resource regimes.
+transport paths, and core regions, that do not appear in unconstrained runs.
 
 \subsection{Unconstrained Baseline}
 
@@ -165,16 +161,6 @@ seeded stochastic injection schedules remain planned.
 
 The resource layer is M0, a substrate-only model. M0 couples the unconstrained Conway baseline to diffusing substrate energy through local eligibility thresholds and metabolic cost.
 
-\subsection{Discrete to Continuous Regimes}
-
-Evaluating both discrete and continuous automata helps separate general resource 
-effects from rule-specific artifacts. In discrete cellular automata, finite state
-sets and local neighborhood updates allow explicit accounting of resource uptake, transfer, 
-and dissipation across distinct state transitions, with Conway's Game of Life serving as
-an initial starting point. In continuous cellular automata, real-valued states and spatial
-kernel dynamics shift the focus toward smooth state evolution, allowing resource availability
-to modulate local growth, decay, or mass transport directly.
-
 % ---------------------------------------------------------
 % 3. Conway's Game of Life
 % ---------------------------------------------------------
@@ -183,7 +169,7 @@ to modulate local growth, decay, or mass transport directly.
 
 \subsection{Conway Baseline}
 
-The initial model is Conway's Game of Life \cite{gardner1970} on a finite
+The model considered here is Conway's Game of Life \cite{gardner1970} on a finite
 two-dimensional grid $\Omega\subset\mathbb{Z}^2$. Each cell $x\in\Omega$ has activity
 
 $$
@@ -349,33 +335,19 @@ M0 & Substrate diffusion, local cost & $c,\ \kappa,\ \gamma,\ i$ \\
 \end{table}
 
 % ---------------------------------------------------------
-% 5. M0 Results
+% 4. M0 Results
 % ---------------------------------------------------------
 
 \section{M0: Diffusing Substrate Results}
 
 % ---------------------------------------------------------
-% 7. Baseline and M0 Comparison
+% 5. Baseline and M0 Comparison
 % ---------------------------------------------------------
 
 \section{Baseline and M0 Comparison}
 
-\section{Lenia}
-
-\subsection{Lenia Baseline}
-
-\subsection{Common Resource Layer}
-
-\subsection{Resource-Constrained Dynamics}
-
-\subsection{Conservation and Lenia Recovery}
-
-\section{Lenia Resource-Constrained Results}
-
-\section{Lenia Baseline and Resource-Constrained Comparison}
-
 % ---------------------------------------------------------
-% 8. Discussion
+% 6. Discussion
 % ---------------------------------------------------------
 
 \section{Discussion}
@@ -389,12 +361,10 @@ supplies cells from a diffusing local substrate and tracks exact substrate accou
 The coupling of metabolism to a spatial resource
 also parallels Sugarscape \cite{epstein1996}, in which mobile agents harvest
 sugar and expend it through metabolism. Unlike Sugarscape, the Conway cells
-in this study do not move independently of the structural rule. Finally,
-Flow-Lenia \cite{plantec2025} extends Lenia \cite{chan2019lenia} with mass
-conservation so that activity itself is conserved.
+in this study do not move independently of the structural rule.
 
 % ---------------------------------------------------------
-% 9. Conclusion
+% 7. Conclusion
 % ---------------------------------------------------------
 
 \section{Conclusion}
