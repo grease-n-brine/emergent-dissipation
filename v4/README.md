@@ -8,3 +8,7 @@ V4 studies resource constraints and dissipation in cellular automata. The uncons
 
 - [Conway Engine](conwayengine/README.md): synchronous B3/S23 and M0 substrate accounting.
 - [Lenia Engine](leniaengine/README.md): empty rule, environment, state, and parameter placeholders.
+
+## Manuscript
+
+The V4 manuscript source, bibliography, figures, and compiled PDF are in [manuscript](manuscript/README.md).
