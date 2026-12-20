@@ -2,7 +2,7 @@ package greasenbrine.conwayengine;
 
 import javax.swing.SwingUtilities;
 
-import greasenbrine.conwayengine.ui.simulation.SimulationFrame;
+import greasenbrine.conwayengine.ui.SimulationFrame;
 
 public class ConwayEngine {
     public static void main(String[] args) {
