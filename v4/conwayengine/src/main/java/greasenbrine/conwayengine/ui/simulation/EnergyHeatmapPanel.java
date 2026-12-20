@@ -10,13 +10,21 @@ import javax.swing.JPanel;
 
 import greasenbrine.conwayengine.structures.Environment;
 
+/** Renders visible substrate energy using a per-frame normalized color scale. */
 public class EnergyHeatmapPanel extends JPanel {
     private final Environment environment;
     private final int cellSize;
 
+    /**
+     * Creates a heatmap for the environment's visible viewport.
+     *
+     * @param environment source of substrate energy
+     * @param cellSize width and height of each rendered cell in pixels
+     * @throws IllegalArgumentException if {@code cellSize} is not positive
+     */
     public EnergyHeatmapPanel(Environment environment, int cellSize) {
         this.environment = Objects.requireNonNull(environment, "environment");
-        
+
         if (cellSize <= 0) {
             throw new IllegalArgumentException("cellSize must be positive");
         }
@@ -26,6 +34,11 @@ public class EnergyHeatmapPanel extends JPanel {
                 environment.getHeight() * cellSize));
     }
 
+    /**
+     * Paints each energy value as a color normalized to the visible maximum.
+     *
+     * @param graphics drawing context supplied by Swing
+     */
     @Override
     protected void paintComponent(Graphics graphics) {
         super.paintComponent(graphics);
@@ -45,6 +58,7 @@ public class EnergyHeatmapPanel extends JPanel {
         }
     }
 
+    /** Finds the largest substrate energy in the visible viewport. */
     private double findMaximumEnergy() {
         double maximumEnergy = 0.0;
         for (int row = 0; row < environment.getHeight(); row++) {
@@ -55,6 +69,13 @@ public class EnergyHeatmapPanel extends JPanel {
         return maximumEnergy;
     }
 
+    /**
+     * Scales energy to the interval from zero to one.
+     *
+     * @param energy substrate energy at one visible cell
+     * @param maximumEnergy largest visible energy value
+     * @return the relative energy, or zero when all visible energy is zero
+     */
     private double normalize(double energy, double maximumEnergy) {
         return maximumEnergy == 0.0 ? 0.0 : Math.min(1.0, energy / maximumEnergy);
     }
