@@ -1,4 +1,4 @@
-package greasenbrine.conwayengine.ui.simulation;
+package greasenbrine.conwayengine.ui;
 
 import java.awt.GridLayout;
 import java.util.SplittableRandom;
@@ -10,6 +10,8 @@ import greasenbrine.conwayengine.rule.ConwayRule;
 import greasenbrine.conwayengine.structures.Environment;
 import greasenbrine.conwayengine.structures.parameters.CellGainParameters;
 import greasenbrine.conwayengine.structures.parameters.DiffusionParameters;
+import greasenbrine.conwayengine.ui.simulation.ActivityGridPanel;
+import greasenbrine.conwayengine.ui.simulation.EnergyHeatmapPanel;
 
 /** Displays Conway activity and substrate energy side by side. */
 public class SimulationFrame {
