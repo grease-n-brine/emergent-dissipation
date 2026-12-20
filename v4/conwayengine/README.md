@@ -1,6 +1,6 @@
 # Conway Engine
 
-> **Project Status: UNDER DEVELOPMENT.**
+> **Project Status: UNDER DEVELOPMENT.** The Conway rule and grid environment are implemented. The entry point is a placeholder.
 
 A Java implementation of Conway's Game of Life for the V4 research line. The module provides an unconstrained baseline and an M0 substrate resource mode with synchronous updates, a finite hidden simulation buffer around a visible viewport, diffusion, maintenance cost, birth threshold, injection, and global dissipation accounting.
 
@@ -11,7 +11,6 @@ A Java implementation of Conway's Game of Life for the V4 research line. The mod
 - `State`: combines `CellState` and substrate energy.
 - `DiffusionParameters`: validates the global substrate diffusion coefficient.
 - `CellGainParameters`: validates maintenance cost and birth gain factor.
-- `SimulationFrame`: connects the model to the shared Swing window and side panel.
 
 ## Model
 

@@ -4,7 +4,7 @@
 
 Emergent Dissipation is a Java 17 Maven multi-module project that studies whether local rules under energy or information loss produce persistent structure. The root `pom.xml` lists every module.
 
-- `shared/`: common contracts (`Entity`, `Position`, `StateSpace`) and reusable Swing simulation UI scaffolding under `ui/simulation`.
+- `shared/`: framework-neutral contracts (`Entity`, `Position`, `StateSpace`).
 - `v1/dissipative/`: continuous node model (paused).
 - `v2/staterule/`: agents with ordered local rules on a two-state lattice.
 - `v3/life/`, `v3/elementary/`, `v3/briansbrain/`: classical cellular automata.

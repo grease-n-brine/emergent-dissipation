@@ -1,9 +1,8 @@
-# Shared Experiment Structures and UI
+# Shared Experiment Structures
 
-This module contains common experiment contracts and a small Swing shell for interactive simulations. Model behavior and rendering remain in each experiment module.
+This directory contains framework-neutral structures used across experiment versions.
 
-- `Entity`, `Position`, and `StateSpace` define shared experiment contracts.
-- `BiPosition` and `TriPosition` provide shared spatial representations.
-- `SimulationWindow` provides common run, step, reset, and clear controls.
-- `SimulationSidebar` stacks titled sections for model-specific settings and metrics.
+- `Entity` defines the common lifecycle and spatial contract for experiment objects.
+- `Position`, `BiPosition`, and `TriPosition` provide shared spatial representations.
+- `Grid` is an intentionally minimal shared grid contract; concrete grid behavior is implemented inside each experiment module.
 
