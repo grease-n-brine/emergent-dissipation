@@ -15,8 +15,8 @@ import greasenbrine.conwayengine.ui.simulation.EnergyHeatmapPanel;
 
 /** Displays Conway activity and substrate energy side by side. */
 public class SimulationFrame {
-    private static final int GRID_SIZE = 200;
-    private static final int BUFFER_WIDTH = 100;
+    private static final int GRID_SIZE = 100;
+    private static final int BUFFER_WIDTH = 50;
     private static final int CELL_SIZE = 3;
     private static final int TICK_MILLIS = 100;
 
