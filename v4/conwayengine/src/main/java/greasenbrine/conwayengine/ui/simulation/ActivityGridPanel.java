@@ -9,10 +9,18 @@ import javax.swing.JPanel;
 
 import greasenbrine.conwayengine.structures.Environment;
 
+/** Renders active cells as black squares on a white background. */
 public class ActivityGridPanel extends JPanel {
     private final Environment environment;
     private final int cellSize;
 
+    /**
+     * Creates an activity view for the environment's visible viewport.
+     *
+     * @param environment source of cell activity
+     * @param cellSize width and height of each rendered cell in pixels
+     * @throws IllegalArgumentException if {@code cellSize} is not positive
+     */
     public ActivityGridPanel(Environment environment, int cellSize) {
         this.environment = Objects.requireNonNull(environment, "environment");
         if (cellSize <= 0) {
@@ -24,6 +32,11 @@ public class ActivityGridPanel extends JPanel {
                 environment.getHeight() * cellSize));
     }
 
+    /**
+     * Paints every active cell in the visible viewport.
+     *
+     * @param graphics drawing context supplied by Swing
+     */
     @Override
     protected void paintComponent(Graphics graphics) {
         super.paintComponent(graphics);
