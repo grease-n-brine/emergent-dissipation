@@ -256,17 +256,9 @@ $i_t(x)=0$ in the closed-budget regime. A global dissipation account
 $H_t\geq 0$ accumulates all irreversibly lost energy.
 
 Let $\widehat{A}_{t+1}(x)$ be the Conway update computed from $A_t$.
-Let $c>0$ be the baseline
-maintenance cost and $\gamma\geq 1$ the birth gain factor. The energy
-threshold at a site is
-\begin{equation}
-    \theta_t(x)=c\,\bigl[A_t(x)+\gamma\,(1-A_t(x))\bigr],
-    \label{eq:threshold}
-\end{equation}
-so an existing cell must exceed $c$ and a candidate birth must exceed
-$\gamma c$. When $\gamma=1$, birth and maintenance use the same
-threshold; $\gamma>1$ raises the energy required for birth eligibility 
-and every accepted active site consumes $c$.
+Let $c>0$ be the maintenance cost and $\gamma\geq 1$ the birth threshold
+factor. Their role in determining whether a Conway candidate is accepted is
+described in the M0 update below.
 
 In M0, each tick begins with the substrate step: local diffusion
 over the in-domain Moore neighborhood $\mathcal{N}_{\Omega}(x)$ with coefficient
@@ -283,16 +275,19 @@ completely eliminates substrate diffusion.
 
 \subsection{M0: Diffusing Substrate, Zero Reserve}
 
-In M0, cells have no internal reserve. A site remains active only when
-its post-diffusion substrate energy exceeds the applicable threshold.
-Each accepted active site, including a birth, pays $c$ from the substrate at that site. The
-activity gate is defined as
-\begin{equation}
-    S_t(x)=\widehat{A}_{t+1}(x)\,
-    \mathbf{1}\bigl\{\tilde{E}_t(x)>\theta_t(x)\bigr\},
-    \label{eq:m0gate}
-\end{equation}
-and the updates are
+In M0, cells have no internal reserve. The ordinary Conway rule determines
+candidate active sites, and the post-diffusion substrate energy determines
+which candidates are accepted. A currently active cell that Conway preserves
+must have energy $\tilde{E}_t(x)>c$. A currently inactive site that Conway
+would activate as a birth must have energy $\tilde{E}_t(x)>\gamma c$. Both
+tests are strict, so energy equal to the threshold is insufficient. When
+$\gamma=1$, births and surviving cells have the same eligibility threshold;
+$\gamma>1$ makes births require more energy. A candidate that fails its energy
+check remains inactive.
+
+Let $S_t(x)$ equal 1 for an accepted Conway candidate and 0 otherwise.
+Every accepted active site, including a birth, consumes $c$ from the local
+substrate. The updates are
 \begin{align}
     A_{t+1}(x) &= S_t(x), \\
     E_{t+1}(x) &= \tilde{E}_t(x)-c\,S_t(x)+i_t(x), \\
