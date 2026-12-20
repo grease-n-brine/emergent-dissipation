@@ -7,6 +7,9 @@ import greasenbrine.conwayengine.structures.parameters.CellGainParameters;
 import greasenbrine.conwayengine.structures.parameters.DiffusionParameters;
 import greasenbrine.shared.structures.StateSpace;
 
+/**
+ * Represents the stateful environment for the Conway Engine simulation.
+ */
 public class Environment implements StateSpace<State> {
     public static final int DEFAULT_BUFFER_WIDTH = 100;
 
@@ -14,7 +17,6 @@ public class Environment implements StateSpace<State> {
         BASELINE,
         M0
     }
-
     private final int rows;
     private final int columns;
     private final int visibleRows;
@@ -30,6 +32,17 @@ public class Environment implements StateSpace<State> {
     private double dissipation;
     private long generation;
 
+    /**
+     * Constructs an environment with the specified viewport dimensions, rule, model, diffusion, and gains.
+     * Uses the default buffer width of {@link #DEFAULT_BUFFER_WIDTH}.
+     * @param rows the number of simulated rows in the environment
+     * @param columns the number of simulated columns in the environment
+     * @param rule the Conway rule to use for cell updates
+     * @param model the model to use for the simulation, depends on the methodology
+     * @param diffusion the diffusion parameters, required for M0+ models
+     * @param gains the cell gain parameters, required for M0+ models
+     * @throws IllegalArgumentException if any of the parameters are invalid
+     */
     public Environment(int rows, int columns, ConwayRule rule, Model model,
             DiffusionParameters diffusion, CellGainParameters gains) {
         this(rows, columns, DEFAULT_BUFFER_WIDTH, rule, model, diffusion, gains);
@@ -46,8 +59,8 @@ public class Environment implements StateSpace<State> {
         this.visibleRows = visibleRows;
         this.visibleColumns = visibleColumns;
         this.bufferWidth = bufferWidth;
-        this.rows = Math.addExact(visibleRows, Math.multiplyExact(bufferWidth, 2));
-        this.columns = Math.addExact(visibleColumns, Math.multiplyExact(bufferWidth, 2));
+        this.rows = visibleRows + 2 * bufferWidth;
+        this.columns = visibleColumns + 2 * bufferWidth;
         this.rule = Objects.requireNonNull(rule, "rule");
         this.model = Objects.requireNonNull(model, "model");
 
@@ -55,6 +68,7 @@ public class Environment implements StateSpace<State> {
             this.diffusion = Objects.requireNonNull(diffusion, "diffusion");
             this.gains = Objects.requireNonNull(gains, "gains");
         } else {
+            // fallback for baseline model
             this.diffusion = null;
             this.gains = null;
         }
@@ -73,6 +87,9 @@ public class Environment implements StateSpace<State> {
         generation = 0;
     }
 
+    /**
+     * Wraps the step logic for the specified model.
+     */
     public void step() {
         if (model == Model.M0) {
             stepM0();
@@ -82,6 +99,10 @@ public class Environment implements StateSpace<State> {
         generation++;
     }
 
+    /**
+     * Advances the environment by one simulation step.
+     * Uses the baseline B3/S23 Conway rule for cell updates.
+     */
     private void stepBaseline() {
         for (int row = 0; row < rows; row++) {
             for (int column = 0; column < columns; column++) {
