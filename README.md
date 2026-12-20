@@ -24,7 +24,7 @@ $$
 
 We also propose M0 has two resource regimes: a finite closed budget with no replenishment and an open regime with ongoing injection. The unconstrained Conway baseline is a well understood reference against these proposed dynamics.
 
-The manuscript draft is in [manuscript/Manuscript.tex](manuscript/Manuscript.tex).
+The manuscript is available in [Manuscript.pdf](Manuscript.pdf).
 
 ## Repository Layout
 

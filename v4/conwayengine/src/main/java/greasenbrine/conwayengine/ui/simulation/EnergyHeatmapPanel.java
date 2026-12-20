@@ -10,7 +10,7 @@ import javax.swing.JPanel;
 
 import greasenbrine.conwayengine.structures.Environment;
 
-/** Renders visible substrate energy using a per-frame normalized color scale. */
+/** Renders visible substrate energy as normalized grayscale. */
 public class EnergyHeatmapPanel extends JPanel {
     private final Environment environment;
     private final int cellSize;
@@ -35,7 +35,7 @@ public class EnergyHeatmapPanel extends JPanel {
     }
 
     /**
-     * Paints each energy value as a color normalized to the visible maximum.
+    * Paints zero energy white and the visible maximum black, with grayscale values between them.
      *
      * @param graphics drawing context supplied by Swing
      */
@@ -49,7 +49,9 @@ public class EnergyHeatmapPanel extends JPanel {
             for (int row = 0; row < environment.getHeight(); row++) {
                 for (int column = 0; column < environment.getWidth(); column++) {
                     double energy = environment.getSubstrateEnergy(row, column);
-                    drawing.setColor(EnergyGradient.colorAt(normalize(energy, maximumEnergy)));
+                    double normalized = normalize(energy, maximumEnergy);
+                    int shade = (int) Math.round(255 * (1.0 - normalized));
+                    drawing.setColor(new Color(shade, shade, shade));
                     drawing.fillRect(column * cellSize, row * cellSize, cellSize, cellSize);
                 }
             }
