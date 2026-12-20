@@ -19,6 +19,7 @@
         <module>v3/briansbrain</module>
         <module>v4/conwayengine</module>
         <module>v4/leniaengine</module>
+        <module>v5/phronomata</module>
     </modules>
 
     <properties>

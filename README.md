@@ -8,8 +8,9 @@ Emergent Dissipation is a long-term research project in artificial life and emer
 - **V2:** Deterministic agents following ordered local rules on a two-state lattice. Active.
 - **V3:** Classical cellular automata as references for local-rule dynamics and information loss. Active
 - **V4:** Resource-constrained cellular automata. Conway baseline and M0 implemented; Lenia scaffold added. Under Development.
+- **V5:** Phronomata, a novel cellular automata framework. Design placeholder; model details remain unspecified.
 
-## Current Research: Resource-Constrained Conway Study
+## V4: Resource-Constrained Conway Study
 
 The V4 manuscript separates Conway's structural update from an M0 substrate resource layer that accounts for diffusion, maintenance cost, birth eligibility, injection, and dissipation. It begins with an unconstrained Conway baseline, followed by M0.
 
@@ -24,7 +25,13 @@ $$
 
 We also propose M0 has two resource regimes: a finite closed budget with no replenishment and an open regime with ongoing injection. The unconstrained Conway baseline is a well understood reference against these proposed dynamics.
 
-The manuscript is available in [Manuscript.pdf](Manuscript.pdf).
+The V4 manuscript source and PDF are in [v4/manuscript](v4/manuscript/README.md).
+
+## V5: Phronomata
+
+Phronomata reserves a separate track for a novel cellular automata framework. Its state representation, spatial domain, neighborhood, transition semantics, and intended properties remain to be designed. The V5 module and manuscript are placeholders and do not prescribe model behavior.
+
+See the [V5 project overview](v5/README.md) and [V5 manuscript](v5/manuscript/README.md).
 
 ## Repository Layout
 
@@ -34,5 +41,7 @@ The manuscript is available in [Manuscript.pdf](Manuscript.pdf).
 - `v3/`: classical cellular automata used as reference systems.
 - `v4/conwayengine/`: Conway engine, Conway's Game of Life
 - `v4/leniaengine/`: Lenia Engine, based on Chan, 2019
-- `manuscript/`: manuscript draft and bibliography for the resource-constrained cellular-automata study.
+- `v4/manuscript/`: V4 resource-constrained Conway manuscript and figures.
+- `v5/`: Phronomata project scaffold.
+- `v5/manuscript/`: V5 manuscript scaffold.
 

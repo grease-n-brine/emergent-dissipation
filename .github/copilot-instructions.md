@@ -9,7 +9,9 @@ Emergent Dissipation is a Java 17 Maven multi-module project that studies whethe
 - `v2/staterule/`: agents with ordered local rules on a two-state lattice.
 - `v3/life/`, `v3/elementary/`, `v3/briansbrain/`: classical cellular automata.
 - `v4/conwayengine/`: Conway Engine reference implementation for v4.
-- `manuscript/`: Manuscript for the resource-bounded continuous cellular automata research project.
+- `v4/manuscript/`: V4 manuscript for resource-constrained Conway.
+- `v5/phronomata/`: empty Maven scaffold for Phronomata, a user-designed cellular automata framework; do not assume framework rules or semantics before they are specified.
+- `v5/manuscript/`: V5 manuscript placeholder.
 - `EMERGENT_DISSIPATION_TEXTBOOK.tex`: research notes.
 - `brainstorm/`: local scratch space, ignored by git.
 
