@@ -4,12 +4,12 @@ Emergent Dissipation is a long-term research project in artificial life and emer
 
 ## Research Projects
 
-- **V1:** Continuous node dynamics with stability-energy conversion and cluster assembly. Paused.
-- **V2:** Deterministic agents following ordered local rules on a two-state lattice. Active.
-- **V3:** Classical cellular automata as references for local-rule dynamics and information loss. Active.
-- **V4:** Resource-constrained cellular automata across discrete Conway and continuous Lenia regimes. Active.
-- **V5:** Phronomata, a design-stage study of continuous function approximation using cellular automata. Active.
-- **V6:** Nonequilibrium Cellular Organization, a local-rule, energy-constrained novel cellular-organization scaffold. Active.
+- **V1:** Continuous node dynamics with stability-energy conversion and cluster assembly. ``Paused``
+- **V2:** Deterministic agents following ordered local rules on a two-state lattice. ``Active``
+- **V3:** Classical cellular automata as references for local-rule dynamics and information loss. ``Active``
+- **V4:** Resource-constrained cellular automata across discrete Conway and continuous Lenia regimes. ``Active``
+- **V5:** Phronomata, a design-stage study of continuous function approximation using cellular automata. ``Active``
+- **V6:** Nonequilibrium particle-based self-organizing systems research. ``Active``
 
 ## V4: Resource-Constrained Cellular Automata
 
@@ -34,10 +34,9 @@ Phronomata asks whether a cellular automaton with local rules can approximate co
 
 See the [V5 project overview](v5_phronomata/README.md) and [V5 manuscript](v5_phronomata/manuscript/README.md).
 
-## V6: Nonequilibrium Cellular Organization
+## V6: Nonequilibrium Particle-Based Systems
 
-
-See the [V6 project overview](v6_nonequilibrium/README.md).
+V6 will explore whether driven particle interactions and resource dissipation can sustain organized structures.See the [V6 Project Overview](v6_nonequilibrium/README.md).
 
 ## Repository Layout
 
@@ -48,5 +47,5 @@ See the [V6 project overview](v6_nonequilibrium/README.md).
 - `v4_resource_conway/`: resource-constrained Conway engine, Conway's Game of Life
 - `v4/leniaengine/`: Lenia Engine, based on Chan, 2019
 - `v5_phronomata/`: Phronomata project scaffold.
-- `v6/prebiotic/`: V6 prebiotic chemical evolution idea placeholder.
+- `v6_nonequilibrium/`: particle-based nonequilibrium systems and self-organization research.
 
