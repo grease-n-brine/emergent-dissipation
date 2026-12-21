@@ -10,12 +10,11 @@ Emergent Dissipation is a Java 17 Maven multi-module project that studies whethe
 - `v3_cellular_automata/life/`, `v3_cellular_automata/elementary/`, `v3_cellular_automata/briansbrain/`, ...: classical cellular automata.
 - `v4_resource_conway/conwayengine/`: Conway research study with resource-constrained dynamics.
 - `v5_phronomata/phronomata/`: An open ended study of continuous function approximation using cellular automata.
-- `v6/prebiotic/`: design-only placeholder for prebiotic chemical evolution; alive/dead criteria, local chemistry, and dynamics remain unspecified.
-- `EMERGENT_DISSIPATION_TEXTBOOK.tex`: research notes.
+- `v6_nonequilibrium/`: 2D nonequilibrium cellular-organization scaffold that reuses the Conway Engine environment and visualization; future local rules implement the shared `BinaryCellularRule` contract.- `EMERGENT_DISSIPATION_TEXTBOOK.tex`: research notes.
 
 ## Naming and Layout
 
-- Module directory: `v<N>/<name>`, lowercase, one word (`v3/briansbrain`).
+- Module directories use lowercase version/project paths, such as `v3_cellular_automata/life` and `v6_nonequilibrium`.
 - Maven `artifactId`: `emergent-<name>-v<N>`; `name`: `Emergent <Name> v<N>`.
 - Base package: `greasenbrine.<name>`.
 - Entry point: a PascalCase class named after the module in the base package (`greasenbrine.life.Life`) that only calls `SwingUtilities.invokeLater` and starts `ui.simulation.SimulationFrame`.
@@ -34,10 +33,10 @@ Emergent Dissipation is a Java 17 Maven multi-module project that studies whethe
 
 ## Writing
 
-- Direct, technical tone, modeled on `v1/README.md`: describe what the model is and does without personal framing.
+- Direct, technical tone, modeled on `v1_brownian_cluster/README.md`: describe what the model is and does without personal framing.
 - No em dashes or en dashes. US spelling.
 - No filler, slogans, or phrasing that reads as generated.
-- Module READMEs follow `v1/README.md`: title, status line, short description, Quick Start, then model details and a variable reference table.
+- Module READMEs follow `v1_brownian_cluster/README.md`: title, status line, short description, Quick Start, then model details and a variable reference table.
 
 ## Commits
 
