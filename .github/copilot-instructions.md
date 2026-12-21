@@ -10,7 +10,8 @@ Emergent Dissipation is a Java 17 Maven multi-module project that studies whethe
 - `v3_cellular_automata/life/`, `v3_cellular_automata/elementary/`, `v3_cellular_automata/briansbrain/`, ...: classical cellular automata.
 - `v4_resource_conway/conwayengine/`: Conway research study with resource-constrained dynamics.
 - `v5_phronomata/phronomata/`: An open ended study of continuous function approximation using cellular automata.
-- `v6_nonequilibrium/`: 2D nonequilibrium cellular-organization scaffold that reuses the Conway Engine environment and visualization; future local rules implement the shared `BinaryCellularRule` contract.- `EMERGENT_DISSIPATION_TEXTBOOK.tex`: research notes.
+- `v6_nonequilibrium/`: particle-based nonequilibrium artificial-life scaffold; planned continuous-particle dynamics, reversible association, and resource dissipation. No particle simulation is implemented yet.
+- `EMERGENT_DISSIPATION_TEXTBOOK.tex`: research notes.
 
 ## Naming and Layout
 
