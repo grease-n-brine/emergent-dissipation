@@ -9,6 +9,7 @@ Emergent Dissipation is a long-term research project in artificial life and emer
 - **V3:** Classical cellular automata as references for local-rule dynamics and information loss. Active
 - **V4:** Resource-constrained cellular automata. Conway baseline and M0 implemented; Lenia scaffold added. Under Development.
 - **V5:** Phronomata, a design-stage study of continuous function approximation using cellular automata.
+- **V6:** Prebiotic chemical evolution, an idea-stage framework for locally organized life-like function.
 
 ## V4: Resource-Constrained Conway Study
 
@@ -33,6 +34,12 @@ Phronomata asks whether a cellular automaton with local rules can approximate co
 
 See the [V5 project overview](v5_phronomata/README.md) and [V5 manuscript](v5_phronomata/manuscript/README.md).
 
+## V6: Prebiotic Chemical Evolution
+
+V6 is an idea-stage framework for exploring how local chemical-like interactions could produce organized, life-like function. It will distinguish alive-like from dead or inactive configurations and consider local rules, resource flow, persistence, decay, and replication with variation. The framework is intentionally unspecified.
+
+See the [V6 project overview](v6/prebiotic/README.md).
+
 ## Repository Layout
 
 - `shared/`: version-independent structures and interfaces.
@@ -41,7 +48,6 @@ See the [V5 project overview](v5_phronomata/README.md) and [V5 manuscript](v5_ph
 - `v3/`: classical cellular automata used as reference systems.
 - `v4/conwayengine/`: Conway engine, Conway's Game of Life
 - `v4/leniaengine/`: Lenia Engine, based on Chan, 2019
-- `v4/manuscript/`: V4 resource-constrained Conway manuscript and figures.
 - `v5_phronomata/`: Phronomata project scaffold.
-- `v5_phronomata/manuscript/`: V5 manuscript scaffold.
+- `v6/prebiotic/`: V6 prebiotic chemical evolution idea placeholder.
 
