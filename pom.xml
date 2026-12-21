@@ -12,14 +12,15 @@
 
     <modules>
         <module>shared</module>
-        <module>v1/dissipative</module>
-        <module>v2/staterule</module>
-        <module>v3/life</module>
-        <module>v3/elementary</module>
-        <module>v3/briansbrain</module>
-        <module>v4/conwayengine</module>
-        <module>v4/leniaengine</module>
-        <module>v5/phronomata</module>
+        <module>v1_brownian_cluster/dissipative</module>
+        <module>v2_state_rule/staterule</module>
+        <module>v3_cellular_automata/life</module>
+        <module>v3_cellular_automata/elementary</module>
+        <module>v3_cellular_automata/briansbrain</module>
+        <module>v4_resource_conway/conwayengine</module>
+        <module>v4_resource_conway/leniaengine</module>
+        <module>v5_phronomata/phronomata</module>
+        <module>v6_nonequilibrium</module>
     </modules>
 
     <properties>
