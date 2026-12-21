@@ -33,8 +33,8 @@ From the repository root, compile the shared structures and the StateRule source
 ```sh
 rm -rf /tmp/ordered-local-rules-classes
 mkdir -p /tmp/ordered-local-rules-classes
-javac -d /tmp/ordered-local-rules-classes $(find shared/src/main/java v2/staterule/src/main/java -name '*.java')
-java -cp /tmp/ordered-local-rules-classes:v2/staterule/src/main/resources greasenbrine.staterule.StateRule
+javac -d /tmp/ordered-local-rules-classes $(find shared/src/main/java v2_state_rule/staterule/src/main/java -name '*.java')
+java -cp /tmp/ordered-local-rules-classes:v2_state_rule/staterule/src/main/resources greasenbrine.staterule.StateRule
 ```
 
 The launch command requires a graphical macOS session. The compiled application loads `staterule/src/main/resources/config/V2-StateRule.ini` unless an external `config/V2-StateRule.ini` override is present in the working directory. The `scenario` key selects the experiment.

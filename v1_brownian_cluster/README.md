@@ -34,7 +34,7 @@ Both directions use the same conversion cost. Conversion is expensive, so one st
 From the repository root, compile every Java source and launch the Swing simulation:
 
 ```sh
-cd v1
+cd v1_brownian_cluster
 rm -rf /tmp/stability-modulated-brownian-node-dynamics-classes
 mkdir -p /tmp/stability-modulated-brownian-node-dynamics-classes
 javac -d /tmp/stability-modulated-brownian-node-dynamics-classes $(find dissipative/src/main/java -name '*.java')
