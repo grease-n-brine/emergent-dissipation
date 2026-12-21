@@ -13,15 +13,15 @@ From the repository root:
 ```sh
 rm -rf /tmp/v3-briansbrain-classes
 mkdir -p /tmp/v3-briansbrain-classes
-javac -d /tmp/v3-briansbrain-classes $(find shared/src/main/java v3/briansbrain/src/main/java -name '*.java')
-java -cp /tmp/v3-briansbrain-classes:v3/briansbrain/src/main/resources greasenbrine.briansbrain.BriansBrain
+javac -d /tmp/v3-briansbrain-classes $(find shared/src/main/java v3_cellular_automata/briansbrain/src/main/java -name '*.java')
+java -cp /tmp/v3-briansbrain-classes:v3_cellular_automata/briansbrain/src/main/resources greasenbrine.briansbrain.BriansBrain
 ```
 
 With Maven instead:
 
 ```sh
 mvn -q compile
-java -cp shared/target/classes:v3/briansbrain/target/classes greasenbrine.briansbrain.BriansBrain
+java -cp shared/target/classes:v3_cellular_automata/briansbrain/target/classes greasenbrine.briansbrain.BriansBrain
 ```
 
 Click or drag to fire cells. **Pause**, **Step**, **Reset**, and **Clear** sit along the bottom. The launch command needs a graphical session.
@@ -46,7 +46,7 @@ The model comes from neurons. A neuron fires, then needs time to recover before 
 ### 1. Project Layout
 
 ```text
-v3/briansbrain
+v3_cellular_automata/briansbrain
 ├── pom.xml
 └── src/main
     ├── java/greasenbrine/briansbrain
@@ -87,7 +87,7 @@ If you have already built the Life module, most of this will look familiar. The 
 </dependencies>
 ```
 
-The root `pom.xml` lists it under `<modules>` as `v3/briansbrain`.
+The root `pom.xml` lists it under `<modules>` as `v3_cellular_automata/briansbrain`.
 
 ### 3. Three States
 

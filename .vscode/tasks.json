@@ -4,8 +4,8 @@
 		{
 			"label": "Build V4 manuscript PDF",
 			"type": "shell",
-			// From the repository root: (cd v4/manuscript && tectonic --outdir . Manuscript.tex)
-			"command": "cd \"${workspaceFolder}/v4/manuscript\" && tectonic --outdir \"${workspaceFolder}/v4/manuscript\" Manuscript.tex",
+			// From the repository root: (cd v4_resource_conway/manuscript && tectonic --outdir . Manuscript.tex)
+			"command": "cd \"${workspaceFolder}/v4_resource_conway/manuscript\" && tectonic --outdir \"${workspaceFolder}/v4_resource_conway/manuscript\" Manuscript.tex",
 			"isBackground": false,
 			"problemMatcher": [],
 			"group": "build"
