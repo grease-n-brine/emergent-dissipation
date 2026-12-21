@@ -8,10 +8,18 @@
         <groupId>greasenbrine.emergent</groupId>
         <artifactId>emergent-dissipation</artifactId>
         <version>0.1.0-SNAPSHOT</version>
-        <relativePath>../../pom.xml</relativePath>
+        <relativePath>../pom.xml</relativePath>
     </parent>
 
     <artifactId>emergent-nonequilibrium-v6</artifactId>
     <name>Emergent Nonequilibrium Particle-Based Self-Organizing Systems V6</name>
     <packaging>jar</packaging>
+
+    <dependencies>
+        <dependency>
+            <groupId>greasenbrine.emergent</groupId>
+            <artifactId>emergent-shared</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+    </dependencies>
 </project>

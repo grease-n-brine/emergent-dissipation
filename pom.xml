@@ -21,6 +21,7 @@
         <module>v4_resource_conway/leniaengine</module>
         <module>v5_phronomata/phronomata</module>
         <module>v6_nonequilibrium</module>
+        <module>v7_discrete_automata</module>
     </modules>
 
     <properties>
