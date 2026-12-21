@@ -6,14 +6,14 @@ Emergent Dissipation is a long-term research project in artificial life and emer
 
 - **V1:** Continuous node dynamics with stability-energy conversion and cluster assembly. Paused.
 - **V2:** Deterministic agents following ordered local rules on a two-state lattice. Active.
-- **V3:** Classical cellular automata as references for local-rule dynamics and information loss. Active
-- **V4:** Resource-constrained cellular automata. Conway baseline and M0 implemented; Lenia scaffold added. Under Development.
-- **V5:** Phronomata, a design-stage study of continuous function approximation using cellular automata.
-- **V6:** Prebiotic chemical evolution, an idea-stage framework for locally organized life-like function.
+- **V3:** Classical cellular automata as references for local-rule dynamics and information loss. Active.
+- **V4:** Resource-constrained cellular automata across discrete Conway and continuous Lenia regimes. Active.
+- **V5:** Phronomata, a design-stage study of continuous function approximation using cellular automata. Active.
+- **V6:** Nonequilibrium Cellular Organization, a local-rule, energy-constrained novel cellular-organization scaffold. Active.
 
-## V4: Resource-Constrained Conway Study
+## V4: Resource-Constrained Cellular Automata
 
-The V4 manuscript separates Conway's structural update from an M0 substrate resource layer that accounts for diffusion, maintenance cost, birth eligibility, injection, and dissipation. It begins with an unconstrained Conway baseline, followed by M0.
+V4 studies resource constraints across a discrete-to-continuous range of cellular automata. Conway's Game of Life is the binary-state reference, and Lenia supplies a continuous-valued comparison. The implemented M0 model couples Conway updates to substrate diffusion, maintenance cost, birth eligibility, injection, and dissipation.
 
 1. **M0, diffusing substrate.** Energy remains in the substrate and diffuses over the Moore neighborhood. Conway survivors and candidate births must strictly exceed their respective substrate thresholds. Each accepted active site pays the same maintenance cost, while dissipation is accumulated explicitly.
 
@@ -26,7 +26,7 @@ $$
 
 We also propose M0 has two resource regimes: a finite closed budget with no replenishment and an open regime with ongoing injection. The unconstrained Conway baseline is a well understood reference against these proposed dynamics.
 
-The V4 manuscript source and PDF are in [v4/manuscript](v4/manuscript/README.md).
+The V4 manuscript PDF is in [v4_resource_conway/manuscript](v4_resource_conway/manuscript/Manuscript.pdf).
 
 ## V5: Phronomata
 
@@ -34,19 +34,18 @@ Phronomata asks whether a cellular automaton with local rules can approximate co
 
 See the [V5 project overview](v5_phronomata/README.md) and [V5 manuscript](v5_phronomata/manuscript/README.md).
 
-## V6: Prebiotic Chemical Evolution
+## V6: Nonequilibrium Cellular Organization
 
-V6 is an idea-stage framework for exploring how local chemical-like interactions could produce organized, life-like function. It will distinguish alive-like from dead or inactive configurations and consider local rules, resource flow, persistence, decay, and replication with variation. The framework is intentionally unspecified.
 
-See the [V6 project overview](v6/prebiotic/README.md).
+See the [V6 project overview](v6_nonequilibrium/README.md).
 
 ## Repository Layout
 
 - `shared/`: version-independent structures and interfaces.
-- `v1/`: an earlier continuous node model, currently paused.
-- `v2/`: deterministic ordered local rules on a two-state , ie, Langton's Ant.
-- `v3/`: classical cellular automata used as reference systems.
-- `v4/conwayengine/`: Conway engine, Conway's Game of Life
+- `v1_brownian_cluster/dissipative/`: an earlier continuous node model, currently paused.
+- `v2_state_rule/staterule/`: deterministic ordered local rules on a two-state , ie, Langton's Ant.
+- `v3_cellular_automata/`: classical cellular automata used as reference systems.
+- `v4_resource_conway/`: resource-constrained Conway engine, Conway's Game of Life
 - `v4/leniaengine/`: Lenia Engine, based on Chan, 2019
 - `v5_phronomata/`: Phronomata project scaffold.
 - `v6/prebiotic/`: V6 prebiotic chemical evolution idea placeholder.
