@@ -2,10 +2,19 @@
 	"version": "2.0.0",
 	"tasks": [
 		{
-			"label": "Build manuscript PDF",
+			"label": "Build V4 manuscript PDF",
 			"type": "shell",
-			// From the repository root: (cd manuscript && tectonic --outdir .. Manuscript.tex)
-			"command": "cd \"${workspaceFolder}/manuscript\" && tectonic --outdir \"${workspaceFolder}\" Manuscript.tex",
+			// From the repository root: (cd v4/manuscript && tectonic --outdir . Manuscript.tex)
+			"command": "cd \"${workspaceFolder}/v4/manuscript\" && tectonic --outdir \"${workspaceFolder}/v4/manuscript\" Manuscript.tex",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Build V5 manuscript PDF",
+			"type": "shell",
+			// From the repository root: (cd v5_phronomata/manuscript && tectonic --outdir . Manuscript.tex)
+			"command": "cd \"${workspaceFolder}/v5_phronomata/manuscript\" && tectonic --outdir \"${workspaceFolder}/v5_phronomata/manuscript\" Manuscript.tex",
 			"isBackground": false,
 			"problemMatcher": [],
 			"group": "build"

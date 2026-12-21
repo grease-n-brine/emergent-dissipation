@@ -1,9 +1,15 @@
 package greasenbrine.conwayengine.ui;
 
 import java.awt.GridLayout;
+import java.awt.event.KeyEvent;
 import java.util.SplittableRandom;
 
+import javax.swing.AbstractAction;
+import javax.swing.ActionMap;
+import javax.swing.InputMap;
+import javax.swing.JComponent;
 import javax.swing.JFrame;
+import javax.swing.KeyStroke;
 import javax.swing.Timer;
 
 import greasenbrine.conwayengine.rule.ConwayRule;
@@ -37,6 +43,7 @@ public class SimulationFrame {
         frame.setLayout(new GridLayout(1, 2));
         frame.add(activityPanel);
         frame.add(energyPanel);
+        bindStartKey();
         frame.pack();
         frame.setLocationRelativeTo(null);
         timer = new Timer(TICK_MILLIS, event -> update());
@@ -47,7 +54,19 @@ public class SimulationFrame {
     /** Shows the window and begins timed simulation updates. */
     public void start() {
         frame.setVisible(true);
-        timer.start();
+    }
+
+    /** Starts the timer when Space is pressed. */
+    private void bindStartKey() {
+        InputMap inputMap = frame.getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
+        ActionMap actionMap = frame.getRootPane().getActionMap();
+        inputMap.put(KeyStroke.getKeyStroke(KeyEvent.VK_SPACE, 0), "startSimulation");
+        actionMap.put("startSimulation", new AbstractAction() {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent event) {
+                timer.start();
+            }
+        });
     }
 
     /** Creates the buffered M0 Conway environment used by both panels. */
@@ -62,8 +81,8 @@ public class SimulationFrame {
         SplittableRandom random = new SplittableRandom();
         for (int row = 0; row < GRID_SIZE; row++) {
             for (int column = 0; column < GRID_SIZE; column++) {
-                environment.setAlive(row, column, random.nextDouble() < 0.25);
-                environment.setSubstrateEnergy(row, column, random.nextDouble(5.0));
+                environment.setAlive(row, column, random.nextDouble() < 0.50);
+                environment.setSubstrateEnergy(row, column, random.nextDouble() * 5.0);
             }
         }
     }
