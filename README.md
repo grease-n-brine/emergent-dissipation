@@ -10,6 +10,7 @@ Emergent Dissipation is a long-term research project in artificial life and emer
 - **V4:** Resource-constrained cellular automata across discrete Conway and continuous Lenia regimes. ``Active``
 - **V5:** Phronomata, a design-stage study of continuous function approximation using cellular automata. ``Active``
 - **V6:** Nonequilibrium particle-based self-organizing systems research. ``Active``
+- **V7:** A research line reserved for discrete cellular automata. ``Planning``
 
 ## V4: Resource-Constrained Cellular Automata
 
@@ -38,6 +39,10 @@ See the [V5 project overview](v5_phronomata/README.md) and [V5 manuscript](v5_ph
 
 V6 will explore whether driven particle interactions and resource dissipation can sustain organized structures.See the [V6 Project Overview](v6_nonequilibrium/README.md).
 
+## V7: Discrete Automata
+
+V7 is scoped to discrete cellular automata and remains separate from V6 particle-based work. The initial automaton is open; see the [V7 project overview](v7_discrete_automata/README.md).
+
 ## Repository Layout
 
 - `shared/`: version-independent structures and interfaces.
@@ -48,4 +53,5 @@ V6 will explore whether driven particle interactions and resource dissipation ca
 - `v4/leniaengine/`: Lenia Engine, based on Chan, 2019
 - `v5_phronomata/`: Phronomata project scaffold.
 - `v6_nonequilibrium/`: particle-based nonequilibrium systems and self-organization research.
+- `v7_discrete_automata/`: discrete cellular-automata research scaffold.
 
