@@ -12,14 +12,6 @@
     </parent>
 
     <artifactId>emergent-nonequilibrium-v6</artifactId>
-    <name>Emergent Nonequilibrium Cellular Organization v6</name>
+    <name>Emergent Nonequilibrium Particle-Based Self-Organizing Systems V6</name>
     <packaging>jar</packaging>
-
-    <dependencies>
-        <dependency>
-            <groupId>greasenbrine.emergent</groupId>
-            <artifactId>emergent-conwayengine-v4</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-    </dependencies>
 </project>
