@@ -4,13 +4,16 @@ Emergent Dissipation is a long-term research project in artificial life and emer
 
 ## Research Projects
 
+```
+Note:  Repository scope is limited to a maximum of 10 versions to not muddy focus, and each version receives dedicated focus within the question scope.
+```
 - **V1:** Continuous node dynamics with stability-energy conversion and cluster assembly. ``Paused``
 - **V2:** Deterministic agents following ordered local rules on a two-state lattice. ``Active``
 - **V3:** Classical cellular automata as references for local-rule dynamics and information loss. ``Active``
 - **V4:** Resource-constrained cellular automata across discrete Conway and continuous Lenia regimes. ``Active``
 - **V5:** Phronomata, a design-stage study of continuous function approximation using cellular automata. ``Active``
 - **V6:** Nonequilibrium particle-based self-organizing systems research. ``Active``
-- **V7:** A research line reserved for discrete cellular automata. ``Planning``
+- **V7:** Discrete cellular-automata research. ``Planning``
 
 ## V4: Resource-Constrained Cellular Automata
 
@@ -39,9 +42,9 @@ See the [V5 project overview](v5_phronomata/README.md) and [V5 manuscript](v5_ph
 
 V6 will explore whether driven particle interactions and resource dissipation can sustain organized structures.See the [V6 Project Overview](v6_nonequilibrium/README.md).
 
-## V7: Discrete Automata
+## V7: Discrete Cellular Automata
 
-V7 is scoped to discrete cellular automata and remains separate from V6 particle-based work. The initial automaton is open; see the [V7 project overview](v7_discrete_automata/README.md).
+V7 focuses on discrete cellular automata, starting from Conway's Game of Life as a baseline. The research explores how local rules and resource constraints influence the emergence and sustainability of organized structures. See the [V7 project overview](v7_discrete_automata/README.md) for more details.
 
 ## Repository Layout
 
