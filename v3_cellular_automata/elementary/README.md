@@ -6,26 +6,6 @@ A Java implementation of Wolfram's 256 elementary cellular automata: one row of 
 
 The default experiment runs Rule 110 on a 401-cell wrapped row, starting from a single live cell at the right edge. The pattern grows to the left and develops moving structures against a periodic background. Collisions between those structures are what Matthew Cook used to prove that Rule 110 is capable of universal computation.
 
-## Quick Start
-
-From the repository root:
-
-```sh
-rm -rf /tmp/v3-elementary-classes
-mkdir -p /tmp/v3-elementary-classes
-javac -d /tmp/v3-elementary-classes $(find shared/src/main/java v3_cellular_automata/elementary/src/main/java -name '*.java')
-java -cp /tmp/v3-elementary-classes:v3_cellular_automata/elementary/src/main/resources greasenbrine.elementary.Elementary
-```
-
-With Maven instead:
-
-```sh
-mvn -q compile
-java -cp shared/target/classes:v3_cellular_automata/elementary/target/classes greasenbrine.elementary.Elementary
-```
-
-**Pause**, **Step**, and **Reset** sit along the bottom. The launch command needs a graphical session.
-
 ## The Rule
 
 The world is a single row. Each cell is 0 or 1, and its next value depends on three cells: its left neighbor $a$, itself $b$, and its right neighbor $c$. Three binary cells have $2^3 = 8$ possible arrangements, and a rule is simply a choice of output for each one. With 8 outputs of one bit each, there are $2^8 = 256$ rules.
