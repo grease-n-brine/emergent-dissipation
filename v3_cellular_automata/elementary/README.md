@@ -13,15 +13,15 @@ From the repository root:
 ```sh
 rm -rf /tmp/v3-elementary-classes
 mkdir -p /tmp/v3-elementary-classes
-javac -d /tmp/v3-elementary-classes $(find shared/src/main/java v3/elementary/src/main/java -name '*.java')
-java -cp /tmp/v3-elementary-classes:v3/elementary/src/main/resources greasenbrine.elementary.Elementary
+javac -d /tmp/v3-elementary-classes $(find shared/src/main/java v3_cellular_automata/elementary/src/main/java -name '*.java')
+java -cp /tmp/v3-elementary-classes:v3_cellular_automata/elementary/src/main/resources greasenbrine.elementary.Elementary
 ```
 
 With Maven instead:
 
 ```sh
 mvn -q compile
-java -cp shared/target/classes:v3/elementary/target/classes greasenbrine.elementary.Elementary
+java -cp shared/target/classes:v3_cellular_automata/elementary/target/classes greasenbrine.elementary.Elementary
 ```
 
 **Pause**, **Step**, and **Reset** sit along the bottom. The launch command needs a graphical session.
@@ -51,7 +51,7 @@ Drawing each generation as a new row underneath the last one turns time into the
 ### 1. Project Layout
 
 ```text
-v3/elementary
+v3_cellular_automata/elementary
 ├── pom.xml
 └── src/main
     ├── java/greasenbrine/elementary
@@ -92,7 +92,7 @@ The world only knows the current row. Keeping past rows is a separate job, so it
 </dependencies>
 ```
 
-The root `pom.xml` lists it under `<modules>` as `v3/elementary`.
+The root `pom.xml` lists it under `<modules>` as `v3_cellular_automata/elementary`.
 
 ### 3. The Rule Is a Byte
 
