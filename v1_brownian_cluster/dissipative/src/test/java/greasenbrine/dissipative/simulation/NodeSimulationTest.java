@@ -1,13 +1,15 @@
 package greasenbrine.dissipative.simulation;
 
-import greasenbrine.dissipative.config.ExperimentConfig;
-import greasenbrine.dissipative.structures.entity.Node;
-import greasenbrine.dissipative.structures.entity.Family;
 import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import static org.junit.jupiter.api.Assertions.*;
+
+import greasenbrine.dissipative.config.ExperimentConfig;
+import greasenbrine.dissipative.structures.entity.Family;
+import greasenbrine.dissipative.structures.entity.Node;
 
 class NodeSimulationTest {
     private final NodeSimulation sim = new NodeSimulation(new ExperimentConfig("test", 3, 42,

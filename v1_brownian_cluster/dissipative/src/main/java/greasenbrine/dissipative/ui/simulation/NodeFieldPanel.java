@@ -1,12 +1,14 @@
 package greasenbrine.dissipative.ui.simulation;
 
-import greasenbrine.dissipative.simulation.NodeSimulation;
-import greasenbrine.dissipative.structures.entity.Node;
 import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
+
 import javax.swing.JPanel;
+
+import greasenbrine.dissipative.simulation.NodeSimulation;
+import greasenbrine.dissipative.structures.entity.Node;
 
 public class NodeFieldPanel extends JPanel {
     // Family order: coral, gold, leaf, teal, blue, violet.

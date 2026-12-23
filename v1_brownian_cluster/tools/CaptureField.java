@@ -1,7 +1,3 @@
-import greasenbrine.dissipative.config.ExperimentConfig;
-import greasenbrine.dissipative.simulation.NodeSimulation;
-import greasenbrine.dissipative.structures.entity.Node;
-import greasenbrine.dissipative.ui.simulation.NodeFieldPanel;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
@@ -9,7 +5,13 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import java.util.List;
 import java.util.Locale;
+
 import javax.imageio.ImageIO;
+
+import greasenbrine.dissipative.config.ExperimentConfig;
+import greasenbrine.dissipative.simulation.NodeSimulation;
+import greasenbrine.dissipative.structures.entity.Node;
+import greasenbrine.dissipative.ui.simulation.NodeFieldPanel;
 
 /** Headless reproduction of the two field snapshots and their pair counts. */
 class CaptureField {

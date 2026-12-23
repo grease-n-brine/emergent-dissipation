@@ -1,17 +1,19 @@
 package greasenbrine.dissipative.ui.simulation;
 
-import greasenbrine.dissipative.config.ExperimentConfig;
-import greasenbrine.dissipative.simulation.NodeSimulation;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.Timer;
+
+import greasenbrine.dissipative.config.ExperimentConfig;
+import greasenbrine.dissipative.simulation.NodeSimulation;
 
 public class SimulationFrame extends JFrame {
     private final NodeSimulation simulation;
