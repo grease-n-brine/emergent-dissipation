@@ -2,7 +2,7 @@ package greasenbrine.nonequilibrium;
 
 import javax.swing.SwingUtilities;
 
-import greasenbrine.nonequilibrium.ui.simulation.SimulationFrame;
+import greasenbrine.nonequilibrium.ui.SimulationFrame;
 
 public final class Nonequilibrium {
     private Nonequilibrium() {
