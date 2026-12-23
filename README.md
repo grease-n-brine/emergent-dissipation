@@ -7,7 +7,7 @@ Emergent Dissipation is a long-term research project in artificial life and emer
 ```
 Note:  Repository scope is limited to a maximum of 10 versions to not muddy focus, and each version receives dedicated focus within the question scope.
 ```
-- **V1:** Continuous node dynamics with stability-energy conversion and cluster assembly. ``Paused``
+- **V1:** Continuous node dynamics with finite-range, stability-dependent attraction and repulsion.
 - **V2:** Deterministic agents following ordered local rules on a two-state lattice. ``Active``
 - **V3:** Classical cellular automata as references for local-rule dynamics and information loss. ``Active``
 - **V4:** Resource-constrained cellular automata across discrete Conway and continuous Lenia regimes. ``Active``
@@ -49,7 +49,7 @@ V7 focuses on discrete cellular automata, starting from Conway's Game of Life as
 ## Repository Layout
 
 - `shared/`: version-independent structures and interfaces.
-- `v1_brownian_cluster/dissipative/`: an earlier continuous node model, currently paused.
+- `v1_brownian_cluster/dissipative/`: seeded continuous node simulation with local pair interactions.
 - `v2_state_rule/staterule/`: deterministic ordered local rules on a two-state , ie, Langton's Ant.
 - `v3_cellular_automata/`: classical cellular automata used as reference systems.
 - `v4_resource_conway/`: resource-constrained Conway engine, Conway's Game of Life.
