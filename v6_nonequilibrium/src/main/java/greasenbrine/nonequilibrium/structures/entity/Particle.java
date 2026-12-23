@@ -2,32 +2,25 @@ package greasenbrine.nonequilibrium.structures.entity;
 
 import java.util.Objects;
 
-import greasenbrine.nonequilibrium.structures.spatial.BiPosition;
 import greasenbrine.shared.structures.Entity;
-import greasenbrine.shared.structures.Position;
-    
+
 public class Particle implements Entity {
+    private final long id;
     private Polarity polarity;
     private double magnitude;
-    private BiPosition position;
 
-    public Particle(Polarity polarity, double magnitude, BiPosition position) {
-        Objects.requireNonNull(polarity, "polarity");
-        Objects.requireNonNull(position, "position");
-
-        if (!Double.isFinite(magnitude) || magnitude < 0.0) {
-            throw new IllegalArgumentException("magnitude must be finite and non-negative");
-        }
+    public Particle(long id, Polarity polarity, double magnitude, TriPosition position) {
+        this.id = id;
         this.polarity = polarity;
         this.magnitude = magnitude;
-        this.position = position;
     }
+
 
     @Override
-    public Position getPosition() {
-        return position;
+    public long getId() {
+        return id;
     }
-
+    
     public void setPolarity(Polarity polarity) {
         Objects.requireNonNull(polarity, "polarity");
         this.polarity = polarity;
@@ -40,7 +33,7 @@ public class Particle implements Entity {
         this.magnitude = magnitude;
     }
 
-    public void setPosition(BiPosition position) {
+    public void setPosition(TriPosition position) {
         Objects.requireNonNull(position, "position");
         this.position = position;
     }

@@ -1,11 +1,9 @@
 \documentclass[conference]{IEEEtran}
 
-\usepackage{amsmath,amssymb,amsfonts}
-\usepackage{graphicx}
-\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
 \usepackage{hyperref}
 
-\title{Phronomata: A Novel Cellular Automata Framework}
+\title{Phronomata: Cellular Automata for Continuous Function Approximation}
 
 \author{
 \IEEEauthorblockN{Zawad Atif}
@@ -21,47 +19,46 @@ Halifax, NS, Canada
 \maketitle
 
 \begin{abstract}
-This manuscript will specify Phronomata, a novel cellular automata framework,
-and document its analysis, implementation, and evaluation. The framework
-definition and results remain under development.
+Phronomata explores whether cellular automata can provide a useful substrate for
+approximating continuous functions. The project is motivated by a shift in
+viewpoint: computation may be carried by a field of locally interacting cells
+as it develops through time, rather than by a fixed collection of global
+operations. This possibility raises broad questions about representation,
+locality, precision, and the relationship between microscopic rules and a
+macroscopic input-output map. The framework remains at an early conceptual
+stage. This paper gathers the motivating ideas and identifies directions that
+could guide its eventual design and evaluation, without committing to a
+particular state space, update rule, or approximation procedure.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Artificial Life, Cellular Automata, Emergent Systems
+Cellular Automata, Continuous Functions, Function Approximation, Artificial Life
 \end{IEEEkeywords}
 
 \section{Introduction}
-% Placeholder for motivation, scope, and related cellular automata.
 
-\section{Framework Specification}
-% Define the state space, spatial domain, neighborhood, transition semantics,
-% initialization, boundary conditions, inputs, and parameters.
+Function approximation is often described through parameters that directly
+connect an input representation to an output. Phronomata begins from a
+different intuition: a function might instead emerge from the evolution of a
+spatially distributed system whose components interact only locally. In this
+picture, an input would initiate a pattern of activity, repeated local changes
+would transform that pattern, and some later configuration would express an
+approximation to the desired output. Exact abstractions are left open ended.
 
-\subsection{State Representation}
-
-\subsection{Spatial Domain and Neighborhood}
-
-\subsection{Transition Semantics}
-
-\subsection{Initialization and Boundary Conditions}
-
-\subsection{Inputs and Parameters}
-
-\section{Formal Properties}
-% State properties to be established from the final framework definition.
-
-\section{Implementation}
-% Describe the implementation after the framework API and behavior are defined.
-
-\section{Experimental Design}
-% Define reference systems, initial conditions, measures, and reproducibility.
-
-\section{Results}
-
-\section{Discussion}
+The appeal of the cellular-automaton perspective is its combination of simple
+local interaction causing potentially emergent intricate global behavior. A small rule
+applied repeatedly can create waves, stable arrangements, moving structures,
+and long-range coordination without requiring a central controller. Whether those
+properties can be organized into a practical representation of continuous
+functions is unclear however. Phronomata is organized around that question and is designed
+as a long term research project.
 
 \section{Conclusion}
 
-% Add the bibliography commands after the first references are selected.
+Phronomata asks whether continuous function approximation can be approached
+through the local, recurrent dynamics of cellular automata. Its motivating
+image is a distributed medium in which spatial organization and evolution
+jointly carry computation. The questions of state, representation, adaptation,
+and measurement remain extremely open ended.
 
 \end{document}

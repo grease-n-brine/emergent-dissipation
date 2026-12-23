@@ -1,11 +1,11 @@
 # Phronomata Manuscript
 
-> **Project Status: PLACEHOLDER.** The framework specification and evaluation have not been defined.
+> **Project Status: EARLY DRAFT.** The manuscript frames the research direction and open questions.
 
-`Manuscript.tex` reserves the structure for documenting Phronomata, its formal properties, implementation, and evaluation. `refs.bib` is reserved for references selected during the literature review.
+`Manuscript.tex` introduces Phronomata as an exploration of cellular automata for continuous function approximation.
 
 ## Files
 
-- `Manuscript.tex`: V5 manuscript scaffold.
-- `Manuscript.pdf`: compiled placeholder draft.
-- `refs.bib`: reserved for selected references.
+- `Manuscript.tex`: exploratory research draft.
+- `Manuscript.pdf`: compiled draft.
+- `refs.bib`: bibliography file for references selected as the design and literature review develop.

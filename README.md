@@ -11,7 +11,7 @@ Note:  Repository scope is limited to a maximum of 10 versions to not muddy focu
 - **V2:** Deterministic agents following ordered local rules on a two-state lattice. ``Active``
 - **V3:** Classical cellular automata as references for local-rule dynamics and information loss. ``Active``
 - **V4:** Resource-constrained cellular automata across discrete Conway and continuous Lenia regimes. ``Active``
-- **V5:** Phronomata, a design-stage study of continuous function approximation using cellular automata. ``Active``
+- **V5:** Phronomata explores continuous function approximation through cellular automata. ``Active``
 - **V6:** Nonequilibrium particle-based self-organizing systems research. ``Active``
 - **V7:** Discrete cellular-automata research. ``Planning``
 
@@ -34,13 +34,13 @@ The V4 manuscript PDF is in [v4_resource_conway/manuscript](v4_resource_conway/m
 
 ## V5: Phronomata
 
-Phronomata asks whether a cellular automaton with local rules can approximate continuous functions.
+Phronomata explores whether local cellular-automaton dynamics can serve as a framework for approximating continuous functions.
 
 See the [V5 project overview](v5_phronomata/README.md) and [V5 manuscript](v5_phronomata/manuscript/README.md).
 
 ## V6: Nonequilibrium Particle-Based Systems
 
-V6 will explore whether driven particle interactions and resource dissipation can sustain organized structures.See the [V6 Project Overview](v6_nonequilibrium/README.md).
+V6 is an early chemistry-inspired particle model with substrate-funded bonds, polarity dependent particle-cluster and proximity based interactions, and bond dissipation and degradation. See the [V6 project overview](v6_nonequilibrium/README.md).
 
 ## V7: Discrete Cellular Automata
 
@@ -52,9 +52,9 @@ V7 focuses on discrete cellular automata, starting from Conway's Game of Life as
 - `v1_brownian_cluster/dissipative/`: an earlier continuous node model, currently paused.
 - `v2_state_rule/staterule/`: deterministic ordered local rules on a two-state , ie, Langton's Ant.
 - `v3_cellular_automata/`: classical cellular automata used as reference systems.
-- `v4_resource_conway/`: resource-constrained Conway engine, Conway's Game of Life
-- `v4/leniaengine/`: Lenia Engine, based on Chan, 2019
-- `v5_phronomata/`: Phronomata project scaffold.
+- `v4_resource_conway/`: resource-constrained Conway engine, Conway's Game of Life.
+- `v4/leniaengine/`: Lenia Engine, based on Chan, 2019.
+- `v5_phronomata/`: Phronomata research on continuous function approximation using cellular automata.
 - `v6_nonequilibrium/`: particle-based nonequilibrium systems and self-organization research.
 - `v7_discrete_automata/`: discrete cellular-automata research scaffold.
 
