@@ -1,16 +1,26 @@
 package greasenbrine.discreteautomata.rule;
 
-public record LocalRule(String birth, String survival) {
+public class LocalRule {
+    private final String[] birth;
+    private final String[] survival;
+
+    public LocalRule(String birth, String survival) {
+        this.birth = birth.split("");
+        this.survival = survival.split("");
+    }
+
     public boolean next(boolean alive, int neighbors) {
-        return (alive ? survival : birth).contains(Integer.toString(neighbors));
+        String[] relevant = alive ? survival : this.birth;
+
+        for (String s : relevant) {
+            if (s.equals(Integer.toString(neighbors))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public String toNotation() {
-        return "B" + birth + "/S" + survival;
-    }
-
-    public static LocalRule parse(String notation) {
-        String[] parts = notation.split("/");
-        return new LocalRule(parts[0].substring(1), parts[1].substring(1));
+        return "B" + String.join("", birth) + "/S" + String.join("", survival);
     }
 }
