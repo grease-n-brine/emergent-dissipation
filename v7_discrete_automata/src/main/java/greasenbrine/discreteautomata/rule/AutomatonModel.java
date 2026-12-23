@@ -13,7 +13,7 @@ public enum AutomatonModel {
 
     AutomatonModel(String displayName, String notation) {
         this.displayName = displayName;
-        this.rule = LocalRule.parse(notation);
+        this.rule = parse(notation);
     }
 
     public String getDisplayName() {
@@ -22,6 +22,11 @@ public enum AutomatonModel {
 
     public LocalRule getRule() {
         return rule;
+    }
+
+    public LocalRule parse(String notation) {
+        String[] parts = notation.split("/");
+        return new LocalRule(parts[0].substring(1), parts[1].substring(1));
     }
 
     @Override
