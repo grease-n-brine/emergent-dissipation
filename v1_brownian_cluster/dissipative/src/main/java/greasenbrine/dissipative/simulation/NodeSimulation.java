@@ -1,11 +1,12 @@
 package greasenbrine.dissipative.simulation;
 
-import greasenbrine.dissipative.config.ExperimentConfig;
-import greasenbrine.dissipative.structures.entity.Family;
-import greasenbrine.dissipative.structures.entity.Node;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.SplittableRandom;
+
+import greasenbrine.dissipative.config.ExperimentConfig;
+import greasenbrine.dissipative.structures.entity.Family;
+import greasenbrine.dissipative.structures.entity.Node;
 
 public final class NodeSimulation {
     private final ExperimentConfig config;
