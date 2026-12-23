@@ -4,8 +4,9 @@
 
 package greasenbrine.dissipative;
 
-import greasenbrine.dissipative.ui.simulation.SimulationFrame;
 import javax.swing.SwingUtilities;
+
+import greasenbrine.dissipative.ui.simulation.SimulationFrame;
 
 /**
  *

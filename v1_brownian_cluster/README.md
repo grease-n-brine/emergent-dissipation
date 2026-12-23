@@ -1,10 +1,9 @@
 # Local Stability Interactions
 
-V1 is a two-dimensional simulation of 4,200 nodes moving in a continuous field. Each node has a fixed intrinsic stability and belongs to one of six interaction families. A neighbor can draw a node closer at one distance and push it away at another. The pattern on the screen is the accumulated result of those encounters: a node responds to the neighbors within reach on the current tick, and carries only its own velocity into the next.
+V1 is a two-dimensional simulation of nodes moving in a continuous field. Each node has a fixed intrinsic stability and belongs to one of six interaction families. A neighbor can draw a node closer at one distance and push it away at another.
 
-![Two snapshots of the same field: six colors initially mixed and locally sorted after 300 ticks](assets/local-stability-field.png)
+![Demo of local stability interactions](assets/demo.gif)
 
-*Left: initialization. Right: tick 300, seed 7302026. Color identifies family; larger dots indicate higher intrinsic stability. Both panels show the full 1800 by 1100 field at the same scale.*
 
 ## Research Thesis
 
