@@ -1,4 +1,19 @@
 package greasenbrine.dissipative.structures.entity;
 
-/** One tick's state. Intrinsic stability remains fixed throughout a run. */
-public record Node(double x, double y, double vx, double vy, double stability, Family family) {}
+/**
+ * Node
+ * @param x Position X
+ * @param y Position Y
+ * @param vx Velocity Component X
+ * @param vy Velocity Component Y
+ * @param stability Intrinsic stability
+ * @param family Interaction family
+ */
+public record Node(
+                double x, 
+                double y, 
+                double vx, 
+                double vy, 
+                double stability, 
+                Family family
+                ) {}
