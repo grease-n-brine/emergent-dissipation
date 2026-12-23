@@ -8,19 +8,19 @@ public enum AutomatonModel {
     REPLICATOR("Replicator", "B1357/S1357"),
     MORLEY("Morley", "B368/S245");
     private final String displayName;
-    private final LifeLikeRule rule;
+    private final LocalRule rule;
     
 
     AutomatonModel(String displayName, String notation) {
         this.displayName = displayName;
-        this.rule = LifeLikeRule.parse(notation);
+        this.rule = LocalRule.parse(notation);
     }
 
     public String getDisplayName() {
         return displayName;
     }
 
-    public LifeLikeRule getRule() {
+    public LocalRule getRule() {
         return rule;
     }
 
