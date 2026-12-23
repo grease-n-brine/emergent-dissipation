@@ -11,4 +11,4 @@
 | Replicator | B1357/S1357 |
 | Morley | B368/S245 |
 
-`LifeLikeRule` also accepts other B/S rules with neighbor counts from 0 to 8.
+`LocalRule` also accepts other B/S rules with neighbor counts from 0 to 8. The simulation engine is left open for a new implementation.
