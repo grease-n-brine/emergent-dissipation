@@ -1,17 +1,19 @@
 package greasenbrine.dissipative.ui.simulation;
 
-import greasenbrine.dissipative.config.ExperimentConfig;
-import greasenbrine.dissipative.simulation.NodeSimulation;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.Timer;
+
+import greasenbrine.dissipative.config.ExperimentConfig;
+import greasenbrine.dissipative.simulation.NodeSimulation;
 
 public class SimulationFrame extends JFrame {
     private final NodeSimulation simulation;
@@ -19,15 +21,13 @@ public class SimulationFrame extends JFrame {
     private final Timer timer;
     private boolean running;
 
-    private static final ExperimentConfig CONFIG = new ExperimentConfig();
+    private static final ExperimentConfig CONFIG = ExperimentConfig.load();
 
     public SimulationFrame() {
-        super(CONFIG.getName());
+        super(CONFIG.name());
 
-        simulation = new NodeSimulation(CONFIG,
-                                        CONFIG.getWidth(),
-                                        CONFIG.getHeight());
-        nodeFieldPanel = new NodeFieldPanel(simulation);
+        simulation = new NodeSimulation(CONFIG);
+        nodeFieldPanel = new NodeFieldPanel(simulation, CONFIG.width(), CONFIG.height());
         running = true;
 
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -66,7 +66,7 @@ public class SimulationFrame extends JFrame {
         add(nodeFieldPanel, BorderLayout.CENTER);
         add(controls, BorderLayout.SOUTH);
 
-        timer = new Timer(40, event -> {
+        timer = new Timer(35, event -> {
             if (running) {
                 simulation.update();
                 nodeFieldPanel.repaint();
@@ -74,7 +74,7 @@ public class SimulationFrame extends JFrame {
         });
         timer.start();
 
-        setSize(CONFIG.getWidth(), CONFIG.getHeight() + 60);
+        setSize(CONFIG.width(), CONFIG.height() + 60);
         setLocationRelativeTo(null);
     }
 

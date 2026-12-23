@@ -3,16 +3,19 @@ package greasenbrine.nonequilibrium.structures.entity;
 import java.util.Objects;
 
 import greasenbrine.shared.structures.Entity;
+import greasenbrine.nonequilibrium.structures.spatial.TriPosition;
 
 public class Particle implements Entity {
     private final long id;
     private Polarity polarity;
     private double magnitude;
+    private TriPosition position;
 
     public Particle(long id, Polarity polarity, double magnitude, TriPosition position) {
         this.id = id;
         this.polarity = polarity;
         this.magnitude = magnitude;
+        this.position = position;
     }
 
 
@@ -44,5 +47,9 @@ public class Particle implements Entity {
 
     public double getMagnitude() {
         return magnitude;
+    }
+
+    public TriPosition getPosition() {
+        return position;
     }
 }
