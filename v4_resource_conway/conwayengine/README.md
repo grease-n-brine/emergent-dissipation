@@ -4,6 +4,12 @@
 
 A Java implementation of Conway's Game of Life for the V4 research line. The module provides an unconstrained baseline and an M0 substrate resource mode with synchronous updates, a finite hidden simulation buffer around a visible viewport, diffusion, maintenance cost, birth threshold, injection, and global dissipation accounting.
 
+<figure>
+  <img src="assets/demo.gif" alt="Demo of baseline Conway engine">
+  <figcaption>Figure 1: Randomized Conway Engine baseline run</figcaption>
+</figure>
+
+
 ## Components
 
 - `ConwayRule`: implements Conway's B3/S23 transition rule.

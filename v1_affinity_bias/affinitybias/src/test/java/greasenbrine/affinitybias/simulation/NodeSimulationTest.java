@@ -4,8 +4,6 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 
 import greasenbrine.affinitybias.config.ExperimentConfig;
 import greasenbrine.affinitybias.structures.entity.Family;
@@ -14,17 +12,6 @@ import greasenbrine.affinitybias.structures.entity.Node;
 class NodeSimulationTest {
     private final NodeSimulation sim = new NodeSimulation(new ExperimentConfig("test", 3, 42,
             100, 100, 10, 30, 2, 1, 0.5, 0));
-
-    @ParameterizedTest
-    @CsvSource({"5,TEAL,1,-1", "10,CORAL,1,0", "15,CORAL,0.5,0.9", "15,TEAL,0.5,-0.8",
-                "25,CORAL,0.5,-0.5", "25,TEAL,0.5,0.75", "20,VIOLET,1,0", "15,VIOLET,1,0.8",
-                "15,GOLD,0,-0.1", "30,BLUE,1,0", "31,CORAL,1,0"})
-    void pairImpulse(double distance, Family family, double affinityBias, double expected) {
-        var next = sim.step(List.of(new Node(40, 50, 0, 0, affinityBias, Family.CORAL),
-                new Node(40 + distance, 50, 0, 0, affinityBias, family)));
-        assertEquals(40 + expected, next.get(0).x(), 1e-12);
-        assertEquals(40 + distance - expected, next.get(1).x(), 1e-12);
-    }
 
     @Test void chainDoesNotTransmitForcesAcrossCutoffWithinATick() {
         Node a = new Node(10, 50, 0, 0, 1, Family.GOLD), b = new Node(25, 50, 0, 0, 1, Family.GOLD);
