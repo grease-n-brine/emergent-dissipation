@@ -20,31 +20,25 @@ public class SimulationFrame extends JFrame {
     private final NodeFieldPanel nodeFieldPanel;
     private final Timer timer;
     private boolean running;
-
     private static final ExperimentConfig CONFIG = ExperimentConfig.load();
 
     public SimulationFrame() {
         super(CONFIG.name());
-
         simulation = new NodeSimulation(CONFIG);
         nodeFieldPanel = new NodeFieldPanel(simulation, CONFIG.width(), CONFIG.height());
         running = true;
-
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new BorderLayout());
         setMinimumSize(new Dimension(860, 560));
-
         JPanel controls = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 6));
         controls.setBackground(new Color(242, 242, 238));
         controls.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0,
                                                            new Color(220, 222, 218)));
-
         JButton pauseButton = createButton("Pause");
         pauseButton.addActionListener(event -> {
             running = !running;
             pauseButton.setText(running ? "Pause" : "Resume");
         });
-
         JButton stepButton = createButton("Step");
         stepButton.addActionListener(event -> {
             if (!running) {
@@ -52,28 +46,23 @@ public class SimulationFrame extends JFrame {
                 nodeFieldPanel.repaint();
             }
         });
-
         JButton resetButton = createButton("Reset");
         resetButton.addActionListener(event -> {
             simulation.reset();
             nodeFieldPanel.repaint();
         });
-
         controls.add(pauseButton);
         controls.add(stepButton);
         controls.add(resetButton);
-
         add(nodeFieldPanel, BorderLayout.CENTER);
         add(controls, BorderLayout.SOUTH);
-
-        timer = new Timer(35, event -> {
+        timer = new Timer(5, event -> {
             if (running) {
                 simulation.update();
                 nodeFieldPanel.repaint();
             }
         });
         timer.start();
-
         setSize(CONFIG.width(), CONFIG.height() + 60);
         setLocationRelativeTo(null);
     }
