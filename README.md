@@ -7,13 +7,27 @@ Emergent Dissipation is a long-term research project in artificial life and emer
 ```
 Note:  Repository scope is limited to a maximum of 10 versions to not muddy focus, and each version receives dedicated focus within the question scope.
 ```
-- **V1:** Continuous node dynamics with finite-range, stability-dependent attraction and repulsion.
+- **V1:** Continuous bidimensional node dynamics with finite-range, affinity-bias-dependent attraction and repulsion. ``Active``
 - **V2:** Deterministic agents following ordered local rules on a two-state lattice. ``Active``
 - **V3:** Classical cellular automata as references for local-rule dynamics and information loss. ``Active``
 - **V4:** Resource-constrained cellular automata across discrete Conway and continuous Lenia regimes. ``Active``
 - **V5:** Phronomata explores continuous function approximation through cellular automata. ``Active``
 - **V6:** Nonequilibrium particle-based self-organizing systems research. ``Active``
 - **V7:** Discrete cellular-automata research. ``Planning``
+
+## V1: Local Affinity Bias Driven Emergent Organization
+
+V1 places mobile nodes in a continuous two-dimensional field. Each node carries a fixed affinity bias and belongs to one of six interaction families. Nearby nodes attract or repel through distance-dependent inner and outer interaction bands. The repulsive core and random motion operate across all families.
+
+![V1 Demo](v1_affinity_bias/assets/demo.gif)
+
+## V2: Ordered Local Rules
+
+V2 studies deterministic agents on a two-state lattice. Agents read the state of their occupied cell and apply the first matching rule in an ordered rule list. The default Langton's ant rule produces a highway on an unbounded lattice, while clamped boundaries permanently trap the agent.
+
+## V3: Classical Cellular Automata
+
+V3 provides reference implementations of Life-like rules, elementary one-dimensional cellular automata, and Brian's Brain. These models separate local-rule behavior and information loss from the resource and particle systems developed in later versions.
 
 ## V4: Resource-Constrained Cellular Automata
 
