@@ -1,23 +1,23 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,graphicx,booktabs}
-\title{Local Stability Interactions in a Field of Mobile Nodes}
+\title{Local Stability Driven Emergent Organization}
 \author{}
 \date{}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Two nodes can favor a particular separation even as their neighbors draw them away from it. We examine the consequences of this competition in a bounded, two-dimensional field of 4,200 mobile nodes. Each node carries a fixed family identity and a scalar intrinsic stability. Family identity selects a radial interaction profile, while the stabilities of both nodes shift its strength and, for some encounters, its sign. Short-range repulsion, velocity damping, and randomly directed velocity changes complete the dynamics. For a seeded, initially mixed population, the proportion of pairs separated by less than 28 units that shared a family increased from 17.03\% to 50.18\% over 300 ticks. This observation motivates a distinction between spatial sorting, which can be measured in a single field, and the persistence of a neighborhood, which requires tracking its members over time.
+Emergence is defined as the formation of structured patterns from initially 
+unorganized components through local interactions. This phenomenon is central to understanding 
+how complex structures can arise without a centralized controller. However, the mechanisms by which 
+local interactions give rise to global patterns and to which scope these patterns persist over time 
+remain an active area of research. Artificial Life and non-equilibrium thermodynamics have provided 
+abstract and computational frameworks for exploring how local rules and interactions can lead to the 
+spontaneous formation of organized structures over time. This study aims to do the same, remaining 
+abstract relative to the thermodynamic perspective and focusing on how local stability and interaction rules 
+contribute to the emergence and maintenance of potentially functional structures.
 \end{abstract}
-
-\section{Research Question}
-What degree of local organization can persist when the influence of a neighbor ends as soon as it leaves the interaction radius? A preference for nearby members of the same family offers one route to spatial sorting. If that preference also extends to distant members, a dense region can draw in further material from its surroundings. Giving the interaction a different sign at larger separations changes this process: a neighbor that reinforces a local concentration from within may resist joining it from outside. Encounters between unlike families introduce another length scale when the signs of their interactions occur in the reverse order.
-
-The model examines these competing tendencies in a field where all nodes remain mobile. Intrinsic stability specifies how strongly each encounter favors attraction. Since the stability of each participant enters the pair rule, two members of one family can respond differently to the same neighbor. The questions of interest are whether these local differences become visible at the population scale and whether a spatially recognizable region can retain its composition while exchanging individual nodes.
-
-\section{Population and Initialization}
-The world is a rectangle of width 1,800 and height 1,100 in arbitrary position units. At initialization each node $i$ receives a uniformly sampled position $\mathbf{x}_i$, zero velocity $\mathbf{v}_i$, a stability $s_i$ sampled uniformly from $[0,1)$, and a family $f_i$ sampled uniformly from six possibilities. Family and stability remain fixed. The complete state of the field at tick $t$ consists of these four attributes for each node. Seed 7302026 determines the initial sample and subsequent stochastic motion. One tick is the unit of time.
 
 \section{Pair Dynamics}
 The family indices follow the cyclic order coral, gold, leaf, teal, blue, violet. With indices numbered from zero to five, the distance around the cycle is $k=\min(|f_i-f_j|,6-|f_i-f_j|)$. This distance measures similarity of interaction profiles. Spatial separation is measured independently as $r=\|\mathbf{x}_j-\mathbf{x}_i\|$. Table~\ref{tab:affinity} gives the family contribution to the encounter in each of two spatial bands.
