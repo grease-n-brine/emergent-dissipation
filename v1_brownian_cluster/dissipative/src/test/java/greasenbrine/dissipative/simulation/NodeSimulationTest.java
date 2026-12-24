@@ -19,9 +19,9 @@ class NodeSimulationTest {
     @CsvSource({"5,TEAL,1,-1", "10,CORAL,1,0", "15,CORAL,0.5,0.9", "15,TEAL,0.5,-0.8",
                 "25,CORAL,0.5,-0.5", "25,TEAL,0.5,0.75", "20,VIOLET,1,0", "15,VIOLET,1,0.8",
                 "15,GOLD,0,-0.1", "30,BLUE,1,0", "31,CORAL,1,0"})
-    void pairImpulse(double distance, Family family, double stability, double expected) {
-        var next = sim.step(List.of(new Node(40, 50, 0, 0, stability, Family.CORAL),
-                new Node(40 + distance, 50, 0, 0, stability, family)));
+    void pairImpulse(double distance, Family family, double affinityBias, double expected) {
+        var next = sim.step(List.of(new Node(40, 50, 0, 0, affinityBias, Family.CORAL),
+                new Node(40 + distance, 50, 0, 0, affinityBias, family)));
         assertEquals(40 + expected, next.get(0).x(), 1e-12);
         assertEquals(40 + distance - expected, next.get(1).x(), 1e-12);
     }

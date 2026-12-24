@@ -6,14 +6,14 @@ package greasenbrine.dissipative.structures.entity;
  * @param y Position Y
  * @param vx Velocity Component X
  * @param vy Velocity Component Y
- * @param stability Intrinsic stability
+ * @param affinityBias Fixed affinity bias
  * @param family Interaction family
  */
 public record Node(
-                double x, 
-                double y, 
-                double vx, 
-                double vy, 
-                double stability, 
+                double x,
+                double y,
+                double vx,
+                double vy,
+                double affinityBias,
                 Family family
                 ) {}

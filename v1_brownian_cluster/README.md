@@ -1,8 +1,8 @@
-# Local Stability Interactions
+# Local Affinity Bias Driven Emergent Organization
 
-V1 is a two-dimensional simulation of nodes moving in a continuous field. Each node has a fixed intrinsic stability and belongs to one of six interaction families. A neighbor can draw a node closer at one distance and push it away at another.
+V1 is a two-dimensional simulation of nodes moving in a continuous field. Each node has a fixed affinity bias and belongs to one of six interaction families. A neighbor can draw a node closer at one distance and push it away at another.
 
-![Demo of local stability interactions](assets/demo.gif)
+![Demo of local affinity bias interactions](assets/demo.gif)
 
 ## Mathematical Definitions
 
@@ -12,10 +12,10 @@ V1 is a two-dimensional simulation of nodes moving in a continuous field. Each n
 | --- | --- | --- |
 | $\mathbf{x}_i=(x_i,y_i)$ | Position, in world units | Uniformly sampled over the rectangle |
 | $\mathbf{v}_i$ | Velocity, in world units per tick | Zero |
-| $s_i$ | Intrinsic stability, dimensionless | Uniform on $[0,1)$, fixed after random initialization|
+| $\beta_i$ | Affinity bias, dimensionless | Uniform on $[0,1)$, fixed after random initialization |
 | $f_i$ | Interaction family | Uniformly sampled from six families, fixed after random initialization |
 
-### Family Affinity and Stability
+### Family Affinity and Affinity Bias
 
 Read the families cyclically: **coral, gold, leaf, teal, blue, violet**, then coral again. The shorter distance around this list selects a pair of affinity coefficients. Violet and coral are adjacent, while coral and teal are opposite. For a given band, positive affinity favors attraction and negative affinity favors repulsion.
 
@@ -26,7 +26,7 @@ Read the families cyclically: **coral, gold, leaf, teal, blue, violet**, then co
 | Two steps | Coral / leaf | −0.65 | −0.35 |
 | Opposite | Coral / teal | −0.80 | 0.75 |
 
-Both nodes contribute to the stability bias $b_{ij}=0.45(s_i+s_j-1)$. A mean stability of 0.5 leaves the affinity unchanged. Higher mean stability shifts both bands toward attraction. This can reverse a weak preference: two adjacent nodes with stability 0.1 each have inner coefficient $0.35-0.36=-0.01$. The repulsive core is independent of both stability and family.
+Both nodes contribute to the pairwise affinity bias $b_{ij}=0.45(\beta_i+\beta_j-1)$. A mean affinity bias of 0.5 leaves the family affinity unchanged. Higher mean affinity bias shifts both bands toward attraction. This can reverse a weak preference: two adjacent nodes with affinity bias 0.1 each have inner coefficient $0.35-0.36=-0.01$. The repulsive core is independent of both affinity bias and family.
 
 ### Radial Impulse
 
@@ -69,4 +69,4 @@ The [packaged settings](dissipative/src/main/resources/config/V1-Node.ini) provi
 | `velocity_retention` | $\lambda$, fraction of previous velocity retained |
 | `jitter` | $J$, magnitude of random velocity change per tick |
 
-The affinity table and stability-bias coefficient are fixed model constants.
+The affinity table and pairwise affinity-bias coefficient are fixed model constants.

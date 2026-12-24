@@ -70,8 +70,8 @@ public final class NodeSimulation {
             double t = (distance - config.coreRadius()) / (config.interactionRadius() - config.coreRadius());
             boolean inner = t < 0.5;
             double u = inner ? 2 * t : 2 * t - 1;
-            double bias = 0.45 * (a.stability() + b.stability() - 1);
-            strength = config.interactionStrength() * (bias + a.family().affinity(b.family(), inner)) * (4 * u * (1 - u));
+            double pairAffinityBias = 0.45 * (a.affinityBias() + b.affinityBias() - 1);
+            strength = config.interactionStrength() * (pairAffinityBias + a.family().affinity(b.family(), inner)) * (4 * u * (1 - u));
         }
         // An exact overlap has no radial direction; use a seeded unit vector.
         double angle = distance == 0 ? random.nextDouble(2 * Math.PI) : 0;
@@ -92,7 +92,7 @@ public final class NodeSimulation {
             double x = p.x() + vx, y = p.y() + vy;
             // Absorbing normal velocity at a wall leaves tangential motion unchanged.
             next.add(new Node(Math.max(0, Math.min(config.width(), x)), Math.max(0, Math.min(config.height(), y)),
-                    x < 0 || x > config.width() ? 0 : vx, y < 0 || y > config.height() ? 0 : vy, p.stability(), p.family()));
+                    x < 0 || x > config.width() ? 0 : vx, y < 0 || y > config.height() ? 0 : vy, p.affinityBias(), p.family()));
         }
         return List.copyOf(next);
     }
