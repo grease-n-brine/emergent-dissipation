@@ -17,21 +17,29 @@ Note:  Repository scope is limited to a maximum of 10 versions to not muddy focu
 
 ## V1: Local Affinity Bias Driven Emergent Organization
 
-V1 places mobile nodes in a continuous two-dimensional field. Each node carries a fixed affinity bias and belongs to one of six interaction families. Nearby nodes attract or repel through distance-dependent inner and outer interaction bands. The repulsive core and random motion operate across all families.
+V1 studies continuous stateful nodes in a two-dimensional field. Each node carries a fixed affinity bias and belongs to one of six interaction families. Nearby nodes attract or repel through distance-dependent inner and outer interaction bands. The repulsive core and random motion operate across all families.
 
-![V1 Demo](v1_affinity_bias/assets/demo.gif)
+<figure>
+  <img src="v1_affinity_bias/assets/demo.gif" alt="Demo of baseline Conway engine">
+  <figcaption>Figure 1: Emergent mesoscale structures such as cores, filaments, and clusters from V1 baseline dynamics</figcaption>
+</figure>
 
-## V2: Ordered Local Rules
+## V2: Deterministic Entities Following Ordered Local Rules
 
-V2 studies deterministic agents on a two-state lattice. Agents read the state of their occupied cell and apply the first matching rule in an ordered rule list. The default Langton's ant rule produces a highway on an unbounded lattice, while clamped boundaries permanently trap the agent.
+V2 studies deterministic agents on a two-state and three-state lattice. Agents read the state of their occupied cell and apply the first matching rule in an ordered rule list. The default Langton's ant rule produces a highway on an unbounded lattice, while clamped boundaries permanently trap the agent.
 
 ## V3: Classical Cellular Automata
 
-V3 provides reference implementations of Life-like rules, elementary one-dimensional cellular automata, and Brian's Brain. These models separate local-rule behavior and information loss from the resource and particle systems developed in later versions.
+V3 provides reference implementations of understood baseline cellular automata such as Conway's Game of Life and Brian's Brain.
 
 ## V4: Resource-Constrained Cellular Automata
 
 V4 studies resource constraints across a discrete-to-continuous range of cellular automata. Conway's Game of Life is the binary-state reference, and Lenia supplies a continuous-valued comparison. The implemented M0 model couples Conway updates to substrate diffusion, maintenance cost, birth eligibility, injection, and dissipation.
+
+<figure>
+  <img src="v4_resource_conway/assets/demo.gif" alt="Demo of baseline Conway engine">
+  <figcaption>Figure 1: Randomized Conway Engine baseline run</figcaption>
+</figure>
 
 1. **M0, diffusing substrate.** Energy remains in the substrate and diffuses over the Moore neighborhood. Conway survivors and candidate births must strictly exceed their respective substrate thresholds. Each accepted active site pays the same maintenance cost, while dissipation is accumulated explicitly.
 
