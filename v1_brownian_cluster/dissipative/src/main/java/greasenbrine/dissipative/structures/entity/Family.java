@@ -2,8 +2,13 @@ package greasenbrine.dissipative.structures.entity;
 
 /** Cyclic affinity: same, adjacent, two steps apart, or opposite. */
 public enum Family {
-    CORAL, GOLD, LEAF, TEAL, BLUE, VIOLET;
-
+    CORAL, 
+    GOLD, 
+    LEAF, 
+    TEAL, 
+    BLUE, 
+    VIOLET;
+    
     private static final double[] INNER = {0.9, 0.35, -0.65, -0.8};
     private static final double[] OUTER = {-0.50, 0.20, -0.35, 0.75};
 
