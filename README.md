@@ -8,11 +8,11 @@ Emergent Dissipation is a long-term research project in artificial life and emer
 Note:  Repository scope is limited to a maximum of 10 versions to not muddy focus, and each version receives dedicated focus within the question scope.
 ```
 - **V1:** Continuous bidimensional node dynamics with finite-range, affinity-bias-dependent attraction and repulsion. ``Active``
-- **V2:** Deterministic agents following ordered local rules on a two-state lattice. ``Active``
-- **V3:** Classical cellular automata as references for local-rule dynamics and information loss. ``Active``
-- **V4:** Resource-constrained cellular automata across discrete Conway and continuous Lenia regimes. ``Active``
-- **V5:** Phronomata explores continuous function approximation through cellular automata. ``Active``
-- **V6:** Nonequilibrium particle-based self-organizing systems research. ``Active``
+- **V2:** Deterministic agents following ordered local rules on a two-state lattice. ``Under Development``
+- **V3:** Classical cellular automata as references for local-rule dynamics and information loss. ``Under Development``
+- **V4:** Resource-constrained cellular automata across discrete Conway and continuous Lenia regimes. ``Under Development``
+- **V5:** Phronomata explores continuous function approximation through cellular automata. ``Planning``
+- **V6:** Nonequilibrium particle-based self-organizing systems research. ``Under Development``
 - **V7:** Discrete cellular-automata research. ``Planning``
 
 ## V1: Local Affinity Bias Driven Emergent Organization
