@@ -12,7 +12,7 @@
 
     <modules>
         <module>shared</module>
-        <module>v1_brownian_cluster/dissipative</module>
+        <module>v1_affinity_bias/affinitybias</module>
         <module>v2_state_rule/staterule</module>
         <module>v3_cellular_automata/life</module>
         <module>v3_cellular_automata/elementary</module>

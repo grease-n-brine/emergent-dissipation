@@ -49,7 +49,7 @@ V7 focuses on discrete cellular automata, starting from Conway's Game of Life as
 ## Repository Layout
 
 - `shared/`: version-independent structures and interfaces.
-- `v1_brownian_cluster/dissipative/`: seeded continuous node simulation with local pair interactions.
+- `v1_affinity_bias/affinitybias/`: seeded continuous node simulation with local pair interactions.
 - `v2_state_rule/staterule/`: deterministic ordered local rules on a two-state , ie, Langton's Ant.
 - `v3_cellular_automata/`: classical cellular automata used as reference systems.
 - `v4_resource_conway/`: resource-constrained Conway engine, Conway's Game of Life.
