@@ -15,6 +15,11 @@ public enum Family {
     public double affinity(Family other, boolean inner) {
         int gap = Math.abs(ordinal() - other.ordinal());
         int separation = Math.min(gap, 6 - gap);
-        return (inner ? INNER : OUTER)[separation];
+        
+        if (inner) {
+            return INNER[separation];
+        } else {
+            return OUTER[separation];
+        }
     }
 }
