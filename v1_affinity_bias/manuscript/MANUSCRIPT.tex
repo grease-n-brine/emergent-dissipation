@@ -1,0 +1,285 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+% ---------------------------------------------------------
+% Title and Author
+% ---------------------------------------------------------
+
+\title{Local Affinity Bias Driven Emergent Organization}
+
+\author{
+\IEEEauthorblockN{Zawad Atif}
+\IEEEauthorblockA{
+\textit{Faculty of Computer Science} \\
+\textit{Dalhousie University}\\
+Halifax, NS, Canada
+}
+}
+
+\begin{document}
+
+\maketitle
+
+% ---------------------------------------------------------
+% Abstract
+% ---------------------------------------------------------
+
+\begin{abstract}
+Emergence is defined as the formation of structured patterns from initially
+unorganized components through local interactions. This phenomenon is central to understanding
+how complex structures can arise without a centralized controller. However, the mechanisms by which
+local interactions give rise to global patterns and to which scope these patterns persist over time
+remain an active area of research. Artificial Life and non-equilibrium thermodynamics have provided
+abstract and computational frameworks for exploring how local rules and interactions can lead to
+the spontaneous formation of organized structures over time. This study aims to do the same, remaining
+abstract relative to the thermodynamic perspective and focusing on how local affinity bias and interaction rules
+contribute to the emergence and maintenance of potentially functional structures.
+\end{abstract}
+
+% ---------------------------------------------------------
+% Keywords
+% ---------------------------------------------------------
+
+\begin{IEEEkeywords}
+Artificial Life, Emergent Organization, Local Interactions,
+Self-Organization, Continuous Models
+\end{IEEEkeywords}
+
+% ---------------------------------------------------------
+% 1. Introduction
+% ---------------------------------------------------------
+
+\section{Introduction}
+
+Emergence is commonly approached through discrete or continuous systems in which many components
+interact locally, while the resulting metastable organization is observed at a larger
+scale. The relation between local
+interaction rules, global organization, and persistence therefore remains an open question \cite{Kalantari2020}.
+
+Artificial-life models offer a way to examine this question by specifying
+simple entity-level properties and interaction rules which act locally, then following the
+patterns produced by their combined dynamics. Nonequilibrium thermodynamics
+provides a broader motivation for asking how organized states persist, while
+the present study uses a deliberately abstract computational framework consisting of
+stateful particles that repel and attract each other based on local affinity rules.
+
+The framework developed here narrows this general question to local affinity
+bias. Nodes occupy a continuous two-dimensional field and interact according
+to their distance, their assigned interaction families, and fixed
+node-level biases. The family relationship supplies a baseline interaction
+preference, and the biases modify that preference for each pair. These local
+effects are combined with velocity retention and random perturbation to
+determine movement. The model thereby specifies a setting in which later
+analysis can ask how affinity-based rules relate to the emergence,
+maintenance, and possible functional differentiation of spatial structures.
+
+% ---------------------------------------------------------
+% 2. Proposed Framework
+% ---------------------------------------------------------
+
+\section{Proposed Framework}
+
+To make the broader question precise, the framework assigns each component a
+small set of persistent properties and lets those properties shape local
+responses. The model evolves $N$ nodes in a finite rectangular domain
+$\Omega=[0,W]\times[0,H]$. Node count, family, and affinity bias remain fixed
+during a run, while position and velocity change at each tick. The following
+sections specify the node state, the pairwise affinity relation, the
+distance-dependent interaction, and the resulting motion rule in that
+order.
+
+Each pair interacts only within a finite radius. A common repulsive core
+provides the short-range response, while two surrounding affinity bands
+translate family and node-level biases into distance-dependent attraction or
+repulsion. These pairwise increments are combined with retained velocity and
+a random perturbation. Thus the framework connects fixed component
+properties to local interactions, and local interactions to the movement of
+the system as a whole.
+
+\subsection{Node State and Initialization}
+
+At tick $t$, node $i$ is represented by its position, velocity, affinity
+bias, and family:
+\begin{align}
+    \mathbf{x}_i(t)&=(x_i(t),y_i(t)),\\
+    \mathbf{v}_i(t)&=(v_{x,i}(t),v_{y,i}(t)),\\
+    \beta_i&\in[0,1),\qquad f_i\in\mathcal{F}.
+\end{align}
+Here, $\mathcal{F}$ is the set of six interaction families. Positions are
+initialized uniformly over the rectangular field, velocities are initialized
+to zero, affinity biases are sampled uniformly from $[0,1)$, and families
+are sampled uniformly from $\mathcal{F}$. The affinity bias and family are
+held constant after initialization. A configured seed initializes the
+pseudorandom sequence used for node initialization and subsequent random
+choices.
+
+\subsection{Family Affinity}
+
+The fixed family label determines the baseline part of a pair's affinity.
+Families are arranged cyclically as coral, gold, leaf, teal, blue, and violet.
+Let $k(f)\in\{0,1,\ldots,5\}$ be the position of family $f$ in this cycle.
+The linear separation and cyclic separation of two families are
+\begin{equation}
+    \delta_{ij}=|k(f_i)-k(f_j)|,\qquad
+    d(f_i,f_j)=\min(\delta_{ij},6-\delta_{ij}).
+\end{equation}
+For each radial band, the baseline affinity depends only on this separation.
+Table~\ref{tab:family-affinity} gives the coefficients used by the model.
+Positive coefficients favor attraction under the sign convention below;
+negative coefficients favor repulsion.
+
+\begin{table}[t]
+\centering
+\caption{Baseline affinity coefficients by cyclic family separation.}
+\label{tab:family-affinity}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Family separation $d$ & Inner coefficient & Outer coefficient \\
+\midrule
+Same ($0$) & $0.90$ & $-0.50$ \\
+Adjacent ($1$) & $0.35$ & $0.20$ \\
+Two steps ($2$) & $-0.65$ & $-0.35$ \\
+Opposite ($3$) & $-0.80$ & $0.75$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The family table specifies the baseline preference, but pairs can differ even
+when they share the same family relationship. To represent this variation,
+the two nodes' fixed affinity biases contribute the pair-specific term
+\begin{equation}
+    b_{ij}=0.45\bigl(\beta_i+\beta_j-1\bigr).
+\end{equation}
+Let $\alpha_{ij}^{\mathrm{in}}$ and $\alpha_{ij}^{\mathrm{out}}$ denote the
+table coefficients for the pair's family separation in the inner and outer
+bands. The effective coefficient in either band is its baseline family
+coefficient plus $b_{ij}$. Thus the affinity biases shift both band
+coefficients for the pair, while the repulsive core remains unchanged.
+
+\subsection{Radial Pair Interaction}
+
+The family and bias terms determine the pair's affinity at a given distance.
+Let $r_{ij}=\|\mathbf{x}_j-\mathbf{x}_i\|$, let $c$ be the core radius, and
+let $R$ be the interaction radius, with $0<c<R$. Define the band boundary
+$m=(c+R)/2$ and the smooth band profile
+\begin{equation}
+    h(u)=4u(1-u),\qquad 0\leq u\leq 1.
+\end{equation}
+The signed scalar interaction increment is
+\begin{equation}
+q_{ij}(r)=
+\begin{cases}
+    -K_c\left(1-\dfrac{r}{c}\right),
+        & 0\leq r<c, \\
+    K\left(\alpha_{ij}^{\mathrm{in}}+b_{ij}\right)
+        h\left(\dfrac{r-c}{m-c}\right),
+        & c\leq r<m, \\
+    K\left(\alpha_{ij}^{\mathrm{out}}+b_{ij}\right)
+        h\left(\dfrac{r-m}{R-m}\right),
+        & m\leq r<R, \\
+    0, & r\geq R,
+\end{cases}
+\label{eq:radial-interaction}
+\end{equation}
+where $K_c$ is the core strength and $K$ is the affinity-interaction
+strength. The scalar is positive toward the other node. The core term is
+therefore repulsive, and the affinity bands may attract or repel according
+to their effective coefficients. The band profile is zero at each band's
+edges and reaches its maximum at the midpoint.
+
+Equation~\eqref{eq:radial-interaction} gives the signed magnitude of the
+local response. For $r_{ij}>0$, define the unit direction from node $i$ to
+node $j$ as
+\begin{equation}
+    \mathbf{n}_{ij}=
+    \frac{\mathbf{x}_j-\mathbf{x}_i}{r_{ij}}.
+\end{equation}
+The pairwise increment on node $i$ is
+\begin{equation}
+    \mathbf{I}_{ij}=q_{ij}(r_{ij})\mathbf{n}_{ij},\qquad
+    \mathbf{I}_{ji}=-\mathbf{I}_{ij}.
+\end{equation}
+At exact overlap, where the line of centers is undefined, the model samples a
+unit direction from the seeded pseudorandom generator and assigns opposite
+increments to the two nodes. The total interaction increment on node $i$ is
+\begin{equation}
+    \mathbf{I}_i=\sum_{j\ne i}\mathbf{I}_{ij}.
+\end{equation}
+
+\subsection{Motion and Boundary Conditions}
+
+The pairwise responses are summed for each node before motion is updated.
+Let $\lambda\in[0,1)$ denote velocity retention, $J\geq0$ the perturbation
+magnitude, and $\theta_i(t)$ an independently sampled angle uniformly
+distributed on $[0,2\pi)$ for each node and tick. Before boundary handling,
+the velocity and position updates are
+\begin{align}
+    \mathbf{v}_i^*(t+1)
+        &=\lambda\mathbf{v}_i(t)+\mathbf{I}_i(t)
+          +J\begin{pmatrix}\cos\theta_i(t)\\\sin\theta_i(t)\end{pmatrix},
+          \label{eq:velocity-update}\\
+    \mathbf{x}_i^*(t+1)&=\mathbf{x}_i(t)+\mathbf{v}_i^*(t+1).
+          \label{eq:position-update}
+\end{align}
+The perturbation changes velocity by a vector of fixed magnitude $J$ and
+random direction. Each coordinate is clamped to the corresponding interval
+of the rectangular field. If a proposed coordinate crosses a wall, its
+velocity component is set to zero; the other component is unchanged unless
+it also crosses a wall. This boundary rule removes velocity normal to a
+crossed wall while retaining tangential motion.
+
+\subsection{Model Parameters}
+
+Table~\ref{tab:model-parameters} summarizes the parameters in the current
+framework. The family coefficients and the multiplier $0.45$ in the
+pairwise affinity bias are fixed model constants.
+
+\begin{table}[t]
+\centering
+\caption{State variables and parameters in the V1 framework.}
+\label{tab:model-parameters}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Symbol & Role & Units or range \\
+\midrule
+$N$ & Fixed node count & Positive integer \\
+$W,H$ & Field width and height & World units \\
+$\mathbf{x}_i$ & Node position & World units \\
+$\mathbf{v}_i$ & Node velocity & World units per tick \\
+$\beta_i$ & Fixed affinity bias & $[0,1)$ \\
+$f_i$ & Fixed interaction family & Six cyclic families \\
+$c$ & Repulsive-core radius & World units \\
+$R$ & Interaction cutoff & World units, $R>c$ \\
+$K_c$ & Core interaction strength & World units per tick \\
+$K$ & Affinity interaction strength & World units per tick \\
+$\lambda$ & Velocity retention & $[0,1)$ \\
+$J$ & Random perturbation magnitude & Nonnegative \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conclusion}
+
+The framework translates a general question about local interaction and
+persistent organization into a continuous model with fixed family labels,
+pair-specific affinity-bias shifts, two radial interaction bands, a
+repulsive core, and bounded-field motion. These rules specify how component
+properties shape pair interactions and how those interactions affect
+movement. They provide a basis for later examining when spatial patterns
+form, how long they persist, and whether their organization supports
+functionally distinct roles. Those questions require operational pattern
+definitions and analysis beyond the present framework.
+
+\vspace{10mm}
+
+\centering This document is a work in progress and is subject to revision.
+Consult the repository for the latest version.
+
+\bibliography{refs}
+\bibliographystyle{IEEEtran}
+
+\end{document}

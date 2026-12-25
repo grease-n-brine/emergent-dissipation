@@ -1,0 +1,1 @@
+1. Create shared simulation frame class with adjustable parameters and simulation panel
