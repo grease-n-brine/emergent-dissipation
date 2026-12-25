@@ -41,21 +41,17 @@ V4 studies resource constraints across a discrete-to-continuous range of cellula
   <figcaption>Figure 1: Randomized Conway Engine baseline run</figcaption>
 </figure>
 
-The V4 manuscript PDF is in [v4_resource_conway/manuscript](v4_resource_conway/manuscript/Manuscript.pdf).
-
 ## V5: Phronomata
 
 Phronomata explores whether local cellular-automaton dynamics can serve as a framework for approximating continuous functions.
 
-See the [V5 project overview](v5_phronomata/README.md) and [V5 manuscript](v5_phronomata/manuscript/README.md).
-
 ## V6: Nonequilibrium Particle-Based Systems
 
-V6 is an early chemistry-inspired particle model with substrate-funded bonds, polarity dependent particle-cluster and proximity based interactions, and bond dissipation and degradation. See the [V6 project overview](v6_nonequilibrium/README.md).
+V6 is an early chemistry-inspired particle model with substrate-funded bonds, polarity dependent particle-cluster and proximity based interactions, and bond dissipation and degradation.
 
 ## V7: Discrete Cellular Automata
 
-V7 focuses on discrete cellular automata, starting from Conway's Game of Life as a baseline. The research explores how local rules and resource constraints influence the emergence and sustainability of organized structures. See the [V7 project overview](v7_discrete_automata/README.md) for more details.
+V7 focuses on discrete cellular automata, starting from Conway's Game of Life as a baseline. The research explores how local rules and resource constraints influence the emergence and sustainability of organized structures.
 
 ## Repository Layout
 
