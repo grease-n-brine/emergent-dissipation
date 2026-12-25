@@ -41,18 +41,6 @@ V4 studies resource constraints across a discrete-to-continuous range of cellula
   <figcaption>Figure 1: Randomized Conway Engine baseline run</figcaption>
 </figure>
 
-
-**M0, diffusing substrate.** Energy remains in the substrate and diffuses over the Moore neighborhood. Conway survivors and candidate births must strictly exceed their respective substrate thresholds. Each accepted active site pays the same maintenance cost, while dissipation is accumulated explicitly.
-
-M0 gates the baseline Conway update using a separate substrate field. M0 energy accounting includes substrate energy and cumulative dissipation accounting:
-
-$$
-\sum_x E_{t+1}(x)+H_{t+1}
-=\sum_x\left[E_t(x)+i_t(x)\right]+H_t.
-$$
-
-We also propose M0 has two resource regimes: a finite closed budget with no replenishment and an open regime with ongoing injection. The unconstrained Conway baseline is a well understood reference against these proposed dynamics.
-
 The V4 manuscript PDF is in [v4_resource_conway/manuscript](v4_resource_conway/manuscript/Manuscript.pdf).
 
 ## V5: Phronomata
