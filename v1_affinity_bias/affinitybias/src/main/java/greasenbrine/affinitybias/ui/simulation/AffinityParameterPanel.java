@@ -1,0 +1,154 @@
+package greasenbrine.affinitybias.ui.simulation;
+
+import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.function.Consumer;
+
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextField;
+import javax.swing.border.TitledBorder;
+
+import greasenbrine.affinitybias.config.AffinityParameters;
+import greasenbrine.affinitybias.config.ExperimentConfig;
+
+public final class AffinityParameterPanel extends JPanel {
+    private final ExperimentConfig runtimeDefaults;
+    private final Consumer<ExperimentConfig> applyAction;
+    private final Map<String, JTextField> fields = new LinkedHashMap<>();
+    private final JPanel parameters = new JPanel(new GridBagLayout());
+    private int row;
+
+    public AffinityParameterPanel(ExperimentConfig runtimeDefaults, Consumer<ExperimentConfig> applyAction) {
+        super(new BorderLayout());
+        this.runtimeDefaults = runtimeDefaults;
+        this.applyAction = applyAction;
+        setBorder(new TitledBorder("Parameters"));
+        setPreferredSize(new Dimension(330, 500));
+        add(new JScrollPane(parameters), BorderLayout.CENTER);
+
+        addField("name", runtimeDefaults.name());
+        addField("node_count", runtimeDefaults.nodeCount());
+        addField("random_seed", runtimeDefaults.seed());
+        addField("width", runtimeDefaults.width());
+        addField("height", runtimeDefaults.height());
+        addField("core_radius", runtimeDefaults.coreRadius());
+        addField("interaction_radius", runtimeDefaults.interactionRadius());
+        addField("core_strength", runtimeDefaults.coreStrength());
+        addField("interaction_strength", runtimeDefaults.interactionStrength());
+        addField("bias_scale", runtimeDefaults.affinityParameters().biasScale());
+        addField("inner_same", runtimeDefaults.affinityParameters().innerSame());
+        addField("inner_adjacent", runtimeDefaults.affinityParameters().innerAdjacent());
+        addField("inner_two_steps", runtimeDefaults.affinityParameters().innerTwoSteps());
+        addField("inner_opposite", runtimeDefaults.affinityParameters().innerOpposite());
+        addField("outer_same", runtimeDefaults.affinityParameters().outerSame());
+        addField("outer_adjacent", runtimeDefaults.affinityParameters().outerAdjacent());
+        addField("outer_two_steps", runtimeDefaults.affinityParameters().outerTwoSteps());
+        addField("outer_opposite", runtimeDefaults.affinityParameters().outerOpposite());
+        addField("velocity_retention", runtimeDefaults.velocityRetention());
+        addField("jitter", runtimeDefaults.jitter());
+        addField("tick_millis", runtimeDefaults.tickMillis());
+
+        JButton applyButton = new JButton("Apply");
+        applyButton.addActionListener(event -> applyParameters());
+        JButton defaultsButton = new JButton("Defaults");
+        defaultsButton.addActionListener(event -> loadRuntimeDefaults());
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEADING));
+        actions.add(applyButton);
+        actions.add(defaultsButton);
+        add(actions, BorderLayout.SOUTH);
+    }
+
+    private void addField(String name, Object defaultValue) {
+        JTextField field = new JTextField(defaultValue.toString(), 12);
+        fields.put(name, field);
+        GridBagConstraints constraints = new GridBagConstraints();
+        constraints.gridy = row++;
+        constraints.insets = new Insets(5, 6, 2, 6);
+        constraints.anchor = GridBagConstraints.LINE_START;
+        constraints.gridx = 0;
+        parameters.add(new JLabel(name), constraints);
+        constraints.gridx = 1;
+        constraints.weightx = 1;
+        constraints.fill = GridBagConstraints.HORIZONTAL;
+        parameters.add(field, constraints);
+        constraints.gridx = 0;
+        constraints.gridy = row++;
+        constraints.gridwidth = 2;
+        constraints.insets = new Insets(0, 6, 5, 6);
+        JLabel defaultLabel = new JLabel("Runtime default: " + defaultValue);
+        defaultLabel.setForeground(new java.awt.Color(100, 100, 100));
+        parameters.add(defaultLabel, constraints);
+    }
+
+    private void applyParameters() {
+        try {
+            ExperimentConfig config = new ExperimentConfig(
+                    text("name"), integer("node_count"), longValue("random_seed"),
+                    integer("width"), integer("height"), decimal("core_radius"),
+                    decimal("interaction_radius"), decimal("core_strength"),
+                    decimal("interaction_strength"), decimal("velocity_retention"),
+                    decimal("jitter"), affinityParameters(), integer("tick_millis"));
+            applyAction.accept(config);
+        } catch (IllegalArgumentException exception) {
+            JOptionPane.showMessageDialog(this, exception.getMessage(), "Invalid parameters",
+                    JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void loadRuntimeDefaults() {
+        fields.get("name").setText(runtimeDefaults.name());
+        fields.get("node_count").setText(Integer.toString(runtimeDefaults.nodeCount()));
+        fields.get("random_seed").setText(Long.toString(runtimeDefaults.seed()));
+        fields.get("width").setText(Integer.toString(runtimeDefaults.width()));
+        fields.get("height").setText(Integer.toString(runtimeDefaults.height()));
+        fields.get("core_radius").setText(Double.toString(runtimeDefaults.coreRadius()));
+        fields.get("interaction_radius").setText(Double.toString(runtimeDefaults.interactionRadius()));
+        fields.get("core_strength").setText(Double.toString(runtimeDefaults.coreStrength()));
+        fields.get("interaction_strength").setText(Double.toString(runtimeDefaults.interactionStrength()));
+        fields.get("bias_scale").setText(Double.toString(runtimeDefaults.affinityParameters().biasScale()));
+        fields.get("inner_same").setText(Double.toString(runtimeDefaults.affinityParameters().innerSame()));
+        fields.get("inner_adjacent").setText(Double.toString(runtimeDefaults.affinityParameters().innerAdjacent()));
+        fields.get("inner_two_steps").setText(Double.toString(runtimeDefaults.affinityParameters().innerTwoSteps()));
+        fields.get("inner_opposite").setText(Double.toString(runtimeDefaults.affinityParameters().innerOpposite()));
+        fields.get("outer_same").setText(Double.toString(runtimeDefaults.affinityParameters().outerSame()));
+        fields.get("outer_adjacent").setText(Double.toString(runtimeDefaults.affinityParameters().outerAdjacent()));
+        fields.get("outer_two_steps").setText(Double.toString(runtimeDefaults.affinityParameters().outerTwoSteps()));
+        fields.get("outer_opposite").setText(Double.toString(runtimeDefaults.affinityParameters().outerOpposite()));
+        fields.get("velocity_retention").setText(Double.toString(runtimeDefaults.velocityRetention()));
+        fields.get("jitter").setText(Double.toString(runtimeDefaults.jitter()));
+        fields.get("tick_millis").setText(Integer.toString(runtimeDefaults.tickMillis()));
+    }
+
+    private String text(String name) {
+        return fields.get(name).getText().trim();
+    }
+
+    private int integer(String name) {
+        return Integer.parseInt(text(name));
+    }
+
+    private long longValue(String name) {
+        return Long.parseLong(text(name));
+    }
+
+    private double decimal(String name) {
+        return Double.parseDouble(text(name));
+    }
+
+    private AffinityParameters affinityParameters() {
+        return new AffinityParameters(decimal("bias_scale"), decimal("inner_same"),
+                decimal("inner_adjacent"), decimal("inner_two_steps"), decimal("inner_opposite"),
+                decimal("outer_same"), decimal("outer_adjacent"), decimal("outer_two_steps"),
+                decimal("outer_opposite"));
+    }
+}
