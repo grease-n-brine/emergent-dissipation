@@ -5,13 +5,14 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
 
+import greasenbrine.affinitybias.config.AffinityParameters;
 import greasenbrine.affinitybias.config.ExperimentConfig;
 import greasenbrine.affinitybias.structures.entity.Family;
 import greasenbrine.affinitybias.structures.entity.Node;
 
 class NodeSimulationTest {
     private final NodeSimulation sim = new NodeSimulation(new ExperimentConfig("test", 3, 42,
-            100, 100, 10, 30, 2, 1, 0.5, 0));
+            100, 100, 10, 30, 2, 1, 0.5, 0, AffinityParameters.defaults(), 5));
 
     @Test void chainDoesNotTransmitForcesAcrossCutoffWithinATick() {
         Node a = new Node(10, 50, 0, 0, 1, Family.GOLD), b = new Node(25, 50, 0, 0, 1, Family.GOLD);
