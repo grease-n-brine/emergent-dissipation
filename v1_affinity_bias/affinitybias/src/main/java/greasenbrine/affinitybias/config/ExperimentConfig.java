@@ -8,16 +8,23 @@ import java.util.Properties;
 
 public record ExperimentConfig(String name, int nodeCount, long seed, int width, int height,
                                double coreRadius, double interactionRadius, double coreStrength,
-                               double interactionStrength, double velocityRetention, double jitter) {
+                               double interactionStrength, double velocityRetention, double jitter,
+                               AffinityParameters affinityParameters, int tickMillis) {
     public ExperimentConfig {
-        if (nodeCount < 1 || width < 1 || height < 1) {
-            throw new IllegalArgumentException("node_count, width, and height must be positive");
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("name must not be blank");
+        }
+        if (nodeCount < 1 || width < 1 || height < 1 || tickMillis < 1) {
+            throw new IllegalArgumentException("node_count, width, height, and tick_millis must be positive");
         }
         if (!(coreRadius > 0 && interactionRadius > coreRadius && Double.isFinite(interactionRadius))) {
             throw new IllegalArgumentException("Expected 0 < core_radius < interaction_radius < infinity");
         }
         if (!(velocityRetention >= 0 && velocityRetention < 1)) {
             throw new IllegalArgumentException("velocity_retention must be in [0, 1)");
+        }
+        if (affinityParameters == null) {
+            throw new IllegalArgumentException("affinity parameters are required");
         }
         for (double value : new double[]{coreStrength, interactionStrength, jitter}) {
             if (!Double.isFinite(value) || value < 0) {
@@ -44,6 +51,16 @@ public record ExperimentConfig(String name, int nodeCount, long seed, int width,
                 Integer.parseInt(p.getProperty("height")), Double.parseDouble(p.getProperty("core_radius")),
                 Double.parseDouble(p.getProperty("interaction_radius")), Double.parseDouble(p.getProperty("core_strength")),
                 Double.parseDouble(p.getProperty("interaction_strength")), Double.parseDouble(p.getProperty("velocity_retention")),
-                Double.parseDouble(p.getProperty("jitter")));
+                Double.parseDouble(p.getProperty("jitter")), new AffinityParameters(
+                    Double.parseDouble(p.getProperty("bias_scale", "0.45")),
+                    Double.parseDouble(p.getProperty("inner_same", "0.90")),
+                    Double.parseDouble(p.getProperty("inner_adjacent", "0.35")),
+                    Double.parseDouble(p.getProperty("inner_two_steps", "-0.65")),
+                    Double.parseDouble(p.getProperty("inner_opposite", "-0.80")),
+                    Double.parseDouble(p.getProperty("outer_same", "-0.50")),
+                    Double.parseDouble(p.getProperty("outer_adjacent", "0.20")),
+                    Double.parseDouble(p.getProperty("outer_two_steps", "-0.35")),
+                    Double.parseDouble(p.getProperty("outer_opposite", "0.75"))),
+                Integer.parseInt(p.getProperty("tick_millis", "5")));
     }
 }

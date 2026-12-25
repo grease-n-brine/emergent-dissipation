@@ -4,12 +4,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.SplittableRandom;
 
+import greasenbrine.affinitybias.config.AffinityParameters;
 import greasenbrine.affinitybias.config.ExperimentConfig;
 import greasenbrine.affinitybias.structures.entity.Family;
 import greasenbrine.affinitybias.structures.entity.Node;
 
 public final class NodeSimulation {
-    private final ExperimentConfig config;
+    private ExperimentConfig config;
     private List<Node> nodes;
     private SplittableRandom random;
 
@@ -27,6 +28,11 @@ public final class NodeSimulation {
                     0, 0, random.nextDouble(), families[random.nextInt(families.length)]));
         }
         nodes = List.copyOf(initial);
+    }
+
+    public void reconfigure(ExperimentConfig config) {
+        this.config = config;
+        reset();
     }
 
     public List<Node> getNodes() { return nodes; }
@@ -70,8 +76,11 @@ public final class NodeSimulation {
             double t = (distance - config.coreRadius()) / (config.interactionRadius() - config.coreRadius());
             boolean inner = t < 0.5;
             double u = inner ? 2 * t : 2 * t - 1;
-            double pairAffinityBias = 0.45 * (a.affinityBias() + b.affinityBias() - 1);
-            strength = config.interactionStrength() * (pairAffinityBias + a.family().affinity(b.family(), inner)) * (4 * u * (1 - u));
+                AffinityParameters affinities = config.affinityParameters();
+                double pairAffinityBias = affinities.biasScale() * (a.affinityBias() + b.affinityBias() - 1);
+                strength = config.interactionStrength()
+                    * (pairAffinityBias + affinities.familyAffinity(a.family(), b.family(), inner))
+                    * (4 * u * (1 - u));
         }
         // An exact overlap has no radial direction; use a seeded unit vector.
         double angle = distance == 0 ? random.nextDouble(2 * Math.PI) : 0;
