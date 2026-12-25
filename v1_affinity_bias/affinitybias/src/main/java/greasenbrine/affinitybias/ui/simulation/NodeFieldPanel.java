@@ -1,6 +1,7 @@
 package greasenbrine.affinitybias.ui.simulation;
 
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
@@ -14,15 +15,23 @@ public class NodeFieldPanel extends JPanel {
     // Family order: coral, gold, leaf, teal, blue, violet.
     private static final Color[] PALETTE = {new Color(0xc55147), new Color(0xb17f16),
             new Color(0x579446), new Color(0x148e89), new Color(0x5274b8), new Color(0x9758a5)};
-    private final int worldWidth, worldHeight;
+    private int worldWidth, worldHeight;
     private final NodeSimulation simulation;
 
     public NodeFieldPanel(NodeSimulation simulation, int worldWidth, int worldHeight) {
         this.simulation = simulation;
         this.worldWidth = worldWidth;
         this.worldHeight = worldHeight;
+        setPreferredSize(new Dimension(900, 600));
         setBackground(new Color(250, 250, 247));
         setOpaque(true);
+    }
+
+    public void setWorldSize(int worldWidth, int worldHeight) {
+        this.worldWidth = worldWidth;
+        this.worldHeight = worldHeight;
+        revalidate();
+        repaint();
     }
 
     @Override
