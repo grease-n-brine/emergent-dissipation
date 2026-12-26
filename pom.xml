@@ -22,6 +22,7 @@
         <module>v5_phronomata/phronomata</module>
         <module>v6_nonequilibrium</module>
         <module>v7_discrete_automata</module>
+        <module>v8_wave_collapse/wavecollapse</module>
     </modules>
 
     <properties>

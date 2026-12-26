@@ -14,6 +14,7 @@ Note:  Repository scope is limited to a maximum of 10 versions to not muddy focu
 - **V5:** Phronomata explores continuous function approximation through cellular automata. ``Planning``
 - **V6:** Nonequilibrium particle-based self-organizing systems research. ``Under Development``
 - **V7:** Discrete cellular-automata research. ``Planning``
+- **V8:** Wave collapse for generation from locally compatible tiles. ``Under Development``
 
 ## V1: Local Affinity Bias Driven Emergent Organization
 
@@ -53,6 +54,10 @@ V6 is an early chemistry-inspired particle model with substrate-funded bonds, po
 
 V7 focuses on discrete cellular automata, starting from Conway's Game of Life as a baseline. The research explores how local rules and resource constraints influence the emergence and sustainability of organized structures.
 
+## V8: Wave Collapse
+
+V8 studies pattern generation from simple tiles using local compatibility constraints and progressive choice reduction. See the [V8 project overview](v8_wave_collapse/README.md).
+
 ## Repository Layout
 
 - `shared/`: version-independent structures and interfaces.
@@ -64,4 +69,5 @@ V7 focuses on discrete cellular automata, starting from Conway's Game of Life as
 - `v5_phronomata/`: Phronomata research on continuous function approximation using cellular automata.
 - `v6_nonequilibrium/`: particle-based nonequilibrium systems and self-organization research.
 - `v7_discrete_automata/`: discrete cellular-automata research scaffold.
+- `v8_wave_collapse/`: wave collapse study using locally compatible tiles.
 
