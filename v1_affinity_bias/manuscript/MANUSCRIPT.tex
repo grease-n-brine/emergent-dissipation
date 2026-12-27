@@ -198,7 +198,11 @@ unordered type pair and band. At $\eta=0$ the coefficients are determined by
 ring distance alone, and at $\eta=1$ they are determined entirely by the random
 samples. A separate interaction seed fixes the samples, so the vectors can be
 resampled while the initial node state is held constant, and the initial state
-can be resampled while the vectors are held constant.
+can be resampled while the vectors are held constant. Any individual
+coefficient may also be set by hand, which replaces the generated value for
+that unordered type pair in the chosen band. The reference configuration uses
+$L=6$ and $\eta=0$ with no hand-set values, so the ring distances fall exactly
+on the four drive values and the vectors are fully deterministic.
 
 For a pair of nodes, the baseline coefficient in band $\kappa$ is
 $\alpha_{ij}^{\kappa}=A^{\kappa}_{\tau_i\tau_j}$. The symmetry of the
@@ -319,8 +323,8 @@ Symbol & Role & Reference \\
 \midrule
 $N$ & Node count & $5000$ \\
 $W\times H$ & Field dimensions & $1800\times1200$ \\
-$L$ & Interaction types, $1\leq L\leq20$ & $4$ \\
-$\eta$ & Vector variation, $[0,1]$ & $0.25$ \\
+$L$ & Interaction types, $1\leq L\leq20$ & $6$ \\
+$\eta$ & Vector variation, $[0,1]$ & $0$ \\
 $\gamma$ & Affinity-bias gain & $0.45$ \\
 $c$ & Repulsive-core radius & $14$ \\
 $R$ & Interaction cutoff, $R>c$ & $50$ \\
