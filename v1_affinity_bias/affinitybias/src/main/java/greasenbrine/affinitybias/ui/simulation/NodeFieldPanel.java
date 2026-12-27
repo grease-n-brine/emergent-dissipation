@@ -60,7 +60,7 @@ public class NodeFieldPanel extends JPanel {
         int x = (int) Math.round(node.x());
         int y = (int) Math.round(node.y());
         int radius = 3 + (int) Math.round(2 * node.affinityBias());
-        g.setColor(PALETTE[node.family().ordinal()]);
+        g.setColor(PALETTE[node.type()]);
         g.fillOval(x - radius, y - radius, radius * 2, radius * 2);
     }
 }
