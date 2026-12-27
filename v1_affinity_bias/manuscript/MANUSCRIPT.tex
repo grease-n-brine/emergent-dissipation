@@ -29,15 +29,23 @@ Halifax, NS, Canada
 % ---------------------------------------------------------
 
 \begin{abstract}
-Emergence is defined as the formation of structured patterns from initially
-unorganized components through local interactions. This phenomenon is central to understanding
-how complex structures can arise without a centralized controller. However, the mechanisms by which
-local interactions give rise to global patterns and to which scope these patterns persist over time
-remain an active area of research. Artificial Life and non-equilibrium thermodynamics have provided
-abstract and computational frameworks for exploring how local rules and interactions can lead to
-the spontaneous formation of organized structures over time. This study aims to do the same, remaining
-abstract relative to the thermodynamic perspective and focusing on how local affinity bias and interaction rules
-contribute to the emergence and maintenance of potentially functional structures.
+Organized structure often appears in systems whose components carry no
+description of it. Cells assemble into tissues, animals gather into flocks,
+and reacting chemicals trace spots and waves, in each case through
+interactions that reach only a short distance. Which local rules produce such
+patterns, and what allows the patterns to persist, remain open questions in
+artificial life and nonequilibrium physics. This paper presents a compact
+continuous model for studying both. Nodes move in a bounded two-dimensional
+field, each carrying a fixed interaction type and a fixed affinity bias. A
+universal repulsive core is surrounded by two radial bands whose signed
+strengths follow from type-dependent interaction vectors and the biases of the
+interacting pair. The vectors are generated from a small set of drive values
+blended with seeded random variation, which allows the number of types to vary
+without any coefficient being specified by hand. Velocity damping and random
+perturbation complete a driven, dissipative dynamics. Across five runs of a
+reference configuration with 5{,}000 nodes, the fraction of neighboring pairs
+sharing a type rose from 25\% to 53\% within 1{,}000 ticks, and it remained at
+25\% when affinity interactions were disabled.
 \end{abstract}
 
 % ---------------------------------------------------------
