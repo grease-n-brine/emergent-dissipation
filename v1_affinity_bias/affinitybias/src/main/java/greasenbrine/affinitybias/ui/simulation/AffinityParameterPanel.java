@@ -217,6 +217,6 @@ public final class AffinityParameterPanel extends JPanel {
                 decimal("inner_adjacent"), decimal("inner_two_steps"), decimal("inner_opposite"),
                 decimal("outer_same"), decimal("outer_adjacent"), decimal("outer_two_steps"),
                 decimal("outer_opposite"), integer("type_count"), decimal("interaction_variation"),
-                longValue("interaction_seed"));
+                longValue("interaction_seed"), runtimeDefaults.affinityParameters().overrides());
     }
 }

@@ -1,6 +1,7 @@
 package greasenbrine.affinitybias.simulation;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -74,6 +75,6 @@ class NodeSimulationTest {
 
     private static AffinityParameters parameters(int typeCount, double variation) {
         return new AffinityParameters(0.45, 0.90, 0.35, -0.65, -0.80,
-                -0.50, 0.20, -0.35, 0.75, typeCount, variation, 5);
+                -0.50, 0.20, -0.35, 0.75, typeCount, variation, 5, Map.of());
     }
 }
