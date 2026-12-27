@@ -8,12 +8,11 @@ Work from top to bottom within a section. Sections can run side by side.
 
 - [ ] **Create a shared simulation frame with adjustable parameters and a simulation panel.** `GlobalSimFrame`, `ParameterPanel`, and `SimulationPanel` in `shared/` are still stubs. Move the V1 sidebar (Start/Stop, Step, Reset, ticks, elapsed time, parameter fields) into them and let each model supply its own fields and painting. `shared/` is currently described as framework-neutral, so decide first whether Swing belongs there or in a new `shared-ui` module.
   *Done when:* V1 runs on the shared frame and nobody can tell from the screen.
-- [ ] **Record a new V1 demo GIF.** The current one predates the interaction vectors.
 - [ ] **Fix the figure text in the root README.** The V1 image is described as a Conway engine, and two figures are both numbered 1.
 
 ## V1: From Pictures to Evidence
 
-The manuscript now reports that same-type assortment roughly doubles while the control stays at chance. That is a first foothold. The next results should be about time.
+The manuscript now reports that same-type assortment more than doubles while the control stays at chance. That is a first foothold. The next results should be about time.
 
 Reproduce the current table with:
 
