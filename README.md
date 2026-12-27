@@ -18,7 +18,7 @@ Note:  Repository scope is limited to a maximum of 10 versions to not muddy focu
 
 ## V1: Local Affinity Bias Driven Emergent Organization
 
-V1 studies continuous stateful nodes in a two-dimensional field. Each node carries a fixed affinity bias and belongs to one of six interaction families. Nearby nodes attract or repel through distance-dependent inner and outer interaction bands. The repulsive core and random motion operate across all families.
+V1 studies continuous stateful nodes in a two-dimensional field. Each node carries a fixed affinity bias and one of up to 20 interaction types. Generated interaction vectors set the inner and outer values between types, while the repulsive core and random motion operate across all types.
 
 <figure>
   <img src="v1_affinity_bias/assets/demo.gif" alt="Demo of baseline Conway engine">
