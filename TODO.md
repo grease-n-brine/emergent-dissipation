@@ -71,3 +71,44 @@ The order matters. Paper first, then constraint solving, then code. It is tempti
 
 - [ ] Rewrite the V8 manuscript around the working solver. It currently holds only a title block, and its empty bibliography will stop the build. Use DOI `10.1145/3102071.3110566` for Karth and Smith; an earlier draft carried the wrong one.
 - [ ] Run a resource field over generated layouts, reusing the V4 diffusion update, and measure which layouts keep activity alive longest.
+
+## V9 and V10: The Last Two Slots
+
+The repository is capped at ten versions, so these two should earn their places. Both are proposals. Change them if a better question turns up.
+
+### V9 (proposed): Reaction-diffusion
+
+The Gray-Scott model has a feed rate and a removal rate, which puts supply and loss directly into the equations. It may be the cleanest test of the project question available.
+
+- [ ] Read Pearson, [Complex patterns in a simple system](https://doi.org/10.1126/science.261.5118.189) (1993).
+- [ ] Learn the five-point Laplacian and why explicit Euler needs a time step of at most $h^2/(4D)$ for diffusion.
+- [ ] Implement with two buffers per chemical.
+  *Done when:* spots and stripes both appear by changing only feed and removal rates.
+- [ ] Map which parameter pairs keep a pattern alive, and what happens when the feed stops.
+
+A second candidate, if V9 should build on V1 instead: nodes that copy their interaction vectors, with variation, at a resource cost.
+
+### V10 (proposed): The comparison
+
+Nine systems side by side are a collection. One set of measurements applied to all of them is an argument.
+
+- [ ] **Define the measures now**, even though V10 is built last: persistence (how long a structure survives), organization (distance from a shuffled control), and cost (what is consumed or lost to keep it).
+- [ ] Give every version a headless runner that writes the same CSV columns.
+- [ ] Write the synthesis, including the versions where nothing persisted. Those count too.
+
+## V2 to V7: Catching Up
+
+- [ ] **V2:** the README holds far more than the manuscript, which stops at the abstract. Move the highway and trapping results across and pin the numbers with tests (the trap at step 11,721 is a good first one).
+- [ ] **V3:** no tests in any module. Add block, blinker, and glider for Life, the Sierpinski pattern for Rule 90, and a moving structure for Brian's Brain. Fix the `v3/life` paths in the Life README.
+- [ ] **V4:** no test sources, and `Environment.java` is about 400 lines of logic that deserves them. Start with conservation: energy in equals energy stored plus energy spent. Then decide whether Lenia gets built or removed.
+- [ ] **V5:** `Phronomata` is an empty class. Name the function family and the error measure before writing code.
+- [ ] **V6:** particles exist, the simulation step does not. Write down the resource ledger first and test that it balances.
+- [ ] **V7:** build the synchronous two-buffer world and run all six rules from identical seeds.
+
+## Repository Habits
+
+- [ ] Add a GitHub Actions workflow that runs `mvn -B verify` on every push.
+- [ ] Add the Maven wrapper so a fresh clone builds without setup.
+- [ ] Update `.github/copilot-instructions.md`: several module paths are out of date, V7 and V8 are missing, and the textbook file it mentions is not in the repository.
+- [ ] Keep a lab notebook. Every number that reaches a manuscript gets a config, a seed, and a commit hash.
+- [ ] Once a month, show one figure to someone who knows the field and ask which claim they do not believe.
