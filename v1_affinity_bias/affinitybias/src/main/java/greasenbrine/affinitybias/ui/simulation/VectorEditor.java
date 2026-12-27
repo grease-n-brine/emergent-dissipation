@@ -20,7 +20,13 @@ final class VectorEditor {
     private VectorEditor() {
     }
 
-    // Returns null if the dialog is cancelled.
+    /**
+     * Opens the type-by-type grid.
+     *
+     * @param parent component the dialog sits over
+     * @param parameters values currently in the sidebar
+     * @return the updated hand-set pairs, or null if cancelled
+     */
     static Map<String, Double> edit(Component parent, AffinityParameters parameters) {
         InteractionMatrix matrix = new InteractionMatrix(parameters);
         JTable inner = grid(matrix, parameters.typeCount(), true);
@@ -74,6 +80,7 @@ final class VectorEditor {
         return table;
     }
 
+    /** Records each edited cell as a hand-set pair. A cleared cell goes back to its generated value. */
     static void store(Map<String, Double> overrides, String band, JTable table, InteractionMatrix matrix,
             boolean innerBand) {
         if (table.isEditing()) {
