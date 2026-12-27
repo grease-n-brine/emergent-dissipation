@@ -44,8 +44,8 @@ blended with seeded random variation, which allows the number of types to vary
 without any coefficient being specified by hand. Velocity damping and random
 perturbation complete a driven, dissipative dynamics. Across five runs of a
 reference configuration with 5{,}000 nodes, the fraction of neighboring pairs
-sharing a type rose from 25\% to 53\% within 1{,}000 ticks, and it remained at
-25\% when affinity interactions were disabled.
+sharing a type rose from 17\% to 38\% within 1{,}000 ticks, and it remained at
+17\% when affinity interactions were disabled.
 \end{abstract}
 
 % ---------------------------------------------------------
@@ -198,7 +198,11 @@ unordered type pair and band. At $\eta=0$ the coefficients are determined by
 ring distance alone, and at $\eta=1$ they are determined entirely by the random
 samples. A separate interaction seed fixes the samples, so the vectors can be
 resampled while the initial node state is held constant, and the initial state
-can be resampled while the vectors are held constant.
+can be resampled while the vectors are held constant. Any individual
+coefficient may also be set by hand, which replaces the generated value for
+that unordered type pair in the chosen band. The reference configuration uses
+$L=6$ and $\eta=0$ with no hand-set values, so the ring distances fall exactly
+on the four drive values and the vectors are fully deterministic.
 
 For a pair of nodes, the baseline coefficient in band $\kappa$ is
 $\alpha_{ij}^{\kappa}=A^{\kappa}_{\tau_i\tau_j}$. The symmetry of the
@@ -319,8 +323,8 @@ Symbol & Role & Reference \\
 \midrule
 $N$ & Node count & $5000$ \\
 $W\times H$ & Field dimensions & $1800\times1200$ \\
-$L$ & Interaction types, $1\leq L\leq20$ & $4$ \\
-$\eta$ & Vector variation, $[0,1]$ & $0.25$ \\
+$L$ & Interaction types, $1\leq L\leq20$ & $6$ \\
+$\eta$ & Vector variation, $[0,1]$ & $0$ \\
 $\gamma$ & Affinity-bias gain & $0.45$ \\
 $c$ & Repulsive-core radius & $14$ \\
 $R$ & Interaction cutoff, $R>c$ & $50$ \\
@@ -359,16 +363,16 @@ five seeds.}
 \toprule
 Tick & Affinity enabled & Control ($K=0$) \\
 \midrule
-$0$ & $25.1\pm0.4$ & $25.1\pm0.4$ \\
-$300$ & $51.4\pm1.0$ & $25.0\pm0.3$ \\
-$1000$ & $52.9\pm0.6$ & $25.0\pm0.6$ \\
+$0$ & $16.8\pm0.2$ & $16.8\pm0.2$ \\
+$300$ & $36.2\pm0.9$ & $16.7\pm0.3$ \\
+$1000$ & $38.2\pm1.2$ & $16.8\pm0.2$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:assortment} shows that assortment roughly doubles within 300
-ticks and changes little over the following 700, while the control stays at the
-random-mixing value of 25\%. Figure~\ref{fig:field} shows the spatial form of
+Table~\ref{tab:assortment} shows that assortment more than doubles within 300
+ticks and rises by only two points over the following 700, while the control
+stays at the random-mixing value of 17\%. Figure~\ref{fig:field} shows the spatial form of
 this change. A uniform field condenses into many small clusters, a large number
 of them divided into single-type domains, within a dilute background of
 unattached nodes. The clusters are modest in size and numerous, and they invite

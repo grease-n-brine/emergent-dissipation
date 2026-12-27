@@ -1,6 +1,7 @@
 package greasenbrine.affinitybias.simulation;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -72,8 +73,21 @@ class NodeSimulationTest {
         assertThrows(IllegalArgumentException.class, () -> parameters(21, 0));
     }
 
+    @Test void overridesApplyBothWaysWithoutShiftingOtherCoefficients() {
+        InteractionMatrix generated = new InteractionMatrix(parameters(6, 0.5));
+        InteractionMatrix edited = new InteractionMatrix(parameters(6, 0.5, Map.of("inner_3_0", 0.125)));
+        assertEquals(0.125, edited.coefficient(0, 3, true));
+        assertEquals(0.125, edited.coefficient(3, 0, true));
+        assertEquals(generated.coefficient(0, 3, false), edited.coefficient(0, 3, false));
+        assertEquals(generated.coefficient(4, 5, true), edited.coefficient(4, 5, true));
+    }
+
     private static AffinityParameters parameters(int typeCount, double variation) {
+        return parameters(typeCount, variation, Map.of());
+    }
+
+    private static AffinityParameters parameters(int typeCount, double variation, Map<String, Double> overrides) {
         return new AffinityParameters(0.45, 0.90, 0.35, -0.65, -0.80,
-                -0.50, 0.20, -0.35, 0.75, typeCount, variation, 5);
+                -0.50, 0.20, -0.35, 0.75, typeCount, variation, 5, overrides);
     }
 }

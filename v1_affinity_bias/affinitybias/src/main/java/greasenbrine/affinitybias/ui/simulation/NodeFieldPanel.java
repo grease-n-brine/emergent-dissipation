@@ -13,8 +13,8 @@ import greasenbrine.affinitybias.structures.entity.Node;
 
 public class NodeFieldPanel extends JPanel {
     // One color per interaction type, up to AffinityParameters.MAX_TYPES.
-    private static final Color[] PALETTE = {
-            new Color(0xb17f16), new Color(0xc55147), new Color(0x579446), new Color(0x148e89),
+    static final Color[] PALETTE = {
+            new Color(0xc55147), new Color(0xb17f16), new Color(0x579446), new Color(0x148e89),
             new Color(0x5274b8), new Color(0x9758a5), new Color(0xd9732b), new Color(0xc94f8c),
             new Color(0x6b6f2a), new Color(0x2f4570), new Color(0x8a5a44), new Color(0x6c5bd1),
             new Color(0x1f9ed1), new Color(0x8fb32e), new Color(0x8b2f45), new Color(0x3f3f3f),
@@ -38,6 +38,7 @@ public class NodeFieldPanel extends JPanel {
         repaint();
     }
 
+    /** Draws every node, scaled to fit the panel and centered. */
     @Override
     protected void paintComponent(Graphics graphics) {
         super.paintComponent(graphics);

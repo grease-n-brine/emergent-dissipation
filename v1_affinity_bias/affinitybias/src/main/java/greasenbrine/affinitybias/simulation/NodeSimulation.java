@@ -21,6 +21,7 @@ public final class NodeSimulation {
         reset();
     }
 
+    /** Rebuilds the interaction vectors and scatters a fresh population. Same seed, same start. */
     public void reset() {
         random = new SplittableRandom(config.seed());
         tickCount = 0;
@@ -43,11 +44,19 @@ public final class NodeSimulation {
 
     public long getTickCount() { return tickCount; }
 
+    /** Advances the whole field by one tick. */
     public void update() {
         nodes = step(nodes);
         tickCount++;
     }
 
+    /**
+     * Works out the next tick from the current one. Nodes are bucketed into a grid so only nearby
+     * pairs are checked, and every impulse is summed before anything moves.
+     *
+     * @param current nodes at this tick
+     * @return nodes at the next tick
+     */
     List<Node> step(List<Node> current) {
         int n = current.size();
         double[] ax = new double[n], ay = new double[n];
@@ -73,6 +82,17 @@ public final class NodeSimulation {
         return integrate(current, ax, ay);
     }
 
+    /**
+     * The pair rule. Core repulsion up close, then the inner and outer bands out to the cutoff.
+     * Node b gets the exact opposite of whatever node a gets.
+     *
+     * @param a first node
+     * @param b second node
+     * @param i index of a
+     * @param j index of b
+     * @param ax summed x impulses, updated in place
+     * @param ay summed y impulses, updated in place
+     */
     private void interact(Node a, Node b, int i, int j, double[] ax, double[] ay) {
         double dx = b.x() - a.x(), dy = b.y() - a.y();
         double squared = dx * dx + dy * dy;
@@ -99,6 +119,14 @@ public final class NodeSimulation {
         ax[j] -= fx; ay[j] -= fy;
     }
 
+    /**
+     * Turns the summed impulses into new velocities and positions, with damping, jitter, and walls.
+     *
+     * @param current nodes before moving
+     * @param ax summed x impulse per node
+     * @param ay summed y impulse per node
+     * @return the moved nodes
+     */
     private List<Node> integrate(List<Node> current, double[] ax, double[] ay) {
         int n = current.size();
         List<Node> next = new ArrayList<>(n);

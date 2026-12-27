@@ -12,8 +12,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.function.Consumer;
 
 import javax.swing.JButton;
@@ -31,6 +34,7 @@ public final class AffinityParameterPanel extends JPanel {
     private final ExperimentConfig runtimeDefaults;
     private final Consumer<ExperimentConfig> applyAction;
     private final Map<String, JTextField> fields = new LinkedHashMap<>();
+    private final Map<String, Double> overrides;
     private final JPanel parameters = new JPanel(new GridBagLayout());
     private final JButton runButton = new JButton("Start");
     private final JLabel tickLabel = new JLabel("Ticks: 0");
@@ -42,6 +46,7 @@ public final class AffinityParameterPanel extends JPanel {
         super(new BorderLayout());
         this.runtimeDefaults = runtimeDefaults;
         this.applyAction = applyAction;
+        overrides = new TreeMap<>(runtimeDefaults.affinityParameters().overrides());
         setBorder(new TitledBorder("Parameters"));
         setPreferredSize(new Dimension(330, 500));
 
@@ -95,10 +100,13 @@ public final class AffinityParameterPanel extends JPanel {
         defaultsButton.addActionListener(event -> loadRuntimeDefaults());
         JButton saveButton = new JButton("Save");
         saveButton.addActionListener(event -> saveConfig());
+        JButton vectorsButton = new JButton("Vectors");
+        vectorsButton.addActionListener(event -> editVectors());
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEADING));
         actions.add(applyButton);
         actions.add(defaultsButton);
         actions.add(saveButton);
+        actions.add(vectorsButton);
         add(actions, BorderLayout.SOUTH);
     }
 
@@ -146,16 +154,36 @@ public final class AffinityParameterPanel extends JPanel {
         }
     }
 
+    /** Writes the sidebar values and hand-set pairs to a timestamped text file in the assets folder. */
     private void saveConfig() {
         try {
             readConfig();
             String stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
             Path file = Path.of("v1_affinity_bias", "assets", "config-" + stamp + ".txt");
             Files.createDirectories(file.getParent());
-            Files.write(file, fields.keySet().stream().map(name -> name + "=" + text(name)).toList());
+            List<String> lines = new ArrayList<>();
+            for (String name : fields.keySet()) {
+                lines.add(name + "=" + text(name));
+            }
+            overrides.forEach((key, value) -> lines.add(key + "=" + value));
+            Files.write(file, lines);
             JOptionPane.showMessageDialog(this, "Saved to " + file);
         } catch (IllegalArgumentException | IOException exception) {
             JOptionPane.showMessageDialog(this, exception.getMessage(), "Save failed",
+                    JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void editVectors() {
+        try {
+            Map<String, Double> edited = VectorEditor.edit(this, affinityParameters());
+            if (edited != null) {
+                overrides.clear();
+                overrides.putAll(edited);
+                applyParameters();
+            }
+        } catch (IllegalArgumentException exception) {
+            JOptionPane.showMessageDialog(this, exception.getMessage(), "Invalid parameters",
                     JOptionPane.ERROR_MESSAGE);
         }
     }
@@ -194,6 +222,8 @@ public final class AffinityParameterPanel extends JPanel {
         fields.get("velocity_retention").setText(Double.toString(runtimeDefaults.velocityRetention()));
         fields.get("jitter").setText(Double.toString(runtimeDefaults.jitter()));
         fields.get("tick_millis").setText(Integer.toString(runtimeDefaults.tickMillis()));
+        overrides.clear();
+        overrides.putAll(runtimeDefaults.affinityParameters().overrides());
     }
 
     private String text(String name) {
@@ -217,6 +247,6 @@ public final class AffinityParameterPanel extends JPanel {
                 decimal("inner_adjacent"), decimal("inner_two_steps"), decimal("inner_opposite"),
                 decimal("outer_same"), decimal("outer_adjacent"), decimal("outer_two_steps"),
                 decimal("outer_opposite"), integer("type_count"), decimal("interaction_variation"),
-                longValue("interaction_seed"));
+                longValue("interaction_seed"), overrides);
     }
 }

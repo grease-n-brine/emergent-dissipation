@@ -1,5 +1,10 @@
 package greasenbrine.conwayengine.structures.parameters;
 
+/**
+ * What it costs a cell to live in the M0 model.
+ * @param maintenance energy a cell spends each generation it is alive, must be positive
+ * @param birthGainFactor multiplies the energy needed for a birth, at least 1
+ */
 public record CellGainParameters(double maintenance, double birthGainFactor) {
     public CellGainParameters {
         if (!Double.isFinite(maintenance) || maintenance <= 0.0) {
