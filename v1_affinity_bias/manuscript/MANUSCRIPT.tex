@@ -244,37 +244,55 @@ the velocity and position updates are
 \end{align}
 The perturbation changes velocity by a vector of fixed magnitude $J$ and
 random direction. Each coordinate is clamped to the corresponding interval
-of the rectangular field. If a proposed coordinate crosses a wall, its
-velocity component is set to zero; the other component is unchanged unless
-it also crosses a wall. This boundary rule removes velocity normal to a
-crossed wall while retaining tangential motion.
+of the field. When a proposed coordinate crosses a wall, the velocity component
+normal to that wall is set to zero and the tangential component is retained.
 
-\subsection{Model Parameters}
+\subsection{Structural Properties}
 
-Table~\ref{tab:model-parameters} summarizes the parameters in the current
-framework. The family coefficients and the multiplier $0.45$ in the
-pairwise affinity bias are fixed model constants.
+Three properties follow directly from these definitions. First, the
+interaction is reciprocal. Because $\mathbf{I}_{ij}=-\mathbf{I}_{ji}$, the
+interaction increments sum to zero over the population, and the net velocity of
+the population is changed only by damping, perturbation, and the walls.
+Second, the pairwise increment derives from a potential. The function $q_{ij}$
+is continuous, and setting
+\begin{equation}
+    \phi_{ij}(r)=-\int_r^R q_{ij}(s)\,ds
+\end{equation}
+gives $\mathbf{I}_{ij}=-\nabla_{\mathbf{x}_i}\phi_{ij}(r_{ij})$ for
+$r_{ij}>0$. Each pair thus moves in a pairwise landscape whose shape is fixed
+by its types and biases. Third, the dynamics are driven and dissipative.
+Velocity retention $\lambda<1$ removes kinetic energy at every tick, and the
+perturbation continually returns it. Whatever structure survives does so under
+that exchange.
+
+\subsection{Numerical Procedure}
+
+All increments in a tick are computed from a common node state before any node
+moves. Neighbors are located with a uniform grid whose
+cells have side length at least $R$, which restricts each search to adjacent
+cells and keeps the cost close to linear in $N$ at bounded local density.
+Table~\ref{tab:model-parameters} summarizes the parameters together with the
+reference configuration used below.
 
 \begin{table}[t]
 \centering
-\caption{State variables and parameters in the V1 framework.}
+\caption{Parameters and reference configuration.}
 \label{tab:model-parameters}
-\begin{tabular}{@{}lll@{}}
+\begin{tabular}{@{}llr@{}}
 \toprule
-Symbol & Role & Units or range \\
+Symbol & Role & Reference \\
 \midrule
-$N$ & Fixed node count & Positive integer \\
-$W,H$ & Field width and height & World units \\
-$\mathbf{x}_i$ & Node position & World units \\
-$\mathbf{v}_i$ & Node velocity & World units per tick \\
-$\beta_i$ & Fixed affinity bias & $[0,1)$ \\
-$f_i$ & Fixed interaction family & Six cyclic families \\
-$c$ & Repulsive-core radius & World units \\
-$R$ & Interaction cutoff & World units, $R>c$ \\
-$K_c$ & Core interaction strength & World units per tick \\
-$K$ & Affinity interaction strength & World units per tick \\
-$\lambda$ & Velocity retention & $[0,1)$ \\
-$J$ & Random perturbation magnitude & Nonnegative \\
+$N$ & Node count & $5000$ \\
+$W\times H$ & Field dimensions & $1800\times1200$ \\
+$L$ & Interaction types, $1\leq L\leq20$ & $4$ \\
+$\eta$ & Vector variation, $[0,1]$ & $0.25$ \\
+$\gamma$ & Affinity-bias gain & $0.45$ \\
+$c$ & Repulsive-core radius & $14$ \\
+$R$ & Interaction cutoff, $R>c$ & $50$ \\
+$K_c$ & Core interaction strength & $1$ \\
+$K$ & Affinity interaction strength & $0.2$ \\
+$\lambda$ & Velocity retention, $[0,1)$ & $0.99$ \\
+$J$ & Perturbation magnitude & $0.2$ \\
 \bottomrule
 \end{tabular}
 \end{table}
