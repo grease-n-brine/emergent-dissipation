@@ -85,6 +85,7 @@ public final class SimulationFrame extends JFrame {
         parameters.updateStatus(simulation.getTickCount(), elapsedNanos / 1_000_000);
     }
 
+    /** Restarts the run with the settings from the sidebar. */
     private void applyConfig(ExperimentConfig config) {
         simulation.reconfigure(config);
         accumulatedRunNanos = 0;
