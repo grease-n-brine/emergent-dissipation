@@ -3,10 +3,12 @@ package greasenbrine.affinitybias.simulation;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.Test;
 
 import greasenbrine.affinitybias.config.AffinityParameters;
 import greasenbrine.affinitybias.config.ExperimentConfig;
+import greasenbrine.affinitybias.rule.InteractionMatrix;
 import greasenbrine.affinitybias.structures.entity.Node;
 
 class NodeSimulationTest {
@@ -39,5 +41,39 @@ class NodeSimulationTest {
         defaults.reset();
         for (int i = 0; i < 12; i++) defaults.update();
         assertEquals(first, defaults.getNodes());
+    }
+
+    @Test void sixTypesWithoutVariationReproduceTheDriveValues() {
+        InteractionMatrix matrix = new InteractionMatrix(parameters(6, 0));
+        double[] inner = {0.90, 0.35, -0.65, -0.80, -0.65, 0.35};
+        double[] outer = {-0.50, 0.20, -0.35, 0.75, -0.35, 0.20};
+        for (int type = 0; type < 6; type++) {
+            assertEquals(inner[type], matrix.coefficient(0, type, true), 1e-12);
+            assertEquals(outer[type], matrix.coefficient(0, type, false), 1e-12);
+        }
+        assertEquals(0.90, new InteractionMatrix(parameters(1, 0)).coefficient(0, 0, true), 1e-12);
+    }
+
+    @Test void generatedVectorsAreSymmetricAndRepeatable() {
+        InteractionMatrix first = new InteractionMatrix(parameters(20, 0.5));
+        InteractionMatrix second = new InteractionMatrix(parameters(20, 0.5));
+        for (int p = 0; p < 20; p++) {
+            for (int q = 0; q < 20; q++) {
+                assertEquals(first.coefficient(p, q, true), first.coefficient(q, p, true));
+                assertEquals(first.coefficient(p, q, false), first.coefficient(q, p, false));
+                assertEquals(first.coefficient(p, q, true), second.coefficient(p, q, true));
+                assertEquals(first.coefficient(p, q, false), second.coefficient(p, q, false));
+            }
+        }
+    }
+
+    @Test void typeCountOutsideOneToTwentyIsRejected() {
+        assertThrows(IllegalArgumentException.class, () -> parameters(0, 0));
+        assertThrows(IllegalArgumentException.class, () -> parameters(21, 0));
+    }
+
+    private static AffinityParameters parameters(int typeCount, double variation) {
+        return new AffinityParameters(0.45, 0.90, 0.35, -0.65, -0.80,
+                -0.50, 0.20, -0.35, 0.75, typeCount, variation, 5);
     }
 }
