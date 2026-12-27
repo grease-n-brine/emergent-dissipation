@@ -55,27 +55,54 @@ Self-Organization, Continuous Models
 
 \section{Introduction}
 
-Emergence is commonly approached through discrete or continuous systems in which many components
-interact locally, while the resulting metastable organization is observed at a larger
-scale. The relation between local
-interaction rules, global organization, and persistence therefore remains an open question \cite{Kalantari2020}.
+Emergence is the formation of organized patterns among components that
+interact locally and follow no central plan. It is studied in discrete and
+continuous systems alike, where many simple parts act on their neighbors and
+the resulting organization becomes visible only at a larger scale. The
+relation between local rules, global organization, and persistence remains a
+central problem in the field \cite{Kalantari2020}. Of these, persistence is
+the most demanding. A pattern that forms once is interesting, and a
+pattern that holds its shape while its surroundings keep disturbing it raises
+the harder question of what is doing the holding.
 
-Artificial-life models offer a way to examine this question by specifying
-simple entity-level properties and interaction rules which act locally, then following the
-patterns produced by their combined dynamics. Nonequilibrium thermodynamics
-provides a broader motivation for asking how organized states persist, while
-the present study uses a deliberately abstract computational framework consisting of
-stateful particles that repel and attract each other based on local affinity rules.
+Artificial life approaches this problem by construction. The properties of
+each entity and the rules of interaction are stated explicitly, and the
+consequences are followed wherever they lead. The appeal of such models lies
+in their economy, since every rule can be written down and every pattern that
+appears must be accounted for by those rules. Nonequilibrium thermodynamics
+supplies a complementary motivation, having established that ordered states can
+be sustained in systems that continually exchange and dissipate energy
+\cite{Nicolis1977}.
 
-The framework developed here narrows this general question to local affinity
-bias. Nodes occupy a continuous two-dimensional field and interact according
-to their distance, their assigned interaction families, and fixed
-node-level biases. The family relationship supplies a baseline interaction
-preference, and the biases modify that preference for each pair. These local
-effects are combined with velocity retention and random perturbation to
-determine movement. The model thereby specifies a setting in which later
-analysis can ask how affinity-based rules relate to the emergence,
-maintenance, and possible functional differentiation of spatial structures.
+The model presented here places these motivations in a deliberately spare
+setting. Nodes occupy a continuous two-dimensional field and interact according
+to their separation, their interaction types, and their individual affinity
+biases. The types establish a baseline preference between any two nodes, and
+the biases make that preference particular to the pair. Velocity retention and
+random perturbation govern how the resulting impulses become motion. The model
+provides a common setting in which to ask how affinity relates to the formation
+of spatial structure, how long that structure lasts, and whether parts of it
+come to play distinct roles.
+
+\section{Related Work}
+Particle models have a long record of producing collective order from short
+rules. Reynolds showed that flocking motion follows from a few behaviors that
+each agent applies to its neighbors \cite{Reynolds1987}. Vicsek and coauthors
+reduced collective motion to local alignment under noise and found a transition
+from disordered to ordered movement \cite{Vicsek1995}. Self-propelled particles
+with soft-core pair potentials form a range of rotating and clustered states
+whose stability depends on the shape of the potential \cite{DOrsogna2006}.
+
+Heterogeneity enlarges this repertoire. In swarm chemistry, mixtures of
+particle species with different kinetic parameters segregate spontaneously and
+form structures with a distinctly biological appearance \cite{Sayama2009}.
+A single motion law can likewise yield cell-like structures with an
+identifiable life cycle \cite{Schmickl2016}. Interactions need not be
+reciprocal, and relaxing reciprocity opens dynamical phases that reciprocal
+systems do not exhibit \cite{Fruchart2021}. The present model combines a
+discrete type, which sets pairwise preference, with a continuous node-level
+bias, which individualizes it, and keeps the interaction reciprocal as a
+baseline against which such extensions can be measured.
 
 % ---------------------------------------------------------
 % 3. Model
