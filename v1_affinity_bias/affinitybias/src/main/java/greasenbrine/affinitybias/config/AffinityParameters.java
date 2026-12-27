@@ -23,6 +23,6 @@ public record AffinityParameters(double biasScale, double innerSame, double inne
 
     public static AffinityParameters defaults() {
         return new AffinityParameters(0.45, 0.90, 0.35, -0.65, -0.80,
-                -0.50, 0.20, -0.35, 0.75, 4, 0.25, 5);
+                -0.50, 0.20, -0.35, 0.75, 6, 0, 5);
     }
 }
