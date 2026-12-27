@@ -1,11 +1,8 @@
 package greasenbrine.affinitybias.ui.simulation;
 
 import java.awt.BorderLayout;
-import java.awt.FlowLayout;
 
-import javax.swing.JButton;
 import javax.swing.JFrame;
-import javax.swing.JPanel;
 import javax.swing.JSplitPane;
 import javax.swing.Timer;
 
@@ -16,12 +13,18 @@ public final class SimulationFrame extends JFrame {
     private final NodeSimulation simulation;
     private final NodeFieldPanel view;
     private final Timer timer;
+    private final AffinityParameterPanel parameters;
+    private long accumulatedRunNanos;
+    private long runStartedAtNanos;
 
     public SimulationFrame(ExperimentConfig config) {
         super(config.name());
         simulation = new NodeSimulation(config);
         view = new NodeFieldPanel(simulation, config.width(), config.height());
-        AffinityParameterPanel parameters = new AffinityParameterPanel(config, this::applyConfig);
+        timer = new Timer(config.tickMillis(), event -> advance());
+        timer.setCoalesce(true);
+        parameters = new AffinityParameterPanel(config, this::applyConfig, this::toggleSimulation,
+                this::advance, this::resetSimulation);
 
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new BorderLayout());
@@ -30,52 +33,69 @@ public final class SimulationFrame extends JFrame {
         split.setOneTouchExpandable(true);
         add(split, BorderLayout.CENTER);
 
-        JButton pause = new JButton("Pause");
-        JButton step = new JButton("Step");
-        JButton reset = new JButton("Reset");
-        JPanel controls = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 6));
-        controls.add(pause);
-        controls.add(step);
-        controls.add(reset);
-        add(controls, BorderLayout.SOUTH);
-
-        timer = new Timer(config.tickMillis(), event -> advance());
-        timer.setCoalesce(true);
-        pause.addActionListener(event -> {
-            if (timer.isRunning()) {
-                timer.stop();
-                pause.setText("Resume");
-            } else {
-                timer.start();
-                pause.setText("Pause");
-            }
-        });
-        step.addActionListener(event -> advance());
-        reset.addActionListener(event -> {
-            simulation.reset();
-            view.repaint();
-        });
-
         pack();
         setLocationRelativeTo(null);
     }
 
     public void start() {
         setVisible(true);
-        timer.start();
+        startSimulation();
     }
 
     private void advance() {
         simulation.update();
         view.repaint();
+        updateStatus();
+    }
+
+    private void toggleSimulation() {
+        if (timer.isRunning()) {
+            accumulatedRunNanos += System.nanoTime() - runStartedAtNanos;
+            timer.stop();
+            parameters.setRunning(false);
+        } else {
+            startSimulation();
+        }
+        updateStatus();
+    }
+
+    private void startSimulation() {
+        if (!timer.isRunning()) {
+            runStartedAtNanos = System.nanoTime();
+            timer.start();
+            parameters.setRunning(true);
+        }
+    }
+
+    private void resetSimulation() {
+        simulation.reset();
+        accumulatedRunNanos = 0;
+        if (timer.isRunning()) {
+            runStartedAtNanos = System.nanoTime();
+        }
+        view.repaint();
+        updateStatus();
+    }
+
+    private void updateStatus() {
+        long elapsedNanos = accumulatedRunNanos;
+        if (timer.isRunning()) {
+            elapsedNanos += System.nanoTime() - runStartedAtNanos;
+        }
+        parameters.updateStatus(simulation.getTickCount(), elapsedNanos / 1_000_000);
     }
 
     private void applyConfig(ExperimentConfig config) {
         simulation.reconfigure(config);
+        accumulatedRunNanos = 0;
+        if (timer.isRunning()) {
+            runStartedAtNanos = System.nanoTime();
+        }
         view.setWorldSize(config.width(), config.height());
         setTitle(config.name());
         timer.setDelay(config.tickMillis());
         timer.setInitialDelay(config.tickMillis());
         view.repaint();
+        updateStatus();
     }
 }
