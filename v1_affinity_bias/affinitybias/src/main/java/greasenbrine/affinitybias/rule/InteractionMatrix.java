@@ -2,6 +2,7 @@ package greasenbrine.affinitybias.rule;
 
 import java.util.Objects;
 import java.util.SplittableRandom;
+import java.util.TreeMap;
 
 import greasenbrine.affinitybias.config.AffinityParameters;
 
@@ -28,6 +29,15 @@ public final class InteractionMatrix {
                 outer[p][q] = outer[q][p] = value(outerDrive, position, parameters.variation(), random);
             }
         }
+        // Hand-set pairs replace whatever was generated.
+        new TreeMap<>(parameters.overrides()).forEach((key, value) -> {
+            String[] parts = key.split("_");
+            int p = Integer.parseInt(parts[1]), q = Integer.parseInt(parts[2]);
+            if (p < count && q < count) {
+                double[][] band = parts[0].equals("inner") ? inner : outer;
+                band[p][q] = band[q][p] = value;
+            }
+        });
     }
 
     public double coefficient(int first, int second, boolean innerBand) {
