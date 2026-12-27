@@ -1,6 +1,6 @@
 # Local Affinity Bias Driven Emergent Organization
 
-V1 is a two-dimensional simulation of nodes moving in a continuous field. Each node has a fixed affinity bias and belongs to one of six interaction families. A neighbor can draw a node closer at one distance and push it away at another.
+V1 is a two-dimensional simulation of nodes moving in a continuous field. Each node has a fixed affinity bias and one of up to 20 interaction types. Each type has a generated interaction vector holding an inner and an outer value toward every type, so a neighbor can draw a node closer at one distance and push it away at another.
 
 ![Demo of local affinity bias interactions](assets/demo.gif)
 
@@ -13,20 +13,20 @@ V1 is a two-dimensional simulation of nodes moving in a continuous field. Each n
 | $\mathbf{x}_i=(x_i,y_i)$ | Position, in world units | Uniformly sampled over the rectangle |
 | $\mathbf{v}_i$ | Velocity, in world units per tick | Zero |
 | $\beta_i$ | Affinity bias, dimensionless | Uniform on $[0,1)$, fixed after random initialization |
-| $f_i$ | Interaction family | Uniformly sampled from six families, fixed after random initialization |
+| $\tau_i$ | Interaction type | Uniformly sampled from $L$ types, fixed after random initialization |
 
-### Family Affinity and Affinity Bias
+### Interaction Vectors
 
-Read the families cyclically: **coral, gold, leaf, teal, blue, violet**, then coral again. The shorter distance around this list selects a pair of affinity coefficients. Violet and coral are adjacent, while coral and teal are opposite. For a given band, positive affinity favors attraction and negative affinity favors repulsion.
+Types sit on a ring. The ring distance between two types, scaled to $[0,1]$, selects a value from four drive points, interpolated linearly:
 
-| Family separation | Example | Inner affinity | Outer affinity |
-| --- | --- | ---: | ---: |
-| Same | Coral / coral | 0.90 | −0.50 |
-| Adjacent | Coral / gold | 0.35 | 0.20 |
-| Two steps | Coral / leaf | −0.65 | −0.35 |
-| Opposite | Coral / teal | −0.80 | 0.75 |
+| Ring position | Inner value | Outer value |
+| --- | ---: | ---: |
+| 0 (same type) | 0.90 | −0.50 |
+| 1/3 | 0.35 | 0.20 |
+| 2/3 | −0.65 | −0.35 |
+| 1 (farthest) | −0.80 | 0.75 |
 
-Both nodes contribute to the pairwise affinity bias $b_{ij}=0.45(\beta_i+\beta_j-1)$. A mean affinity bias of 0.5 leaves the family affinity unchanged. Higher mean affinity bias shifts both bands toward attraction. This can reverse a weak preference: two adjacent nodes with affinity bias 0.1 each have inner coefficient $0.35-0.36=-0.01$. The repulsive core is independent of both affinity bias and family.
+Each coefficient is $(1-\eta)\cdot\text{drive}+\eta\cdot U[-1,1)$, where $\eta$ is `interaction_variation`. Coefficients are symmetric between the two types. The pair-specific node bias $b_{ij}=0.45(\beta_i+\beta_j-1)$ is added to either band. The repulsive core is independent of type and bias. Positive effective coefficients favor attraction; negative coefficients favor repulsion.
 
 ### Radial Impulse
 
@@ -61,6 +61,10 @@ The [packaged settings](affinitybias/src/main/resources/config/V1-AffinityBias.i
 | `name` | Window title |
 | `node_count` | Population, held constant during a run |
 | `random_seed` | Initialization and later random choices |
+| `type_count` | $L$, number of interaction types, 1 to 20 |
+| `interaction_variation` | $\eta$, 0 for drive values only, 1 for fully random |
+| `interaction_seed` | Seed for the random part of the interaction vectors |
+| `inner_same` to `outer_opposite` | Drive values |
 | `width`, `height` | World extents |
 | `core_radius` | $c$, extent of universal repulsion |
 | `interaction_radius` | $R$, outer cutoff, greater than $c$ |
@@ -69,4 +73,4 @@ The [packaged settings](affinitybias/src/main/resources/config/V1-AffinityBias.i
 | `velocity_retention` | $\lambda$, fraction of previous velocity retained |
 | `jitter` | $J$, magnitude of random velocity change per tick |
 
-The affinity table and pairwise affinity-bias coefficient are fixed model constants.
+These settings and the pairwise affinity-bias coefficient `bias_scale` are configurable in the sidebar and INI file.

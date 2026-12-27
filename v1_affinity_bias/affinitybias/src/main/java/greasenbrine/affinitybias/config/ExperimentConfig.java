@@ -60,7 +60,10 @@ public record ExperimentConfig(String name, int nodeCount, long seed, int width,
                     Double.parseDouble(p.getProperty("outer_same", "-0.50")),
                     Double.parseDouble(p.getProperty("outer_adjacent", "0.20")),
                     Double.parseDouble(p.getProperty("outer_two_steps", "-0.35")),
-                    Double.parseDouble(p.getProperty("outer_opposite", "0.75"))),
+                    Double.parseDouble(p.getProperty("outer_opposite", "0.75")),
+                    Integer.parseInt(p.getProperty("type_count", "4")),
+                    Double.parseDouble(p.getProperty("interaction_variation", "0.25")),
+                    Long.parseLong(p.getProperty("interaction_seed", "5"))),
                 Integer.parseInt(p.getProperty("tick_millis", "5")));
     }
 }

@@ -35,11 +35,11 @@ class CaptureField {
                     double dx = a.x() - b.x(), dy = a.y() - b.y();
                     if (dx * dx + dy * dy < 28 * 28) {
                         total++;
-                        if (a.family() == b.family()) same++;
+                        if (a.type() == b.type()) same++;
                     }
                 }
             }
-            String caption = String.format(Locale.ROOT, "Tick %d: %.2f%% same-family pairs within 28 units",
+            String caption = String.format(Locale.ROOT, "Tick %d: %.2f%% same-type pairs within 28 units",
                     frame * 300, 100.0 * same / total);
             System.out.printf("%s (%d/%d)%n", caption, same, total);
             g.setColor(Color.BLACK);

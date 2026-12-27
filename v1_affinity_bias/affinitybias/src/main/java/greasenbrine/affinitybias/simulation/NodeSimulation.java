@@ -6,13 +6,15 @@ import java.util.SplittableRandom;
 
 import greasenbrine.affinitybias.config.AffinityParameters;
 import greasenbrine.affinitybias.config.ExperimentConfig;
-import greasenbrine.affinitybias.structures.entity.Family;
+import greasenbrine.affinitybias.rule.InteractionMatrix;
 import greasenbrine.affinitybias.structures.entity.Node;
 
 public final class NodeSimulation {
     private ExperimentConfig config;
     private List<Node> nodes;
     private SplittableRandom random;
+    private InteractionMatrix interactions;
+    private long tickCount;
 
     public NodeSimulation(ExperimentConfig config) {
         this.config = config;
@@ -21,11 +23,13 @@ public final class NodeSimulation {
 
     public void reset() {
         random = new SplittableRandom(config.seed());
+        tickCount = 0;
         List<Node> initial = new ArrayList<>(config.nodeCount());
-        Family[] families = Family.values();
+        interactions = new InteractionMatrix(config.affinityParameters());
+        int typeCount = config.affinityParameters().typeCount();
         for (int i = 0; i < config.nodeCount(); i++) {
             initial.add(new Node(random.nextDouble(config.width()), random.nextDouble(config.height()),
-                    0, 0, random.nextDouble(), families[random.nextInt(families.length)]));
+                    0, 0, random.nextDouble(), random.nextInt(typeCount)));
         }
         nodes = List.copyOf(initial);
     }
@@ -37,7 +41,12 @@ public final class NodeSimulation {
 
     public List<Node> getNodes() { return nodes; }
 
-    public void update() { nodes = step(nodes); }
+    public long getTickCount() { return tickCount; }
+
+    public void update() {
+        nodes = step(nodes);
+        tickCount++;
+    }
 
     List<Node> step(List<Node> current) {
         int n = current.size();
@@ -76,10 +85,10 @@ public final class NodeSimulation {
             double t = (distance - config.coreRadius()) / (config.interactionRadius() - config.coreRadius());
             boolean inner = t < 0.5;
             double u = inner ? 2 * t : 2 * t - 1;
-                AffinityParameters affinities = config.affinityParameters();
-                double pairAffinityBias = affinities.biasScale() * (a.affinityBias() + b.affinityBias() - 1);
-                strength = config.interactionStrength()
-                    * (pairAffinityBias + affinities.familyAffinity(a.family(), b.family(), inner))
+            AffinityParameters affinities = config.affinityParameters();
+            double pairAffinityBias = affinities.biasScale() * (a.affinityBias() + b.affinityBias() - 1);
+            strength = config.interactionStrength()
+                    * (pairAffinityBias + interactions.coefficient(a.type(), b.type(), inner))
                     * (4 * u * (1 - u));
         }
         // An exact overlap has no radial direction; use a seeded unit vector.
@@ -101,7 +110,7 @@ public final class NodeSimulation {
             double x = p.x() + vx, y = p.y() + vy;
             // Absorbing normal velocity at a wall leaves tangential motion unchanged.
             next.add(new Node(Math.max(0, Math.min(config.width(), x)), Math.max(0, Math.min(config.height(), y)),
-                    x < 0 || x > config.width() ? 0 : vx, y < 0 || y > config.height() ? 0 : vy, p.affinityBias(), p.family()));
+                    x < 0 || x > config.width() ? 0 : vx, y < 0 || y > config.height() ? 0 : vy, p.affinityBias(), p.type()));
         }
         return List.copyOf(next);
     }
