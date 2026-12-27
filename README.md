@@ -58,16 +58,3 @@ V7 focuses on a novel class of discrete cellular automata, starting from known r
 
 V8 studies pattern generation from simple tiles using local compatibility constraints and progressive choice reduction. This approach investigates how local compatibility rules can lead to globally coherent patterns and emergent structures.
 
-## Repository Layout
-
-- `shared/`: version-independent structures and interfaces.
-- `v1_affinity_bias/affinitybias/`: seeded continuous node simulation with local pair interactions.
-- `v2_state_rule/staterule/`: deterministic ordered local rules on a two-state , ie, Langton's Ant.
-- `v3_cellular_automata/`: classical cellular automata used as reference systems.
-- `v4_resource_conway/`: resource-constrained Conway engine, Conway's Game of Life.
-- `v4/leniaengine/`: Lenia Engine, based on Chan, 2019.
-- `v5_phronomata/`: Phronomata research on continuous function approximation using cellular automata.
-- `v6_nonequilibrium/`: particle-based nonequilibrium systems and self-organization research.
-- `v7_discrete_automata/`: discrete cellular-automata research scaffold.
-- `v8_wave_collapse/`: wave collapse study using locally compatible grids.
-
