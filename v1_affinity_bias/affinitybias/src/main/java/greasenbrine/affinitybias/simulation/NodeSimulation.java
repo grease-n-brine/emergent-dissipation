@@ -13,6 +13,7 @@ public final class NodeSimulation {
     private ExperimentConfig config;
     private List<Node> nodes;
     private SplittableRandom random;
+    private long tickCount;
 
     public NodeSimulation(ExperimentConfig config) {
         this.config = config;
@@ -21,6 +22,7 @@ public final class NodeSimulation {
 
     public void reset() {
         random = new SplittableRandom(config.seed());
+        tickCount = 0;
         List<Node> initial = new ArrayList<>(config.nodeCount());
         Family[] families = Family.values();
         for (int i = 0; i < config.nodeCount(); i++) {
@@ -37,7 +39,12 @@ public final class NodeSimulation {
 
     public List<Node> getNodes() { return nodes; }
 
-    public void update() { nodes = step(nodes); }
+    public long getTickCount() { return tickCount; }
+
+    public void update() {
+        nodes = step(nodes);
+        tickCount++;
+    }
 
     List<Node> step(List<Node> current) {
         int n = current.size();
