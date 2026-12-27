@@ -2,8 +2,6 @@
 
 V1 is a two-dimensional simulation of nodes moving in a continuous field. Each node has a fixed affinity bias and one of up to 20 interaction types. Each type has a generated interaction vector holding an inner and an outer value toward every type, so a neighbor can draw a node closer at one distance and push it away at another.
 
-![Demo of local affinity bias interactions](assets/demo.gif)
-
 ## Mathematical Definitions
 
 ### Node State and Units
@@ -11,7 +9,7 @@ V1 is a two-dimensional simulation of nodes moving in a continuous field. Each n
 | Symbol | State | Initialization |
 | --- | --- | --- |
 | $\mathbf{x}_i=(x_i,y_i)$ | Position, in world units | Uniformly sampled over the rectangle |
-| $\mathbf{v}_i$ | Velocity, in world units per tick | Zero |
+| $\mathbf{v}_i$ | Velocity, in world units per tick | 0 |
 | $\beta_i$ | Affinity bias, dimensionless | Uniform on $[0,1)$, fixed after random initialization |
 | $\tau_i$ | Interaction type | Uniformly sampled from $L$ types, fixed after random initialization |
 
@@ -54,7 +52,6 @@ The final term is a random velocity change with fixed magnitude $J$. Its directi
 
 ## Configuration Reference
 
-The [packaged settings](affinitybias/src/main/resources/config/V1-AffinityBias.ini) provide the defaults. To override them, place a partial file at `config/V1-AffinityBias.ini` relative to the launch directory. Unspecified values retain their packaged settings.
 
 | Key | Role |
 | --- | --- |
