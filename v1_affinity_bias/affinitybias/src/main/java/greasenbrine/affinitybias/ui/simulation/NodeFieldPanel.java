@@ -38,6 +38,7 @@ public class NodeFieldPanel extends JPanel {
         repaint();
     }
 
+    /** Draws every node, scaled to fit the panel and centered. */
     @Override
     protected void paintComponent(Graphics graphics) {
         super.paintComponent(graphics);
