@@ -297,6 +297,58 @@ $J$ & Perturbation magnitude & $0.2$ \\
 \end{tabular}
 \end{table}
 
+% ---------------------------------------------------------
+% 4. Observations
+% ---------------------------------------------------------
+
+\section{Initial Observations}
+
+A first question for any affinity model is whether like finds like. Let
+$\mathcal{P}_{\rho}$ be the set of unordered node pairs separated by less than
+$\rho$. The type assortment is the fraction of those pairs that share a type,
+\begin{equation}
+    S_{\rho}=\frac{\bigl|\{\{i,j\}\in\mathcal{P}_{\rho}:\tau_i=\tau_j\}\bigr|}
+    {|\mathcal{P}_{\rho}|},
+\end{equation}
+whose expected value is $1/L$ when types are placed independently of position.
+The reference configuration was run from five initial seeds with the interaction
+vectors held fixed, using $\rho=2c=28$. Each run was paired with a control in
+which $K=0$, leaving the repulsive core, damping, and perturbation in place.
+
+\begin{table}[t]
+\centering
+\caption{Type assortment $S_{28}$ in percent, mean and standard deviation over
+five seeds.}
+\label{tab:assortment}
+\begin{tabular}{@{}rcc@{}}
+\toprule
+Tick & Affinity enabled & Control ($K=0$) \\
+\midrule
+$0$ & $25.1\pm0.4$ & $25.1\pm0.4$ \\
+$300$ & $51.4\pm1.0$ & $25.0\pm0.3$ \\
+$1000$ & $52.9\pm0.6$ & $25.0\pm0.6$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:assortment} shows that assortment roughly doubles within 300
+ticks and changes little over the following 700, while the control stays at the
+random-mixing value of 25\%. Figure~\ref{fig:field} shows the spatial form of
+this change. A uniform field condenses into many small clusters, a large number
+of them divided into single-type domains, within a dilute background of
+unattached nodes. The clusters are modest in size and numerous, and they invite
+the questions that a single scalar cannot answer, namely which of them endure,
+which exchange members, and which quietly come apart.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/field.png}
+\caption{Field at tick 0 (left) and tick 300 (right) for seed 5 of the
+reference configuration. Color denotes interaction type, and marker radius
+increases with affinity bias.}
+\label{fig:field}
+\end{figure*}
+
 \section{Conclusion}
 
 The framework translates a general question about local interaction and
