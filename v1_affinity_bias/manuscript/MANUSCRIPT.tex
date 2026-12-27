@@ -78,91 +78,108 @@ analysis can ask how affinity-based rules relate to the emergence,
 maintenance, and possible functional differentiation of spatial structures.
 
 % ---------------------------------------------------------
-% 2. Proposed Framework
+% 3. Model
 % ---------------------------------------------------------
 
-\section{Proposed Framework}
+\section{Model}
 
-To make the broader question precise, the framework assigns each component a
-small set of persistent properties and lets those properties shape local
-responses. The model evolves $N$ nodes in a finite rectangular domain
-$\Omega=[0,W]\times[0,H]$. Node count, family, and affinity bias remain fixed
-during a run, while position and velocity change at each tick. The following
-sections specify the node state, the pairwise affinity relation, the
-distance-dependent interaction, and the resulting motion rule in that
-order.
-
-Each pair interacts only within a finite radius. A common repulsive core
-provides the short-range response, while two surrounding affinity bands
-translate family and node-level biases into distance-dependent attraction or
-repulsion. These pairwise increments are combined with retained velocity and
-a random perturbation. Thus the framework connects fixed component
-properties to local interactions, and local interactions to the movement of
-the system as a whole.
+Each component is given a small set of persistent properties, and those
+properties shape its local responses. The model evolves $N$ nodes in a finite
+rectangular domain $\Omega=[0,W]\times[0,H]$. Node count, interaction type, and
+affinity bias remain fixed during a run, while position and velocity change at
+each tick. A pair interacts only within a finite radius. A common repulsive core
+provides the short-range response, and two surrounding affinity bands translate
+type and bias into distance-dependent attraction or repulsion. These pairwise
+increments are combined with retained velocity and a random perturbation, which
+connects fixed component properties to local interactions and local
+interactions to the motion of the system as a whole.
 
 \subsection{Node State and Initialization}
 
 At tick $t$, node $i$ is represented by its position, velocity, affinity
-bias, and family:
+bias, and interaction type:
 \begin{align}
     \mathbf{x}_i(t)&=(x_i(t),y_i(t)),\\
     \mathbf{v}_i(t)&=(v_{x,i}(t),v_{y,i}(t)),\\
-    \beta_i&\in[0,1),\qquad f_i\in\mathcal{F}.
+    \beta_i&\in[0,1),\qquad \tau_i\in\{0,1,\ldots,L-1\}.
 \end{align}
-Here, $\mathcal{F}$ is the set of six interaction families. Positions are
-initialized uniformly over the rectangular field, velocities are initialized
-to zero, affinity biases are sampled uniformly from $[0,1)$, and families
-are sampled uniformly from $\mathcal{F}$. The affinity bias and family are
-held constant after initialization. A configured seed initializes the
-pseudorandom sequence used for node initialization and subsequent random
-choices.
+Here, $L$ is the number of interaction types and $\tau_i$ selects the
+interaction vector of node $i$. Positions are initialized uniformly over the
+field, velocities are initialized to zero, affinity biases are sampled
+uniformly from $[0,1)$, and types are sampled uniformly from the $L$ available
+indices. A single seeded pseudorandom sequence governs initialization and all
+later random choices, so that any run can be repeated exactly.
 
-\subsection{Family Affinity}
+\subsection{Interaction Vectors}
 
-The fixed family label determines the baseline part of a pair's affinity.
-Families are arranged cyclically as coral, gold, leaf, teal, blue, and violet.
-Let $k(f)\in\{0,1,\ldots,5\}$ be the position of family $f$ in this cycle.
-The linear separation and cyclic separation of two families are
+The interaction vector of type $p$ lists an inner and an outer coefficient
+toward every type $q$:
 \begin{equation}
-    \delta_{ij}=|k(f_i)-k(f_j)|,\qquad
-    d(f_i,f_j)=\min(\delta_{ij},6-\delta_{ij}).
+    \mathbf{a}_p=\bigl(A^{\mathrm{in}}_{p0},\ldots,A^{\mathrm{in}}_{p,L-1},
+    A^{\mathrm{out}}_{p0},\ldots,A^{\mathrm{out}}_{p,L-1}\bigr)\in\mathbb{R}^{2L}.
 \end{equation}
-For each radial band, the baseline affinity depends only on this separation.
-Table~\ref{tab:family-affinity} gives the coefficients used by the model.
-Positive coefficients favor attraction under the sign convention below;
-negative coefficients favor repulsion.
+Positive coefficients favor attraction under the sign convention below, and
+negative coefficients favor repulsion. Specifying $2L^2$ coefficients by hand
+quickly becomes impractical, and it would bury the intent of a configuration
+under its own detail. The vectors are therefore generated once from a few drive
+values, which state the intended character of the interaction, together with a
+seeded random component, which supplies variety. The type indices are placed on
+a ring, with ring distance and normalized position
+\begin{equation}
+    d_{pq}=\min(|p-q|,L-|p-q|),\qquad
+    s_{pq}=\frac{d_{pq}}{\lfloor L/2\rfloor},
+\end{equation}
+and $s_{pq}=0$ when $L=1$. For each band $\kappa\in\{\mathrm{in},\mathrm{out}\}$,
+four drive values specify the coefficient at $s=0$, $1/3$, $2/3$, and $1$, and
+$D^{\kappa}(s)$ denotes their piecewise linear interpolation.
+Table~\ref{tab:drive-values} lists the reference values. Like types attract at
+short range and repel farther out, while the most distant types on the ring do
+the reverse, keeping apart at close quarters and drawing together at a
+distance.
 
 \begin{table}[t]
 \centering
-\caption{Baseline affinity coefficients by cyclic family separation.}
-\label{tab:family-affinity}
+\caption{Reference drive values for the interaction vectors.}
+\label{tab:drive-values}
 \begin{tabular}{@{}lrr@{}}
 \toprule
-Family separation $d$ & Inner coefficient & Outer coefficient \\
+Ring position $s$ & Inner coefficient & Outer coefficient \\
 \midrule
-Same ($0$) & $0.90$ & $-0.50$ \\
-Adjacent ($1$) & $0.35$ & $0.20$ \\
-Two steps ($2$) & $-0.65$ & $-0.35$ \\
-Opposite ($3$) & $-0.80$ & $0.75$ \\
+$0$ (same type) & $0.90$ & $-0.50$ \\
+$1/3$ & $0.35$ & $0.20$ \\
+$2/3$ & $-0.65$ & $-0.35$ \\
+$1$ (farthest) & $-0.80$ & $0.75$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The family table specifies the baseline preference, but pairs can differ even
-when they share the same family relationship. To represent this variation,
-the two nodes' fixed affinity biases contribute the pair-specific term
+Each coefficient blends the drive value with a random sample:
 \begin{equation}
-    b_{ij}=0.45\bigl(\beta_i+\beta_j-1\bigr).
+    A^{\kappa}_{pq}=(1-\eta)\,D^{\kappa}(s_{pq})+\eta\,\xi^{\kappa}_{pq},
+    \qquad \xi^{\kappa}_{pq}=\xi^{\kappa}_{qp}\sim U[-1,1),
 \end{equation}
-Let $\alpha_{ij}^{\mathrm{in}}$ and $\alpha_{ij}^{\mathrm{out}}$ denote the
-table coefficients for the pair's family separation in the inner and outer
-bands. The effective coefficient in either band is its baseline family
-coefficient plus $b_{ij}$. Thus the affinity biases shift both band
-coefficients for the pair, while the repulsive core remains unchanged.
+where $\eta\in[0,1]$ is the variation and one sample is drawn for each
+unordered type pair and band. At $\eta=0$ the coefficients are determined by
+ring distance alone, and at $\eta=1$ they are determined entirely by the random
+samples. A separate interaction seed fixes the samples, so the vectors can be
+resampled while the initial node state is held constant, and the initial state
+can be resampled while the vectors are held constant.
+
+For a pair of nodes, the baseline coefficient in band $\kappa$ is
+$\alpha_{ij}^{\kappa}=A^{\kappa}_{\tau_i\tau_j}$. The symmetry of the
+coefficients gives $\alpha_{ij}^{\kappa}=\alpha_{ji}^{\kappa}$.
+The two nodes' fixed affinity biases also contribute a pair-specific term
+\begin{equation}
+    b_{ij}=\gamma\bigl(\beta_i+\beta_j-1\bigr),
+\end{equation}
+where $\gamma$ is the bias gain. The effective coefficient in either band is
+the baseline coefficient plus $b_{ij}$. Two pairs of the same types may
+therefore behave differently, and a sufficiently strong bias can reverse a weak
+preference. The repulsive core remains independent of both type and bias.
 
 \subsection{Radial Pair Interaction}
 
-The family and bias terms determine the pair's affinity at a given distance.
+The vector and bias terms determine the pair's affinity at a given distance.
 Let $r_{ij}=\|\mathbf{x}_j-\mathbf{x}_i\|$, let $c$ be the core radius, and
 let $R$ be the interaction radius, with $0<c<R$. Define the band boundary
 $m=(c+R)/2$ and the smooth band profile
