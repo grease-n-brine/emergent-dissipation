@@ -10,6 +10,12 @@ public final class InteractionMatrix {
     private final double[][] inner;
     private final double[][] outer;
 
+    /**
+     * Builds the inner and outer value for every pair of types. The drive values are spread around
+     * the ring, mixed with seeded noise, and then any hand-set pairs go on top.
+     *
+     * @param parameters type count, drive values, variation, seed, and hand-set pairs
+     */
     public InteractionMatrix(AffinityParameters parameters) {
         Objects.requireNonNull(parameters, "parameters");
         int count = parameters.typeCount();
@@ -40,6 +46,14 @@ public final class InteractionMatrix {
         });
     }
 
+    /**
+     * Looks up the value for a pair of types, before node bias.
+     *
+     * @param first type of one node
+     * @param second type of the other
+     * @param innerBand true for the inner band, false for the outer
+     * @return the pair's value in that band
+     */
     public double coefficient(int first, int second, boolean innerBand) {
         return innerBand ? inner[first][second] : outer[first][second];
     }
