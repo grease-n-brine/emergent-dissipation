@@ -12,7 +12,6 @@ public final class InteractionMatrix {
     public InteractionMatrix(AffinityParameters parameters) {
         Objects.requireNonNull(parameters, "parameters");
         int count = parameters.typeCount();
-        double variation = parameters.variation();
         double[] innerDrive = {parameters.innerSame(), parameters.innerAdjacent(),
                 parameters.innerTwoSteps(), parameters.innerOpposite()};
         double[] outerDrive = {parameters.outerSame(), parameters.outerAdjacent(),
@@ -22,11 +21,11 @@ public final class InteractionMatrix {
         outer = new double[count][count];
         for (int p = 0; p < count; p++) {
             for (int q = p; q < count; q++) {
-                int ringDistance = Math.min(q - p, count - (q - p));
-                // Position among the four drive values, from 0 (same type) to 3 (farthest on the ring).
-                double position = count == 1 ? 0 : 3.0 * ringDistance / (count / 2);
-                inner[p][q] = inner[q][p] = blend(interpolate(innerDrive, position), random, variation);
-                outer[p][q] = outer[q][p] = blend(interpolate(outerDrive, position), random, variation);
+                int steps = Math.min(q - p, count - (q - p));
+                // With six types, position is just the number of steps around the ring.
+                double position = count == 1 ? 0 : 3.0 * steps / (count / 2);
+                inner[p][q] = inner[q][p] = value(innerDrive, position, parameters.variation(), random);
+                outer[p][q] = outer[q][p] = value(outerDrive, position, parameters.variation(), random);
             }
         }
     }
@@ -35,13 +34,10 @@ public final class InteractionMatrix {
         return innerBand ? inner[first][second] : outer[first][second];
     }
 
-    private static double interpolate(double[] drive, double position) {
-        int lower = Math.min((int) position, drive.length - 2);
-        double fraction = position - lower;
-        return (1 - fraction) * drive[lower] + fraction * drive[lower + 1];
-    }
-
-    private static double blend(double drive, SplittableRandom random, double variation) {
-        return (1 - variation) * drive + variation * random.nextDouble(-1, 1);
+    private static double value(double[] drive, double position, double variation, SplittableRandom random) {
+        int i = Math.min((int) position, 2);
+        double t = position - i;
+        double base = (1 - t) * drive[i] + t * drive[i + 1];
+        return (1 - variation) * base + variation * random.nextDouble(-1, 1);
     }
 }
