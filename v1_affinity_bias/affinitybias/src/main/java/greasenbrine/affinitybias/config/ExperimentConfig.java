@@ -35,6 +35,14 @@ public record ExperimentConfig(String name, int nodeCount, long seed, int width,
         }
     }
 
+    /**
+     * Reads the packaged INI, then lays config/V1-AffinityBias.ini from the working directory on top
+     * if there is one.
+     *
+     * @return the checked configuration
+     * @throws IllegalStateException if a file cannot be read
+     * @throws IllegalArgumentException if a value is out of range
+     */
     public static ExperimentConfig load() {
         String resource = "config/V1-AffinityBias.ini";
         Properties p = new Properties();
