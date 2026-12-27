@@ -61,6 +61,9 @@ public final class AffinityParameterPanel extends JPanel {
 
         addField("name", runtimeDefaults.name());
         addField("node_count", runtimeDefaults.nodeCount());
+        addField("type_count", runtimeDefaults.affinityParameters().typeCount());
+        addField("interaction_variation", runtimeDefaults.affinityParameters().variation());
+        addField("interaction_seed", runtimeDefaults.affinityParameters().interactionSeed());
         addField("random_seed", runtimeDefaults.seed());
         addField("width", runtimeDefaults.width());
         addField("height", runtimeDefaults.height());
@@ -144,6 +147,9 @@ public final class AffinityParameterPanel extends JPanel {
     private void loadRuntimeDefaults() {
         fields.get("name").setText(runtimeDefaults.name());
         fields.get("node_count").setText(Integer.toString(runtimeDefaults.nodeCount()));
+        fields.get("type_count").setText(Integer.toString(runtimeDefaults.affinityParameters().typeCount()));
+        fields.get("interaction_variation").setText(Double.toString(runtimeDefaults.affinityParameters().variation()));
+        fields.get("interaction_seed").setText(Long.toString(runtimeDefaults.affinityParameters().interactionSeed()));
         fields.get("random_seed").setText(Long.toString(runtimeDefaults.seed()));
         fields.get("width").setText(Integer.toString(runtimeDefaults.width()));
         fields.get("height").setText(Integer.toString(runtimeDefaults.height()));
@@ -185,6 +191,7 @@ public final class AffinityParameterPanel extends JPanel {
         return new AffinityParameters(decimal("bias_scale"), decimal("inner_same"),
                 decimal("inner_adjacent"), decimal("inner_two_steps"), decimal("inner_opposite"),
                 decimal("outer_same"), decimal("outer_adjacent"), decimal("outer_two_steps"),
-                decimal("outer_opposite"));
+                decimal("outer_opposite"), integer("type_count"), decimal("interaction_variation"),
+                longValue("interaction_seed"));
     }
 }
