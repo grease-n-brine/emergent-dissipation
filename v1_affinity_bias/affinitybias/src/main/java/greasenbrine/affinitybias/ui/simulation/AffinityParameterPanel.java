@@ -100,10 +100,13 @@ public final class AffinityParameterPanel extends JPanel {
         defaultsButton.addActionListener(event -> loadRuntimeDefaults());
         JButton saveButton = new JButton("Save");
         saveButton.addActionListener(event -> saveConfig());
+        JButton vectorsButton = new JButton("Vectors");
+        vectorsButton.addActionListener(event -> editVectors());
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEADING));
         actions.add(applyButton);
         actions.add(defaultsButton);
         actions.add(saveButton);
+        actions.add(vectorsButton);
         add(actions, BorderLayout.SOUTH);
     }
 
@@ -166,6 +169,20 @@ public final class AffinityParameterPanel extends JPanel {
             JOptionPane.showMessageDialog(this, "Saved to " + file);
         } catch (IllegalArgumentException | IOException exception) {
             JOptionPane.showMessageDialog(this, exception.getMessage(), "Save failed",
+                    JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void editVectors() {
+        try {
+            Map<String, Double> edited = VectorEditor.edit(this, affinityParameters());
+            if (edited != null) {
+                overrides.clear();
+                overrides.putAll(edited);
+                applyParameters();
+            }
+        } catch (IllegalArgumentException exception) {
+            JOptionPane.showMessageDialog(this, exception.getMessage(), "Invalid parameters",
                     JOptionPane.ERROR_MESSAGE);
         }
     }
