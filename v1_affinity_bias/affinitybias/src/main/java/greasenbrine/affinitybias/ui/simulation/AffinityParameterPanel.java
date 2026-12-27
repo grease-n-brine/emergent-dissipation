@@ -5,6 +5,7 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
+import java.awt.GridLayout;
 import java.awt.Insets;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -26,14 +27,36 @@ public final class AffinityParameterPanel extends JPanel {
     private final Consumer<ExperimentConfig> applyAction;
     private final Map<String, JTextField> fields = new LinkedHashMap<>();
     private final JPanel parameters = new JPanel(new GridBagLayout());
+    private final JButton runButton = new JButton("Start");
+    private final JLabel tickLabel = new JLabel("Ticks: 0");
+    private final JLabel elapsedLabel = new JLabel("Elapsed: 00:00:00");
     private int row;
 
-    public AffinityParameterPanel(ExperimentConfig runtimeDefaults, Consumer<ExperimentConfig> applyAction) {
+    public AffinityParameterPanel(ExperimentConfig runtimeDefaults, Consumer<ExperimentConfig> applyAction,
+            Runnable toggleAction, Runnable stepAction, Runnable resetAction) {
         super(new BorderLayout());
         this.runtimeDefaults = runtimeDefaults;
         this.applyAction = applyAction;
         setBorder(new TitledBorder("Parameters"));
         setPreferredSize(new Dimension(330, 500));
+
+        JButton stepButton = new JButton("Step");
+        JButton resetButton = new JButton("Reset");
+        runButton.addActionListener(event -> toggleAction.run());
+        stepButton.addActionListener(event -> stepAction.run());
+        resetButton.addActionListener(event -> resetAction.run());
+        JPanel buttons = new JPanel(new GridLayout(1, 3, 6, 0));
+        buttons.add(runButton);
+        buttons.add(stepButton);
+        buttons.add(resetButton);
+        JPanel status = new JPanel(new GridLayout(1, 2, 8, 0));
+        status.add(tickLabel);
+        status.add(elapsedLabel);
+        JPanel simulationControls = new JPanel(new BorderLayout(0, 6));
+        simulationControls.add(buttons, BorderLayout.NORTH);
+        simulationControls.add(status, BorderLayout.SOUTH);
+        simulationControls.setBorder(new TitledBorder("Simulation"));
+        add(simulationControls, BorderLayout.NORTH);
         add(new JScrollPane(parameters), BorderLayout.CENTER);
 
         addField("name", runtimeDefaults.name());
@@ -66,6 +89,19 @@ public final class AffinityParameterPanel extends JPanel {
         actions.add(applyButton);
         actions.add(defaultsButton);
         add(actions, BorderLayout.SOUTH);
+    }
+
+    public void setRunning(boolean running) {
+        runButton.setText(running ? "Stop" : "Start");
+    }
+
+    public void updateStatus(long tickCount, long elapsedMillis) {
+        tickLabel.setText("Ticks: " + tickCount);
+        long totalSeconds = elapsedMillis / 1000;
+        long hours = totalSeconds / 3600;
+        long minutes = totalSeconds / 60 % 60;
+        long seconds = totalSeconds % 60;
+        elapsedLabel.setText(String.format("Elapsed: %02d:%02d:%02d", hours, minutes, seconds));
     }
 
     private void addField(String name, Object defaultValue) {
