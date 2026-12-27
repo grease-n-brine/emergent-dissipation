@@ -26,7 +26,7 @@ Types sit on a ring. The ring distance between two types, scaled to $[0,1]$, sel
 | 2/3 | −0.65 | −0.35 |
 | 1 (farthest) | −0.80 | 0.75 |
 
-Each coefficient is $(1-\eta)\cdot\text{drive}+\eta\cdot U[-1,1)$, where $\eta$ is `interaction_variation`. Coefficients are symmetric between the two types. The pair-specific node bias $b_{ij}=0.45(\beta_i+\beta_j-1)$ is added to either band. The repulsive core is independent of type and bias. Positive effective coefficients favor attraction; negative coefficients favor repulsion.
+Each coefficient is $(1-\eta)\cdot\text{drive}+\eta\cdot U[-1,1)$, where $\eta$ is `interaction_variation`. The default of six types with $\eta=0$ is deterministic and places each ring distance on one row of the table. Raise $\eta$ and change `interaction_seed` to randomize. Coefficients are symmetric between the two types. The pair-specific node bias $b_{ij}=0.45(\beta_i+\beta_j-1)$ is added to either band. The repulsive core is independent of type and bias. Positive effective coefficients favor attraction; negative coefficients favor repulsion.
 
 ### Radial Impulse
 
@@ -65,6 +65,7 @@ The [packaged settings](affinitybias/src/main/resources/config/V1-AffinityBias.i
 | `interaction_variation` | $\eta$, 0 for drive values only, 1 for fully random |
 | `interaction_seed` | Seed for the random part of the interaction vectors |
 | `inner_same` to `outer_opposite` | Drive values |
+| `inner_P_Q`, `outer_P_Q` | Optional hand-set coefficient between types P and Q, counted from 0 |
 | `width`, `height` | World extents |
 | `core_radius` | $c$, extent of universal repulsion |
 | `interaction_radius` | $R$, outer cutoff, greater than $c$ |
