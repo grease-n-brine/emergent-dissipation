@@ -31,3 +31,43 @@ java -cp v1_affinity_bias/affinitybias/target/classes:/tmp/v1-tools Assortment
 - [ ] **Test the potential.** The manuscript states that pair impulses derive from $\phi_{ij}$. Check it numerically with a finite-difference gradient.
 - [ ] **Try nonreciprocity** ($A_{pq}\neq A_{qp}$) on a branch and watch for chasing. Read Fruchart et al. first.
 - [ ] **Rename `MANUSCRIPT.tex` to `Manuscript.tex`.** It matches the other versions and avoids two PDFs on a case-sensitive filesystem.
+
+## V8: Learning Wave Function Collapse
+
+The order matters. Paper first, then constraint solving, then code. It is tempting to start at the code.
+
+### 1. See the idea
+
+- [ ] Read the [README of Maxim Gumin's WaveFunctionCollapse](https://github.com/mxgmn/WaveFunctionCollapse) and run it.
+  *Done when:* you can explain "observe" and "propagate" without looking.
+- [ ] Solve a 3 by 3 grid with four edge-labeled tiles by hand, writing every cell's candidate set after each step. Yes, by hand. Twenty minutes of this removes most of the mystery.
+- [ ] Design a tile set that must end in a contradiction, and find the step where it becomes unavoidable.
+
+### 2. Learn what is underneath
+
+- [ ] Read the constraint satisfaction chapter of Russell and Norvig, *Artificial Intelligence: A Modern Approach*.
+- [ ] Read Mackworth, "Consistency in networks of relations" (1977), and implement AC-3. Color a map of the Canadian provinces and territories with it.
+  *Done when:* you can say what arc consistency guarantees and what it leaves open.
+- [ ] Work out the entropy rule. With tile weights $w_t$ and $p_t=w_t/\sum w$ over a cell's candidates, $H=-\sum_t p_t\log p_t$. Compare "lowest entropy first" with the minimum-remaining-values heuristic.
+  *Done when:* you can show why they agree for equal weights and construct a case where they differ.
+- [ ] Read Karth and Smith, [WaveFunctionCollapse is constraint solving in the wild](https://doi.org/10.1145/3102071.3110566) (2017).
+- [ ] Read Merrell, [Example-based model synthesis](https://doi.org/10.1145/1230100.1230119) (2007), an earlier relative of the method.
+
+### 3. Build it
+
+- [ ] Simple tiled model: a `BitSet` of candidates per cell, a propagation queue, a seeded `SplittableRandom`, and restart on contradiction. No Swing in the solver.
+- [ ] Tests: every output satisfies adjacency, the same seed gives the same output, and an impossible tile set reports failure instead of looping.
+- [ ] Draw it, using the shared frame.
+- [ ] Add backtracking, then plot contradiction rate and run time against grid size for restart and backtracking.
+- [ ] Overlapping model: extract $n\times n$ patterns and their frequencies from a sample image.
+
+### 4. Understand the name
+
+- [ ] Read the first chapter of Griffiths, *Introduction to Quantum Mechanics*: state, superposition, Born rule, measurement.
+- [ ] Write one paragraph on what the algorithm borrows from physics (the vocabulary of superposition and collapse) and what it leaves behind (complex amplitudes and interference).
+  *Done when:* a physics student reads it and does not wince.
+
+### 5. Tie it back
+
+- [ ] Rewrite the V8 manuscript around the working solver. It currently holds only a title block, and its empty bibliography will stop the build. Use DOI `10.1145/3102071.3110566` for Karth and Smith; an earlier draft carried the wrong one.
+- [ ] Run a resource field over generated layouts, reusing the V4 diffusion update, and measure which layouts keep activity alive longest.
