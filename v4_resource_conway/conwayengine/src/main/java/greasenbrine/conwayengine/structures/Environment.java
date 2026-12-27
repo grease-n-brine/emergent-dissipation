@@ -115,6 +115,11 @@ public class Environment implements StateSpace<State> {
         swapGrids();
     }
 
+    /**
+     * One M0 generation. Energy diffuses first, then a cell is alive only if Conway allows it and it
+     * holds more than the threshold. A birth needs the higher threshold but pays the same
+     * maintenance. Injection is added last.
+     */
     private void stepM0() {
         diffuse();
         double nextDissipation = dissipation;
@@ -143,6 +148,10 @@ public class Environment implements StateSpace<State> {
         dissipation = nextDissipation;
     }
 
+    /**
+     * Shares substrate energy between each cell and its eight neighbors. Nothing leaves through the
+     * edges, so the total stays the same. Does nothing in the baseline model.
+     */
     public void diffuse() {
         if (model == Model.BASELINE) {
             return;
