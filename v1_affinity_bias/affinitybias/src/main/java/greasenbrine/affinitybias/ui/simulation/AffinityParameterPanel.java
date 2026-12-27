@@ -7,6 +7,11 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.Insets;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -88,9 +93,12 @@ public final class AffinityParameterPanel extends JPanel {
         applyButton.addActionListener(event -> applyParameters());
         JButton defaultsButton = new JButton("Defaults");
         defaultsButton.addActionListener(event -> loadRuntimeDefaults());
+        JButton saveButton = new JButton("Save");
+        saveButton.addActionListener(event -> saveConfig());
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEADING));
         actions.add(applyButton);
         actions.add(defaultsButton);
+        actions.add(saveButton);
         add(actions, BorderLayout.SOUTH);
     }
 
@@ -131,17 +139,34 @@ public final class AffinityParameterPanel extends JPanel {
 
     private void applyParameters() {
         try {
-            ExperimentConfig config = new ExperimentConfig(
-                    text("name"), integer("node_count"), longValue("random_seed"),
-                    integer("width"), integer("height"), decimal("core_radius"),
-                    decimal("interaction_radius"), decimal("core_strength"),
-                    decimal("interaction_strength"), decimal("velocity_retention"),
-                    decimal("jitter"), affinityParameters(), integer("tick_millis"));
-            applyAction.accept(config);
+            applyAction.accept(readConfig());
         } catch (IllegalArgumentException exception) {
             JOptionPane.showMessageDialog(this, exception.getMessage(), "Invalid parameters",
                     JOptionPane.ERROR_MESSAGE);
         }
+    }
+
+    private void saveConfig() {
+        try {
+            readConfig();
+            String stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
+            Path file = Path.of("v1_affinity_bias", "assets", "config-" + stamp + ".txt");
+            Files.createDirectories(file.getParent());
+            Files.write(file, fields.keySet().stream().map(name -> name + "=" + text(name)).toList());
+            JOptionPane.showMessageDialog(this, "Saved to " + file);
+        } catch (IllegalArgumentException | IOException exception) {
+            JOptionPane.showMessageDialog(this, exception.getMessage(), "Save failed",
+                    JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private ExperimentConfig readConfig() {
+        return new ExperimentConfig(
+                text("name"), integer("node_count"), longValue("random_seed"),
+                integer("width"), integer("height"), decimal("core_radius"),
+                decimal("interaction_radius"), decimal("core_strength"),
+                decimal("interaction_strength"), decimal("velocity_retention"),
+                decimal("jitter"), affinityParameters(), integer("tick_millis"));
     }
 
     private void loadRuntimeDefaults() {
