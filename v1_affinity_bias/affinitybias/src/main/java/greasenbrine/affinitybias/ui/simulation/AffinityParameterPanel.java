@@ -154,6 +154,7 @@ public final class AffinityParameterPanel extends JPanel {
         }
     }
 
+    /** Writes the sidebar values and hand-set pairs to a timestamped text file in the assets folder. */
     private void saveConfig() {
         try {
             readConfig();
