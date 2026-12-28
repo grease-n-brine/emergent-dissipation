@@ -20,13 +20,13 @@ public class TriDimensionalEnvironment {
 
     public void initializeParticles(int numberOfParticles, Particle[] particle) {
         this.particles = new Particle[numberOfParticles];
+
         if (particle == null) {
             throw new IllegalArgumentException("Particle array must not be null");
         }
         if (particle.length != numberOfParticles) {
             throw new IllegalArgumentException("Particle array length must match numberOfParticles");
         }
-
         for (int i = 0; i < numberOfParticles; i++) {
             if (!isParticleWithinBounds(particle[i])) {
                 throw new IllegalArgumentException("Particle position out of bounds");
