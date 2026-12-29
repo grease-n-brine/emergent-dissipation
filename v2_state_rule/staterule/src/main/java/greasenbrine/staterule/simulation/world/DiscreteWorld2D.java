@@ -18,40 +18,24 @@ import greasenbrine.staterule.structures.position.GridPosition2D;
 public class DiscreteWorld2D implements StateSpace<Agent> {
     private final int width;
     private final int height;
-    private final double cellSize;
     private final BoundaryPolicy2D boundaryPolicy;
     private final Cell2D[][] cells;
     private final Map<Long, Agent> agents;
 
     public DiscreteWorld2D(int width, int height) {
-        this(width, height, 1.0, BoundaryPolicy2D.CLAMP);
-    }
-
-    public DiscreteWorld2D(int width, int height, double cellSize) {
-        this(width, height, cellSize, BoundaryPolicy2D.CLAMP);
+        this(width, height, BoundaryPolicy2D.CLAMP);
     }
 
     public DiscreteWorld2D(int width, int height, BoundaryPolicy2D boundaryPolicy) {
-        this(width, height, 1.0, boundaryPolicy);
-    }
-
-    public DiscreteWorld2D(
-            int width,
-            int height,
-            double cellSize,
-            BoundaryPolicy2D boundaryPolicy) {
         if (width <= 0 || height <= 0) {
             throw new IllegalArgumentException("World dimensions must be positive.");
         }
-        if (cellSize <= 0) {
-            throw new IllegalArgumentException("Cell size must be positive.");
-        }
         this.width = width;
         this.height = height;
-        this.cellSize = cellSize;
         this.boundaryPolicy = Objects.requireNonNull(boundaryPolicy, "boundaryPolicy");
         this.cells = new Cell2D[height][width];
         this.agents = new LinkedHashMap<>();
+        
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
                 cells[y][x] = new Cell2D(x, y);
