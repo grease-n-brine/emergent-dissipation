@@ -35,7 +35,7 @@ public class DiscreteWorld2D implements StateSpace<Agent> {
         this.boundaryPolicy = Objects.requireNonNull(boundaryPolicy, "boundaryPolicy");
         this.cells = new Cell2D[height][width];
         this.agents = new LinkedHashMap<>();
-        
+
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
                 cells[y][x] = new Cell2D(x, y);
@@ -51,7 +51,11 @@ public class DiscreteWorld2D implements StateSpace<Agent> {
     }
 
     public void addAgent(Agent agent) {
-        agents.put(agent.getId(), agent);
+        Objects.requireNonNull(agent, "agent");
+
+        if (agents.putIfAbsent(agent.getId(), agent) != null) {
+            throw new IllegalArgumentException("Agent IDs must be unique.");
+        }
     }
 
     public Agent removeAgent(long id) {
@@ -64,6 +68,7 @@ public class DiscreteWorld2D implements StateSpace<Agent> {
 
     public int countActivated() {
         int activated = 0;
+
         for (Cell2D[] row : cells) {
             for (Cell2D cell : row) {
                 if (cell.isActivated()) {
@@ -76,7 +81,6 @@ public class DiscreteWorld2D implements StateSpace<Agent> {
 
     public void step() {
         for (Agent agent : getAgents()) {
-            agent.update();
             applyRules(agent);
         }
     }
@@ -93,16 +97,16 @@ public class DiscreteWorld2D implements StateSpace<Agent> {
             if (!outcome.hasEffect()) {
                 continue;
             }
-            if (outcome.hasDirectionChange()) {
+            if (outcome.direction() != null) {
                 agent.setDirection(outcome.direction());
             }
-            if (outcome.hasStateChange()) {
+            if (outcome.state() != null) {
                 cell.setState(outcome.state());
             }
-            if (outcome.hasMagnitudeChange()) {
+            if (outcome.magnitude() != null) {
                 cell.setMagnitude(outcome.magnitude());
             }
-            if (outcome.hasMovement()) {
+            if (outcome.action() != null) {
                 applyMovement(agent, outcome.action());
             }
             break;
@@ -132,44 +136,16 @@ public class DiscreteWorld2D implements StateSpace<Agent> {
 
     private void move(Agent agent, MovementDirection2D direction) {
         GridPosition2D position = agent.getPosition();
-        int nextX = position.getGridX() + direction.deltaX();
-        int nextY = position.getGridY() + direction.deltaY();
-        if (boundaryPolicy == BoundaryPolicy2D.WRAP) {
-            nextX = wrap(nextX, width);
-            nextY = wrap(nextY, height);
-        } else {
-            nextX = clamp(nextX, 0, width - 1);
-            nextY = clamp(nextY, 0, height - 1);
-        }
+        int nextX = boundaryPolicy.resolve(position.getGridX() + direction.deltaX(), width);
+        int nextY = boundaryPolicy.resolve(position.getGridY() + direction.deltaY(), height);
         agent.setGridPosition(nextX, nextY);
     }
 
-    private int wrap(int value, int upperExclusive) {
-        int wrapped = value % upperExclusive;
-        return wrapped < 0 ? wrapped + upperExclusive : wrapped;
-    }
-
-    private int clamp(int value, int min, int max) {
-        return Math.max(min, Math.min(max, value));
-    }
-
-    public double getWidth() {
+    public int getWidth() {
         return width;
     }
 
-    public double getHeight() {
-        return height;
-    }
-
-    public double getCellSize() {
-        return cellSize;
-    }
-
-    public int getColumnCount() {
-        return width;
-    }
-
-    public int getRowCount() {
+    public int getHeight() {
         return height;
     }
 
