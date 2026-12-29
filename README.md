@@ -5,14 +5,14 @@ Emergent Dissipation is a long-term research project in artificial life and emer
 ## Research Projects
 
 ```
-Note:  Repository scope is limited to a maximum of 10 versions to not muddy focus, and each version receives dedicated focus within the question scope.
+Note: Repository scope is limited to a maximum of 10 versions to not muddy focus, and each version receives dedicated focus within the question scope.
 ```
 - **V1:** Continuous bidimensional node dynamics with finite-range, affinity-bias-dependent attraction and repulsion. ``Active``
-- **V2:** Deterministic agents following ordered local rules on a two-state lattice. ``Under Development``
+- **V2:** Deterministic agents following local rules on a lattice. ``Under Development``
 - **V3:** Classical cellular automata as references for local-rule dynamics and information loss. ``Under Development``
 - **V4:** Resource-constrained cellular automata across discrete Conway and continuous Lenia regimes. ``Under Development``
 - **V5:** Phronomata explores continuous function approximation through cellular automata. ``Planning``
-- **V6:** Nonequilibrium particle-based self-organizing systems research. ``Under Development``
+- **V6:** Non-equilibrium particle-based self-organizing systems research. ``Under Development``
 - **V7:** Discrete cellular-automata research. ``Planning``
 - **V8:** Wave collapse for generation from locally compatible tiles. ``Planning``
 
@@ -25,7 +25,7 @@ V1 studies continuous stateful nodes in a two-dimensional field. Each node carri
   <figcaption>Figure 1: Emergent mesoscale structures such as cores, filaments, clusters, etc. from V1 baseline dynamics</figcaption>
 </figure>
 
-## V2: Deterministic Entities Following Ordered Local Rules
+## V2: Deterministic Entities Following Local Rules
 
 V2 studies deterministic agents on a two-state and three-state lattice. Agents read the state of their occupied cell and apply the first matching rule in an ordered rule list. The default Langton's ant rule produces a highway on an unbounded lattice, while two ants seeded on the lattice interact and produce complex emergent patterns.
 
@@ -44,7 +44,7 @@ V4 studies resource constraints across a discrete-to-continuous range of cellula
 
 ## V5: Phronomata
 
-Phronomata explores whether local cellular-automaton dynamics can serve as a framework for approximating continuous functions.
+V5 explores whether local cellular-automaton dynamics can serve as a framework for approximating continuous functions.
 
 ## V6: Nonequilibrium Particle-Based Systems
 
