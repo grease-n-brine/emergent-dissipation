@@ -1,43 +1,10 @@
 # Ordered Local Rules on a Two-State Lattice
 
-> **Project Status: ACTIVE.** This is the primary research line. The single-agent experiment, a rule library, and multi-agent scenarios are in place; data export is in progress.
+> **Project Status: Under Development.** V2 examines how deterministic, ordered local rules and multi-agent scheduling shape persistent structure and information loss on a two-state and three-state lattice.
 
-A Java simulation investigating how much spatial structure a short, ordered list of deterministic local rules can produce when an agent observes only the cell beneath it.
+Each agent reads the cell it occupies and evaluates its ordered rule list. The first rule that requests an effect changes the agent or cell. Agents are processed in insertion order, so later agents see cell changes made earlier in the same tick. The research domain is the behavior of these general rule systems.
 
-The default experiment contains one agent on a 101 by 101 lattice with clamped edges. The agent starts at the center cell $(50,50)$ facing north, and every cell starts disabled with zero magnitude. Other scenarios place several agents, of one or more kinds, on the same lattice.
-
-The model is compact:
-
-1. Cells are activated or disabled and carry an independent finite magnitude.
-2. Agents have a lattice position, a pointing direction, and an ordered list of rules.
-3. A rule reads the agent and its occupied cell and returns a requested outcome.
-4. The first rule whose outcome has an effect is applied, and the agent's tick ends.
-5. An outcome may set a direction, write a state, write a magnitude, and perform one movement action.
-6. Movement is relative to the pointing direction and is resolved by an explicit wrap or clamp boundary.
-
-## Research Thesis
-
-The system asks which persistent structures, if any, arise from deterministic local rules when an agent can sense only its own cell. Nothing is hidden: there is no resource, field, or stochastic steering. Any structure must come from the interaction between rule order, pointing direction, the cells the agent writes, and the boundary.
-
-The default toggle pair is exactly Langton's ant:
-
-- Disabled cell $\rightarrow$ activate it, turn right, move forward.
-- Activated cell $\rightarrow$ disable it, turn left, move forward.
-
-On an unbounded lattice, the pair builds a periodic highway after about 10,000 steps. On the default clamped lattice, the highway first reaches an edge at step 11,669, and from step 11,721 the agent is permanently trapped in a corner with 910 activated cells. On a wrapped lattice the same dynamics are reversible, so the clamped boundary is the only place where the default experiment loses information.
-
-## Quick Start
-
-From the repository root, compile the shared structures and the StateRule sources, then launch the Swing simulation:
-
-```sh
-rm -rf /tmp/ordered-local-rules-classes
-mkdir -p /tmp/ordered-local-rules-classes
-javac -d /tmp/ordered-local-rules-classes $(find shared/src/main/java v2_state_rule/staterule/src/main/java -name '*.java')
-java -cp /tmp/ordered-local-rules-classes:v2_state_rule/staterule/src/main/resources greasenbrine.staterule.StateRule
-```
-
-The launch command requires a graphical macOS session. The compiled application loads `staterule/src/main/resources/config/V2-StateRule.ini` unless an external `config/V2-StateRule.ini` override is present in the working directory. The `scenario` key selects the experiment.
+The application requires a graphical session. **Pause**, **Step**, and **Reset** control the run. The packaged configuration is `V2-StateRule.ini`; an external `config/V2-StateRule.ini` override is present in the working directory. The `scenario` key selects the experiment.
 
 ## Per-Tick Execution Pipeline
 

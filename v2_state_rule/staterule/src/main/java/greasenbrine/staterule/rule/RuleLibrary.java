@@ -46,7 +46,6 @@ public final class RuleLibrary {
             if (!cell.hasState(when)) {
                 return RuleOutcome.none();
             }
-
             return RuleOutcome.transition(
                     null,
                     action,

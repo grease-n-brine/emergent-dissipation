@@ -5,40 +5,34 @@ import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
-import java.util.Map;
 import java.util.Objects;
 
 import javax.swing.JPanel;
 
 import greasenbrine.staterule.simulation.world.DiscreteWorld2D;
 import greasenbrine.staterule.structures.agent.Agent;
-import greasenbrine.staterule.structures.agent.AgentKind;
 import greasenbrine.staterule.structures.cell.Cell2D;
+import greasenbrine.staterule.structures.position.GridPosition2D;
 
 public class WorldPanel extends JPanel {
     private static final Color DISABLED_COLOR = new Color(250, 250, 247);
     private static final Color ACTIVATED_COLOR = new Color(80, 170, 95);
-    private static final Color[] MAGNITUDE_COLORS = {
-        new Color(80, 170, 95),
-        new Color(220, 85, 78),
-        new Color(70, 110, 190),
-        new Color(230, 170, 60),
-        new Color(150, 90, 170),
-        new Color(60, 160, 170)
-    };
-
+    private static final Color AGENT_COLOR = new Color(35, 55, 75);
+    private static final Color DIRECTION_COLOR = new Color(245, 245, 235);
     private final DiscreteWorld2D world;
-    private final Map<Long, AgentKind> kinds;
     private final int cellSize;
 
-    public WorldPanel(DiscreteWorld2D world, Map<Long, AgentKind> kinds, int cellSize) {
+    public WorldPanel(DiscreteWorld2D world, int cellSize) {
         this.world = Objects.requireNonNull(world, "world");
-        this.kinds = Map.copyOf(kinds);
+        
+        if (cellSize <= 0) {
+            throw new IllegalArgumentException("Cell size must be positive.");
+        }
         this.cellSize = cellSize;
         setBackground(DISABLED_COLOR);
         setPreferredSize(new Dimension(
-                world.getColumnCount() * cellSize,
-                world.getRowCount() * cellSize));
+                world.getWidth() * cellSize,
+                world.getHeight() * cellSize));
     }
 
     @Override
@@ -46,13 +40,11 @@ public class WorldPanel extends JPanel {
         super.paintComponent(graphics);
         Graphics2D g = (Graphics2D) graphics.create();
 
-        for (int y = 0; y < world.getRowCount(); y++) {
-            for (int x = 0; x < world.getColumnCount(); x++) {
+        for (int y = 0; y < world.getHeight(); y++) {
+            for (int x = 0; x < world.getWidth(); x++) {
                 Cell2D cell = world.cellAt(x, y);
-                int color = (int) cell.getMagnitude();
-                if (color > 0) {
-                    g.setColor(MAGNITUDE_COLORS[(color - 1) % MAGNITUDE_COLORS.length]);
-                } else if (cell.isActivated()) {
+                
+                if (cell.isActivated()) {
                     g.setColor(ACTIVATED_COLOR);
                 } else {
                     continue;
