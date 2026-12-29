@@ -6,7 +6,7 @@ public class Cell2D {
     private final int x;
     private final int y;
     private CellState state;
-    private double value;
+    private double magnitude;
 
     public Cell2D(int x, int y) {
         this(x, y, CellState.DISABLED, 0.0);
@@ -16,14 +16,15 @@ public class Cell2D {
         this(x, y, state, 0.0);
     }
 
-    public Cell2D(int x, int y, CellState state, double value) {
+    public Cell2D(int x, int y, CellState state, double magnitude) {
         this.x = x;
         this.y = y;
         this.state = Objects.requireNonNull(state, "state");
-        if (!Double.isFinite(value)) {
-            throw new IllegalArgumentException("Cell value must be finite.");
+        
+        if (!Double.isFinite(magnitude)) {
+            throw new IllegalArgumentException("Cell magnitude must be finite.");
         }
-        this.value = value;
+        this.magnitude = magnitude;
     }
 
     public int getX() {
@@ -62,22 +63,14 @@ public class Cell2D {
         state = CellState.DISABLED;
     }
 
-    public double getValue() {
-        return value;
-    }
-
-    public void setValue(double value) {
-        if (!Double.isFinite(value)) {
-            throw new IllegalArgumentException("Cell value must be finite.");
-        }
-        this.value = value;
-    }
-
     public double getMagnitude() {
-        return getValue();
+        return magnitude;
     }
 
     public void setMagnitude(double magnitude) {
-        setValue(magnitude);
+        if (!Double.isFinite(magnitude)) {
+            throw new IllegalArgumentException("Cell magnitude must be finite.");
+        }
+        this.magnitude = magnitude;
     }
 }
