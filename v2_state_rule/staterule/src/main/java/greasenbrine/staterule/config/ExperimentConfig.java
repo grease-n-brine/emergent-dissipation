@@ -5,10 +5,7 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Locale;
 import java.util.Properties;
-
-import greasenbrine.staterule.motion.BoundaryPolicy2D;
 
 public final class ExperimentConfig {
     private static final String FILE_NAME = "V2-StateRule.ini";
@@ -57,7 +54,6 @@ public final class ExperimentConfig {
         properties.putIfAbsent("random_seed", "7302026");
         properties.putIfAbsent("width", "101");
         properties.putIfAbsent("height", "101");
-        properties.putIfAbsent("boundary", "CLAMP");
         properties.putIfAbsent("agent_count", "1");
         properties.putIfAbsent("cell_size", "6");
         properties.putIfAbsent("tick_millis", "30");
@@ -82,15 +78,6 @@ public final class ExperimentConfig {
 
     public int getHeight() {
         return getInt("height", 101, 2);
-    }
-
-    public BoundaryPolicy2D getBoundaryPolicy() {
-        try {
-            return BoundaryPolicy2D.valueOf(
-                    properties.getProperty("boundary").trim().toUpperCase(Locale.ROOT));
-        } catch (IllegalArgumentException exception) {
-            return BoundaryPolicy2D.CLAMP;
-        }
     }
 
     public int getAgentCount() {
