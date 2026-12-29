@@ -18,6 +18,7 @@ public class DiscreteWorld3D implements StateSpace<Agent> {
         this.height = height;
         this.depth = depth;
         this.cells = new Cell3D[depth][height][width];
+        
         for (int z = 0; z < depth; z++) {
             for (int y = 0; y < height; y++) {
                 for (int x = 0; x < width; x++) {

@@ -35,12 +35,24 @@ public final class RuleLibrary {
         return List.of(responseOnDisabled, responseOnActivated);
     }
 
-    private static Rule respond(CellState when, CellState write, MovementAction2D action) {
+    private static Rule createResponse(
+            CellState when,
+            CellState write,
+            MovementAction2D action) {
         Objects.requireNonNull(when, "when");
         Objects.requireNonNull(write, "write");
         Objects.requireNonNull(action, "action");
-        return (agent, cell) -> cell.hasState(when)
-                ? RuleOutcome.transition(null, action, write, cell.getMagnitude())
-                : RuleOutcome.none();
+
+        return (agent, cell) -> {
+            if (!cell.hasState(when)) {
+                return RuleOutcome.none();
+            }
+
+            return RuleOutcome.transition(
+                    null,
+                    action,
+                    write,
+                    cell.getMagnitude());
+        };
     }
 }
