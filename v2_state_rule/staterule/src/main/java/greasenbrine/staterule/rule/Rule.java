@@ -4,6 +4,6 @@ import greasenbrine.staterule.structures.agent.Agent;
 import greasenbrine.staterule.structures.cell.Cell2D;
 
 @FunctionalInterface
-public interface Rule extends greasenbrine.shared.structures.rule.Rule {
+public interface Rule {
     RuleOutcome apply(Agent agent, Cell2D cell);
 }
