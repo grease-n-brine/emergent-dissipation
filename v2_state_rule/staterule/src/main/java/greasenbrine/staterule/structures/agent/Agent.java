@@ -65,6 +65,33 @@ public class Agent implements Entity {
         }
     }
 
+    public void moveBackward() {
+        switch (this.direction) {
+            case NORTH -> position.set(position.getGridX(), position.getGridY() - 1);
+            case SOUTH -> position.set(position.getGridX(), position.getGridY() + 1);
+            case WEST -> position.set(position.getGridX() + 1, position.getGridY());
+            case EAST -> position.set(position.getGridX() - 1, position.getGridY());
+        }
+    }
+
+    public void moveLeft() {
+        switch (this.direction) {
+            case NORTH -> position.set(position.getGridX() - 1, position.getGridY());
+            case SOUTH -> position.set(position.getGridX() + 1, position.getGridY());
+            case WEST -> position.set(position.getGridX(), position.getGridY() - 1);
+            case EAST -> position.set(position.getGridX(), position.getGridY() + 1);
+        }
+    }
+
+    public void moveRight() {
+        switch (this.direction) {
+            case NORTH -> position.set(position.getGridX() + 1, position.getGridY());
+            case SOUTH -> position.set(position.getGridX() - 1, position.getGridY());
+            case WEST -> position.set(position.getGridX(), position.getGridY() + 1);
+            case EAST -> position.set(position.getGridX(), position.getGridY() - 1);
+        }
+    }
+
     public void setGridPosition(int x, int y) {
         position.set(x, y);
     }
