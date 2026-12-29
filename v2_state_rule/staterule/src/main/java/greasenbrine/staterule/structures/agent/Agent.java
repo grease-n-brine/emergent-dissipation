@@ -52,48 +52,12 @@ public class Agent implements Entity {
         setDirection(direction.turnRight());
     }
 
+    public void turnOpposite() {
+        setDirection(direction.opposite());
+    }
+
     public void setGridPosition(int x, int y) {
         position.set(x, y);
-    }
-
-    public GridPosition2D getForwardPosition() {
-        return getPositionAt(direction);
-    }
-
-    public GridPosition2D getBackwardPosition() {
-        return getPositionAt(direction.opposite());
-    }
-
-    public GridPosition2D getLeftPosition() {
-        return getPositionAt(direction.turnLeft());
-    }
-
-    public GridPosition2D getRightPosition() {
-        return getPositionAt(direction.turnRight());
-    }
-
-    private GridPosition2D getPositionAt(MovementDirection2D targetDirection) {
-        int x = position.getGridX() + targetDirection.deltaX();
-        int y = position.getGridY() + targetDirection.deltaY();
-        return new GridPosition2D(x, y);
-    }
-
-    public void addRule(Rule rule) {
-        rules.add(Objects.requireNonNull(rule, "rule"));
-    }
-
-    public void addRules(Rule... rules) {
-        for (Rule rule : rules) {
-            addRule(rule);
-        }
-    }
-
-    public boolean removeRule(Rule rule) {
-        return rules.remove(rule);
-    }
-
-    public void clearRules() {
-        rules.clear();
     }
 
     public List<Rule> getRules() {
