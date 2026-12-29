@@ -12,8 +12,10 @@ public final class RuleLibrary {
 
     public static List<Rule> langton() {
         return table(
-                CellState.ACTIVATED, MovementAction2D.TURN_RIGHT_AND_FORWARD,
-                CellState.DISABLED, MovementAction2D.TURN_LEFT_AND_FORWARD);
+                CellState.ACTIVATED,
+                MovementAction2D.TURN_RIGHT_AND_FORWARD,
+                CellState.DISABLED,
+                MovementAction2D.TURN_LEFT_AND_FORWARD);
     }
 
     public static List<Rule> table(
@@ -21,9 +23,16 @@ public final class RuleLibrary {
             MovementAction2D actionOnDisabled,
             CellState writeOnActivated,
             MovementAction2D actionOnActivated) {
-        return List.of(
-                respond(CellState.DISABLED, writeOnDisabled, actionOnDisabled),
-                respond(CellState.ACTIVATED, writeOnActivated, actionOnActivated));
+        Rule responseOnDisabled = createResponse(
+                CellState.DISABLED,
+                writeOnDisabled,
+                actionOnDisabled);
+        Rule responseOnActivated = createResponse(
+                CellState.ACTIVATED,
+                writeOnActivated,
+                actionOnActivated);
+
+        return List.of(responseOnDisabled, responseOnActivated);
     }
 
     private static Rule respond(CellState when, CellState write, MovementAction2D action) {
