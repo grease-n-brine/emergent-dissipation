@@ -1,6 +1,5 @@
 package greasenbrine.staterule.structures.agent;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -11,7 +10,7 @@ import greasenbrine.staterule.structures.position.GridPosition2D;
 
 public class Agent implements Entity {
     private final long id;
-    private final GridPosition2D position;
+    private GridPosition2D position;
     private MovementDirection2D direction;
     private final List<Rule> rules;
 
@@ -24,11 +23,7 @@ public class Agent implements Entity {
         this.id = id;
         this.position = new GridPosition2D(x, y);
         this.direction = Objects.requireNonNull(direction, "direction");
-        this.rules = new ArrayList<>();
-
-        for (Rule rule : rules) {
-            this.rules.add(Objects.requireNonNull(rule, "rule"));
-        }
+        this.rules = List.of(rules);
     }
 
     @Override
@@ -102,6 +97,10 @@ public class Agent implements Entity {
     }
 
     public List<Rule> getRules() {
-        return List.copyOf(rules);
+        return rules;
+    }
+
+    public void setPosition(GridPosition2D position) {
+        this.position = position;
     }
 }
