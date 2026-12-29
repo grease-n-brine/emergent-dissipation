@@ -31,7 +31,6 @@ public final class RuleLibrary {
                 CellState.ACTIVATED,
                 writeOnActivated,
                 actionOnActivated);
-
         return List.of(responseOnDisabled, responseOnActivated);
     }
 
