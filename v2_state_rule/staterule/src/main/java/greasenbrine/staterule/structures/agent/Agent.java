@@ -1,7 +1,5 @@
 package greasenbrine.staterule.structures.agent;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Objects;
 
 import greasenbrine.shared.structures.Entity;
@@ -11,24 +9,20 @@ import greasenbrine.staterule.structures.position.GridPosition2D;
 
 public class Agent implements Entity {
     private final long id;
-    private final GridPosition2D position;
+    private GridPosition2D position;
     private MovementDirection2D direction;
-    private final List<Rule> rules;
+    private final Rule rule;
 
     public Agent(
             long id,
             int x,
             int y,
             MovementDirection2D direction,
-            Rule... rules) {
+            Rule rule) {
         this.id = id;
         this.position = new GridPosition2D(x, y);
         this.direction = Objects.requireNonNull(direction, "direction");
-        this.rules = new ArrayList<>();
-
-        for (Rule rule : rules) {
-            this.rules.add(Objects.requireNonNull(rule, "rule"));
-        }
+        this.rule = Objects.requireNonNull(rule, "rule");
     }
 
     @Override
@@ -57,51 +51,55 @@ public class Agent implements Entity {
         setDirection(direction.turnRight());
     }
 
+    public void turnOpposite() {
+        setDirection(direction.opposite());
+    }
+
+    public void moveForward() {
+        switch (this.direction) {
+            case NORTH -> position.set(position.getGridX(), position.getGridY() + 1);
+            case SOUTH -> position.set(position.getGridX(), position.getGridY() - 1);
+            case WEST -> position.set(position.getGridX() - 1, position.getGridY());
+            case EAST -> position.set(position.getGridX() + 1, position.getGridY());
+        }
+    }
+
+    public void moveBackward() {
+        switch (this.direction) {
+            case NORTH -> position.set(position.getGridX(), position.getGridY() - 1);
+            case SOUTH -> position.set(position.getGridX(), position.getGridY() + 1);
+            case WEST -> position.set(position.getGridX() + 1, position.getGridY());
+            case EAST -> position.set(position.getGridX() - 1, position.getGridY());
+        }
+    }
+
+    public void moveLeft() {
+        switch (this.direction) {
+            case NORTH -> position.set(position.getGridX() - 1, position.getGridY());
+            case SOUTH -> position.set(position.getGridX() + 1, position.getGridY());
+            case WEST -> position.set(position.getGridX(), position.getGridY() - 1);
+            case EAST -> position.set(position.getGridX(), position.getGridY() + 1);
+        }
+    }
+
+    public void moveRight() {
+        switch (this.direction) {
+            case NORTH -> position.set(position.getGridX() + 1, position.getGridY());
+            case SOUTH -> position.set(position.getGridX() - 1, position.getGridY());
+            case WEST -> position.set(position.getGridX(), position.getGridY() + 1);
+            case EAST -> position.set(position.getGridX(), position.getGridY() - 1);
+        }
+    }
+
     public void setGridPosition(int x, int y) {
         position.set(x, y);
     }
 
-    public GridPosition2D getForwardPosition() {
-        return getPositionAt(direction);
+    public Rule getRule() {
+        return rule;
     }
 
-    public GridPosition2D getBackwardPosition() {
-        return getPositionAt(direction.opposite());
-    }
-
-    public GridPosition2D getLeftPosition() {
-        return getPositionAt(direction.turnLeft());
-    }
-
-    public GridPosition2D getRightPosition() {
-        return getPositionAt(direction.turnRight());
-    }
-
-    private GridPosition2D getPositionAt(MovementDirection2D targetDirection) {
-        int x = position.getGridX() + targetDirection.deltaX();
-        int y = position.getGridY() + targetDirection.deltaY();
-        return new GridPosition2D(x, y);
-    }
-
-    public void addRule(Rule rule) {
-        rules.add(Objects.requireNonNull(rule, "rule"));
-    }
-
-    public void addRules(Rule... rules) {
-        for (Rule rule : rules) {
-            addRule(rule);
-        }
-    }
-
-    public boolean removeRule(Rule rule) {
-        return rules.remove(rule);
-    }
-
-    public void clearRules() {
-        rules.clear();
-    }
-
-    public List<Rule> getRules() {
-        return List.copyOf(rules);
+    public void setPosition(GridPosition2D position) {
+        this.position = position;
     }
 }
