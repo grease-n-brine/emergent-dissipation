@@ -1,37 +1,63 @@
 package greasenbrine.affinitybias.config;
 
-import java.util.Map;
+import java.util.List;
+import java.util.Objects;
 
-public record AffinityParameters(double biasScale, double innerSame, double innerAdjacent,
-                                 double innerTwoSteps, double innerOpposite, double outerSame,
-                                 double outerAdjacent, double outerTwoSteps, double outerOpposite,
-                                 int typeCount, double variation, long interactionSeed,
-                                 Map<String, Double> overrides) {
-    public static final int MAX_TYPES = 20;
-
+public record AffinityParameters(double biasScale, List<InteractionFamily> families) {
     public AffinityParameters {
-        for (double value : new double[]{biasScale, innerSame, innerAdjacent, innerTwoSteps,
-                innerOpposite, outerSame, outerAdjacent, outerTwoSteps, outerOpposite}) {
-            if (!Double.isFinite(value)) {
-                throw new IllegalArgumentException("Affinity parameters must be finite");
+        if (!Double.isFinite(biasScale)) {
+            throw new IllegalArgumentException("bias_scale must be finite.");
+        }
+        families = List.copyOf(Objects.requireNonNull(families, "families"));
+        if (families.isEmpty()) {
+            throw new IllegalArgumentException("At least one interaction family is required.");
+        }
+
+        int familyCount = families.size();
+        for (int family = 0; family < familyCount; family++) {
+            InteractionFamily current = families.get(family);
+            if (current.inner().size() != familyCount) {
+                throw new IllegalArgumentException(
+                        "Family " + family + " inner vector must contain " + familyCount + " values.");
+            }
+            if (current.outer().size() != familyCount) {
+                throw new IllegalArgumentException(
+                        "Family " + family + " outer vector must contain " + familyCount + " values.");
             }
         }
-        if (typeCount < 1 || typeCount > MAX_TYPES) {
-            throw new IllegalArgumentException("type_count must be between 1 and " + MAX_TYPES);
-        }
-        if (!(variation >= 0 && variation <= 1)) {
-            throw new IllegalArgumentException("interaction_variation must be in [0, 1]");
-        }
-        for (double value : overrides.values()) {
-            if (!Double.isFinite(value)) {
-                throw new IllegalArgumentException("Vector overrides must be finite");
+
+        for (int first = 0; first < familyCount; first++) {
+            for (int second = first + 1; second < familyCount; second++) {
+                requireReciprocal(families, first, second, true);
+                requireReciprocal(families, first, second, false);
             }
         }
-        overrides = Map.copyOf(overrides);
     }
 
-    public static AffinityParameters defaults() {
-        return new AffinityParameters(0.45, 0.90, 0.35, -0.65, -0.80,
-                -0.50, 0.20, -0.35, 0.75, 6, 0, 5, Map.of());
+    public int familyCount() {
+        return families.size();
+    }
+
+    public double innerCoefficient(int sourceFamily, int targetFamily) {
+        return families.get(sourceFamily).inner().get(targetFamily);
+    }
+
+    public double outerCoefficient(int sourceFamily, int targetFamily) {
+        return families.get(sourceFamily).outer().get(targetFamily);
+    }
+
+    private static void requireReciprocal(
+            List<InteractionFamily> families,
+            int first,
+            int second,
+            boolean innerBand) {
+        List<Double> firstVector = innerBand ? families.get(first).inner() : families.get(first).outer();
+        List<Double> secondVector = innerBand ? families.get(second).inner() : families.get(second).outer();
+        if (Double.compare(firstVector.get(second), secondVector.get(first)) != 0) {
+            String band = innerBand ? "inner" : "outer";
+            throw new IllegalArgumentException(
+                    "Reciprocal " + band + " coefficients for families " + first + " and " + second
+                            + " must match.");
+        }
     }
 }

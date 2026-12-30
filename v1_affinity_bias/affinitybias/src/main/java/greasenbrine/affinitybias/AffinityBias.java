@@ -14,7 +14,6 @@ import greasenbrine.affinitybias.ui.simulation.SimulationFrame;
  * @author nepsauce
  */
 public class AffinityBias {
-
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             new SimulationFrame(ExperimentConfig.load()).start();
