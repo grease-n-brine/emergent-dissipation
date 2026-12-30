@@ -24,7 +24,7 @@ public class WorldPanel extends JPanel {
 
     public WorldPanel(DiscreteWorld2D world, int cellSize) {
         this.world = Objects.requireNonNull(world, "world");
-        
+
         if (cellSize <= 0) {
             throw new IllegalArgumentException("Cell size must be positive.");
         }
@@ -55,24 +55,26 @@ public class WorldPanel extends JPanel {
 
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         for (Agent agent : world.getAgents()) {
-            g.setColor(colorOf(kinds.get(agent.getId())));
-            int x = agent.getPosition().getGridX() * cellSize;
-            int y = agent.getPosition().getGridY() * cellSize;
-            g.fillOval(x, y, cellSize, cellSize);
+            drawAgent(g, agent);
         }
 
         g.dispose();
     }
 
-    private static Color colorOf(AgentKind kind) {
-        if (kind == null) {
-            return Color.BLACK;
-        }
-        return switch (kind) {
-            case LANGTON, TURMITE -> new Color(35, 55, 75);
-            case MIRRORED_LANGTON -> new Color(150, 60, 140);
-            case BUILDER -> new Color(30, 110, 200);
-            case ERASER -> new Color(200, 60, 40);
-        };
+    private void drawAgent(Graphics2D graphics, Agent agent) {
+        GridPosition2D position = agent.getPosition();
+        int centerX = position.getGridX() * cellSize + cellSize / 2;
+        int centerY = position.getGridY() * cellSize + cellSize / 2;
+        int diameter = Math.max(2, cellSize - 1);
+        int radius = Math.max(1, cellSize / 3);
+
+        graphics.setColor(AGENT_COLOR);
+        graphics.fillOval(centerX - diameter / 2, centerY - diameter / 2, diameter, diameter);
+        graphics.setColor(DIRECTION_COLOR);
+        graphics.drawLine(
+                centerX,
+                centerY,
+                centerX + agent.getDirection().deltaX() * radius,
+                centerY + agent.getDirection().deltaY() * radius);
     }
 }
