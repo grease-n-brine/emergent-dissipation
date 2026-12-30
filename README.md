@@ -40,7 +40,7 @@ V3 provides reference implementations of understood baseline cellular automata s
 
 <figure>
   <img src="v3_cellular_automata/assets/demo.gif" alt="Demo of Rule 110 evolution">
-  <figcaption>Figure: Rule 110 evolution over generations</figcaption>
+  <figcaption>Figure: Rule 110 evolution over generations, shown as a spacetime diagram. The horizontal axis is cell position x, the vertical axis is generation t.</figcaption>
 </figure>
 
 ## V4: Resource-Constrained Cellular Automata
