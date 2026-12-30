@@ -41,5 +41,5 @@ buildNumber.properties
 
 # Local research workspace
 brainstorm/
+misc/
 .github/copilot-instructions.md
-v1_affinity_bias/assets/*.txt
