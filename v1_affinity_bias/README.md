@@ -43,10 +43,11 @@ The impulse is zero at $r=c$, $r=m$, and $r=R$. Within each affinity band, its m
 
 Let $\mathbf{I}_i$ be the sum of all pair impulses on node $i$. Before wall handling, the update is
 
-$$
-\mathbf{v}_i^*=\lambda\mathbf{v}_i+\mathbf{I}_i+J(\cos\theta_i,\sin\theta_i),\qquad
-\mathbf{x}_i^*=\mathbf{x}_i+\mathbf{v}_i^*,\qquad \theta_i\sim U[0,2\pi).
-$$
+$$\mathbf{v}_i^*=\lambda\mathbf{v}_i+\mathbf{I}_i+ (\cos\theta_i,\sin\theta_i) $$
+
+$$\mathbf{x}_i^*=\mathbf{x}_i+\mathbf{v}_i^*$$
+
+$$\theta_i\sim U[0,2\pi)$$
 
 The final term is a random velocity change with fixed magnitude $J$. Its direction is sampled for each node on each tick. A coordinate that crosses a wall is clamped to that wall, and its velocity component is set to zero. The tangential component continues unless it also crosses a wall. Thus a node can slide along an edge and leave it when an impulse points inward.
 

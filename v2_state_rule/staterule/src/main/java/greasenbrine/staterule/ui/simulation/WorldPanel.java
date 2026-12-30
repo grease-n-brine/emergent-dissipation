@@ -17,8 +17,7 @@ import greasenbrine.staterule.structures.position.GridPosition2D;
 public class WorldPanel extends JPanel {
     private static final Color DISABLED_COLOR = new Color(250, 250, 247);
     private static final Color ACTIVATED_COLOR = new Color(80, 170, 95);
-    private static final Color AGENT_COLOR = new Color(35, 55, 75);
-    private static final Color DIRECTION_COLOR = new Color(245, 245, 235);
+    private static final Color AGENT_COLOR = Color.BLACK;
     private final DiscreteWorld2D world;
     private final int cellSize;
 
@@ -53,7 +52,7 @@ public class WorldPanel extends JPanel {
             }
         }
 
-        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
         for (Agent agent : world.getAgents()) {
             drawAgent(g, agent);
         }
@@ -65,16 +64,31 @@ public class WorldPanel extends JPanel {
         GridPosition2D position = agent.getPosition();
         int centerX = position.getGridX() * cellSize + cellSize / 2;
         int centerY = position.getGridY() * cellSize + cellSize / 2;
-        int diameter = Math.max(2, cellSize - 1);
-        int radius = Math.max(1, cellSize / 3);
+
+        int directionX = agent.getDirection().deltaX();
+        int directionY = agent.getDirection().deltaY();
+        int size = cellSize;
+
+        int tipX = centerX + directionX * size / 2;
+        int tipY = centerY + directionY * size / 2;
+
+        int perpendicularX = -directionY;
+        int perpendicularY = directionX;
+        int rearX = centerX - directionX * size / 2;
+        int rearY = centerY - directionY * size / 2;
+
+        int[] xPoints = {
+                tipX,
+                rearX + perpendicularX * size / 2,
+                rearX - perpendicularX * size / 2
+        };
+        int[] yPoints = {
+                tipY,
+                rearY + perpendicularY * size / 2,
+                rearY - perpendicularY * size / 2
+        };
 
         graphics.setColor(AGENT_COLOR);
-        graphics.fillOval(centerX - diameter / 2, centerY - diameter / 2, diameter, diameter);
-        graphics.setColor(DIRECTION_COLOR);
-        graphics.drawLine(
-                centerX,
-                centerY,
-                centerX + agent.getDirection().deltaX() * radius,
-                centerY + agent.getDirection().deltaY() * radius);
+        graphics.fillPolygon(xPoints, yPoints, 3);
     }
 }

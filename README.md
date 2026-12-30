@@ -22,16 +22,26 @@ V1 studies continuous stateful nodes in a two-dimensional field. Each node carri
 
 <figure>
   <img src="v1_affinity_bias/assets/demo.gif" alt="Demo of baseline Conway engine">
-  <figcaption>Figure 1: Emergent mesoscale structures such as cores, filaments, clusters, etc. from V1 baseline dynamics</figcaption>
+  <figcaption>Figure: Emergent mesoscale structures such as cores, filaments, clusters, etc. from V1 baseline dynamics</figcaption>
 </figure>
 
 ## V2: Deterministic Entities Following Local Rules
 
 V2 studies deterministic agents on a two-state and three-state lattice. Agents read the state of their occupied cell and apply the first matching rule in an ordered rule list. The default Langton's ant rule produces a highway on an unbounded lattice, while two ants seeded on the lattice interact and produce complex emergent patterns.
 
+<figure>
+  <video src="v2_state_rule/assets/demo.mp4" alt="Demo of deterministic agents" autoplay loop muted></video>
+  <figcaption>Figure: Langton's ant producing a highway on the wraparound lattice</figcaption>
+</figure>
+
 ## V3: Classical Cellular Automata
 
-V3 provides reference implementations of understood baseline cellular automata such as Conway's Game of Life and Brian's Brain. This version is intended to serve as a benchmark for local-rule dynamics and information loss in discrete systems.
+V3 provides reference implementations of understood baseline cellular automata such as Conway's Game of Life and Brian's Brain. This version is intended to serve as a benchmark for local-rule dynamics and information loss in discrete and continuous systems.
+
+<figure>
+  <video src="v3_cellular_automata/assets/demo.mp4" alt="Demo of deterministic agents" autoplay loop muted></video>
+  <figcaption>Figure: Rule 110 evolution over generations</figcaption>
+</figure>
 
 ## V4: Resource-Constrained Cellular Automata
 
@@ -39,7 +49,7 @@ V4 studies resource constraints across a discrete-to-continuous range of cellula
 
 <figure>
   <img src="v4_resource_conway/assets/demo.gif" alt="Demo of baseline Conway engine">
-  <figcaption>Figure 1: Randomized Conway Engine baseline run</figcaption>
+  <figcaption>Figure: Randomized Conway Engine baseline run</figcaption>
 </figure>
 
 ## V5: Phronomata

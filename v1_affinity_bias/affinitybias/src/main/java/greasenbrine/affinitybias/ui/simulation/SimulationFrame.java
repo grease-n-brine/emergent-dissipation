@@ -23,8 +23,12 @@ public final class SimulationFrame extends JFrame {
         view = new NodeFieldPanel(simulation, config.width(), config.height());
         timer = new Timer(config.tickMillis(), event -> advance());
         timer.setCoalesce(true);
-        parameters = new AffinityParameterPanel(config, this::applyConfig, this::toggleSimulation,
-                this::advance, this::resetSimulation);
+        parameters = new AffinityParameterPanel(
+                config,
+                newConfig -> applyConfig(newConfig),
+                this::toggleSimulation,
+                this::advance,
+                this::resetSimulation);
 
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new BorderLayout());
