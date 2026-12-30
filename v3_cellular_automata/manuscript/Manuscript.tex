@@ -3,144 +3,28 @@
 \usepackage{amsmath,amssymb}
 \usepackage{hyperref}
 
-\title{Local Rules, Information Loss, and Persistent Structure in Classical Cellular Automata}
-\author{Zawad Atif\\
-Faculty of Computer Science\\
-Dalhousie University\\
-Halifax, Nova Scotia, Canada}
-\date{}
+\title{Local Rules and Persistent Structure in Classical Cellular Automata}
+
+\author{
+\IEEEauthorblockN{Zawad Atif}
+\IEEEauthorblockA{
+\textit{Faculty of Computer Science} \\
+\textit{Dalhousie University}\\
+Halifax, NS, Canada
+}
+}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-This expository note reviews classical cellular automata as reference systems
-for V3's broader interest in how local rules, information loss, and external
-input relate to persistent structure. It summarizes the general cellular
-automaton framework and discusses Conway's Game of Life, elementary
-cellular automata, and Brian's Brain as established examples with different
-state spaces and neighborhoods. The current software implements these
-reference rules and finite-boundary visualizations. It does not yet implement
-the proposed input or resource-loss mechanisms, and this note presents no new
-rule or empirical result.
+Cellular automata provide simple systems for examining how local state
+transitions produce spatial and temporal patterns, i.e., gliders. This study considers
+classical automata, including Conway's Game of Life, elementary rules, and
+Brian's Brain, as reference systems for investigating persistent structure.
+It explores how differences in local rules and state transitions relate to
+the evolution and persistence of structures.
 \end{abstract}
-
-\section{Purpose and scope}
-
-Cellular automata offer a way to study repeated local transitions without
-specifying a central controller. Their value for this project lies in their
-known rules and accumulated literature, which provide reference points for
-future questions about pattern persistence and information loss. Gardner's
-account introduced Conway's Game of Life to a broad audience
-\cite{gardner1970}; Wolfram surveyed elementary automata and their
-large-scale behavior \cite{wolfram1983}; and Langton placed cellular
-automata in a wider context of artificial life \cite{langton1986}.
-
-V3 is concerned with a domain rather than one named automaton: how local
-state-transition rules, boundaries, input, and information loss shape
-organized or persistent configurations. The current software supplies three
-classical baselines. This note is a literature-oriented learning exercise
-that makes the common framework and the limits of the present implementations
-explicit. It does not claim that the listed automata exhaust the research
-question.
-
-\section{A cellular automaton as a local transition system}
-
-Let $\Lambda$ be a finite lattice, $\mathcal{S}$ a finite state set, and
-$\mathcal{N}(x)$ the neighborhood of site $x$. A configuration at time $t$ is
-$C_t:\Lambda\to\mathcal{S}$. A synchronous cellular automaton has a local
-transition function $f$ such that
-\[
-  C_{t+1}(x)=f\!\left(C_t|_{\mathcal{N}(x)}\right).
-\]
-The restriction $C_t|_{\mathcal{N}(x)}$ denotes the states in the neighborhood
-used to update $x$. All sites read the same configuration $C_t$; the resulting
-values collectively form $C_{t+1}$. Implementations therefore use a current
-buffer and a next buffer, then exchange their roles after a generation.
-
-On a finite lattice, the boundary convention extends the local rule to cells
-near an edge. A periodic boundary identifies opposite edges. A fixed boundary
-assigns a specified outside state, such as dead or ready. Since boundaries
-change the transition map on edge sites, finite-grid behavior is part of the
-model definition rather than a display detail.
-
-For a finite configuration space, the global update map $F:C_t\mapsto C_{t+1}$
-is information-preserving when it is injective. If two distinct configurations
-map to the same next configuration, $F$ is non-injective and the previous
-configuration cannot be recovered from that next state alone. This is a
-structural property of the map. The present V3 applications do not compute
-information measures or compare transition classes quantitatively; the
-distinction provides language for the broader research direction.
-
-\section{Reference automata}
-
-\subsection{Life-like rules}
-
-In Conway's Game of Life, each site is alive or dead and counts its eight
-Moore neighbors. Let $X_t(x)\in\{0,1\}$ be the cell state and $n_t(x)$ the
-number of live neighbors. More generally, a life-like rule is described by
-birth counts $B$ and survival counts $S$:
-\[
-  X_{t+1}(x)=
-  \begin{cases}
-    1 & X_t(x)=0\text{ and }n_t(x)\in B,\\
-    1 & X_t(x)=1\text{ and }n_t(x)\in S,\\
-    0 & \text{otherwise.}
-  \end{cases}
-\]
-Conway's rule is B3/S23. Still lifes, oscillators, and translating patterns
-such as gliders are familiar examples of configurations with different forms
-of persistence. The V3 implementation accepts arbitrary B/S counts from 0 to
-8 and includes several standard initial patterns.
-
-\subsection{Elementary cellular automata}
-
-An elementary cellular automaton has a binary one-dimensional lattice and a
-three-site neighborhood. For left, center, and right states $a,b,c$, encode
-the neighborhood by $k=4a+2b+c$. A rule number $N$ stores the output for each
-of the eight possible neighborhoods:
-\[
-  N=\sum_{k=0}^{7} f(k)2^k,\qquad a_{t+1}(x)=f(k).
-\]
-There are 256 such rules. Rule 110 is a well-studied example; Cook established
-its computational universality \cite{cook2004}. The V3 application displays
-the space-time evolution for any rule number from 0 to 255. This literature
-result motivates the example but is not a result of the present software.
-
-\subsection{Brian's Brain}
-
-Brian's Brain uses three states: ready, firing, and refractory. A ready cell
-fires when exactly two of its eight neighbors are firing. Firing cells become
-refractory, and refractory cells return to ready. The rule is commonly
-described in Generations notation as /2/3: birth on two neighbors, no survival
-counts, and three states. The forced refractory phase supplies a contrast to
-binary rules in which a live cell may persist without moving.
-
-\section{V3 implementations and open questions}
-
-The current V3 code contains separate Java visualizations for B/S life-like
-rules, elementary rules 0 through 255, and Brian's Brain. Each updates
-synchronously and supports finite boundaries. Their defaults and selected
-patterns make the implementations concrete and reproducible as demonstrations
-of known rules.
-
-The broader V3 direction includes asking how input and information loss alter
-the persistence of structures generated by local rules. No V3 module currently
-implements an energy supply, an explicit dissipation process, or a quantitative
-information-loss measure. Those are prospective mechanisms and analyses. The
-classical implementations serve as baselines against which such extensions
-could later be compared. Useful questions include which aspects of observed
-persistence depend on the local rule, which depend on boundary and initial
-conditions, and how an added input or loss mechanism changes those outcomes.
-
-\section{Reading frame}
-
-The three reference automata should be read as a deliberately small entry into
-a much larger field. They illustrate binary and multi-state systems, one- and
-two-dimensional neighborhoods, synchronous transitions, and known moving or
-recurring patterns. Their purpose in V3 is to ground later questions in
-explicit, established local dynamics. No new automaton, universality claim, or
-empirical result is advanced here.
 
 \begin{thebibliography}{9}
 \bibitem{gardner1970}
