@@ -1,6 +1,5 @@
 package greasenbrine.staterule.structures.agent;
 
-import java.util.List;
 import java.util.Objects;
 
 import greasenbrine.shared.structures.Entity;
@@ -12,18 +11,18 @@ public class Agent implements Entity {
     private final long id;
     private GridPosition2D position;
     private MovementDirection2D direction;
-    private final List<Rule> rules;
+    private final Rule rule;
 
     public Agent(
             long id,
             int x,
             int y,
             MovementDirection2D direction,
-            Rule... rules) {
+            Rule rule) {
         this.id = id;
         this.position = new GridPosition2D(x, y);
         this.direction = Objects.requireNonNull(direction, "direction");
-        this.rules = List.of(rules);
+        this.rule = Objects.requireNonNull(rule, "rule");
     }
 
     @Override
@@ -96,8 +95,8 @@ public class Agent implements Entity {
         position.set(x, y);
     }
 
-    public List<Rule> getRules() {
-        return rules;
+    public Rule getRule() {
+        return rule;
     }
 
     public void setPosition(GridPosition2D position) {
