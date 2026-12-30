@@ -1,39 +1,36 @@
 package greasenbrine.staterule.ui.simulation;
 
 import java.awt.BorderLayout;
-import java.awt.Dimension;
 import java.awt.FlowLayout;
-import java.util.Map;
+import java.util.SplittableRandom;
 
 import javax.swing.JButton;
-import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.Timer;
 
 import greasenbrine.staterule.config.ExperimentConfig;
-import greasenbrine.staterule.simulation.scenario.Scenario;
+import greasenbrine.staterule.motion.MovementDirection2D;
+import greasenbrine.staterule.rule.LangtonsAnt;
 import greasenbrine.staterule.simulation.world.DiscreteWorld2D;
-import greasenbrine.staterule.structures.agent.AgentKind;
+import greasenbrine.staterule.structures.agent.Agent;
 
 public class SimulationFrame {
 
     private final ExperimentConfig config;
-    private final Scenario scenario;
     private final JFrame frame;
     private final JLabel status;
     private final Timer timer;
     private DiscreteWorld2D world;
-    private JComponent view;
+    private WorldPanel view;
     private long tick;
 
     public SimulationFrame() {
         config = new ExperimentConfig();
-        scenario = Scenario.named(config.getScenario());
         status = new JLabel();
 
-        frame = new JFrame(config.getName() + ": " + config.getScenario());
+        frame = new JFrame(config.getName());
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setLayout(new BorderLayout());
 
@@ -74,22 +71,44 @@ public class SimulationFrame {
     }
 
     private void build() {
-        world = new DiscreteWorld2D(config.getWidth(), config.getHeight(), config.getBoundaryPolicy());
-        Map<Long, AgentKind> kinds = scenario.populate(world, config);
+        world = new DiscreteWorld2D(config.getWidth(), config.getHeight());
+        populateAgents();
         tick = 0;
 
         if (view != null) {
             frame.remove(view);
         }
-        if (config.isFollowView()) {
-            view = new GridPanel(world, world.getAgents().get(0));
-            view.setPreferredSize(new Dimension(630, 630));
-        } else {
-            view = new WorldPanel(world, kinds, config.getCellSize());
-        }
+        view = new WorldPanel(world, config.getCellSize());
         frame.add(view, BorderLayout.CENTER);
         frame.revalidate();
         refresh();
+    }
+
+    private void populateAgents() {
+        int count = config.getAgentCount();
+        MovementDirection2D[] directions = MovementDirection2D.values();
+        SplittableRandom random = new SplittableRandom(config.getRandomSeed());
+        LangtonsAnt langtonsAnt = new LangtonsAnt();
+
+        for (int index = 0; index < count; index++) {
+            int x;
+            int y;
+            MovementDirection2D direction;
+
+            if (count == 1) {
+                x = world.getWidth() / 2;
+                y = world.getHeight() / 2;
+                direction = MovementDirection2D.NORTH;
+            } else {
+                x = random.nextInt(world.getWidth());
+                y = random.nextInt(world.getHeight());
+                direction = directions[random.nextInt(directions.length)];
+            }
+
+            long agentId = index + 1L;
+            Agent agent = new Agent(agentId, x, y, direction, langtonsAnt);
+            world.addAgent(agent);
+        }
     }
 
     private void advance(int steps) {
