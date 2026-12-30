@@ -36,7 +36,12 @@ V2 studies deterministic agents on a two-state and three-state lattice. Agents r
 
 ## V3: Classical Cellular Automata
 
-V3 provides reference implementations of understood baseline cellular automata such as Conway's Game of Life and Brian's Brain. This version is intended to serve as a benchmark for local-rule dynamics and information loss in discrete systems.
+V3 provides reference implementations of understood baseline cellular automata such as Conway's Game of Life and Brian's Brain. This version is intended to serve as a benchmark for local-rule dynamics and information loss in discrete and continuous systems.
+
+<figure>
+  <video src="v3_cellular_automata/assets/demo.mp4" alt="Demo of deterministic agents" autoplay loop muted></video>
+  <figcaption>Figure: Rule 110 evolution over generations</figcaption>
+</figure>
 
 ## V4: Resource-Constrained Cellular Automata
 
