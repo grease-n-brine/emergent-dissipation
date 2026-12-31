@@ -13,7 +13,6 @@ Note: Repository scope is limited to a maximum of 10 versions to not muddy focus
 - **V4:** Resource-constrained cellular automata across discrete Conway and continuous Lenia regimes. ``Under Development``
 - **V5:** Phronomata explores continuous function approximation through cellular automata. ``Planning``
 - **V6:** Non-equilibrium particle-based self-organizing systems research. ``Under Development``
-- **V7:** Discrete cellular-automata research. ``Planning``
 - **V8:** Wave collapse for generation from locally compatible tiles. ``Planning``
 
 ## V1: Local Affinity Bias Driven Emergent Organization
@@ -59,10 +58,6 @@ V5 explores whether local cellular-automaton dynamics can serve as a framework f
 ## V6: Nonequilibrium Particle-Based Systems
 
 V6 is an early chemistry-inspired particle model with substrate-funded bonds, polarity dependent particle-cluster and proximity based interactions, and bond dissipation and degradation.
-
-## V7: Discrete Cellular Automata
-
-V7 focuses on a novel class of discrete cellular automata, starting from known results in Conway's Game of Life as a baseline. The research explores how unexplored combinations of local rules and resource constraints influence the emergence and sustainability of organized structures.
 
 ## V8: Wave Collapse
 
