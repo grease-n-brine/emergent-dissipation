@@ -63,6 +63,6 @@ The final term is a random velocity change with fixed magnitude $J$. Its directi
 | `velocity_retention` | $\lambda$, fraction of previous velocity retained |
 | `jitter` | $J$, magnitude of random velocity change per tick |
 
-Each vector must have `family_count` entries. To add a family, increase `family_count`, add its color and vectors, and extend every existing vector by one entry. Family vectors and colors are set in the INI; the sidebar's Vectors control edits the inner and outer values.
+Each vector must have `family_count` entries. To add a family, increase `family_count`, add its color and vectors, and extend every existing vector by one entry. Family vectors and colors are configured in the INI.
 
 The remaining settings and the pairwise affinity-bias coefficient `bias_scale` are configurable in the sidebar and INI file.
