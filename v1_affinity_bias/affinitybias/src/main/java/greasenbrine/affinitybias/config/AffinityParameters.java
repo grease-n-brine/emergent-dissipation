@@ -3,33 +3,36 @@ package greasenbrine.affinitybias.config;
 import java.util.List;
 import java.util.Objects;
 
+
 public record AffinityParameters(double biasScale, List<InteractionFamily> families) {
     public AffinityParameters {
-        if (!Double.isFinite(biasScale)) {
-            throw new IllegalArgumentException("bias_scale must be finite.");
-        }
         families = List.copyOf(Objects.requireNonNull(families, "families"));
+        
         if (families.isEmpty()) {
             throw new IllegalArgumentException("At least one interaction family is required.");
         }
-
         int familyCount = families.size();
-        for (int family = 0; family < familyCount; family++) {
-            InteractionFamily current = families.get(family);
-            if (current.inner().size() != familyCount) {
-                throw new IllegalArgumentException(
-                        "Family " + family + " inner vector must contain " + familyCount + " values.");
-            }
-            if (current.outer().size() != familyCount) {
-                throw new IllegalArgumentException(
-                        "Family " + family + " outer vector must contain " + familyCount + " values.");
-            }
+        for (int familyIndex = 0; familyIndex < familyCount; familyIndex++) {
+            InteractionFamily current = families.get(familyIndex);
+                if (current.inner().size() != familyCount || current.outer().size() != familyCount) {
+                throw new IllegalArgumentException("Every family vector must have one value per family.");
+                }
         }
 
         for (int first = 0; first < familyCount; first++) {
             for (int second = first + 1; second < familyCount; second++) {
-                requireReciprocal(families, first, second, true);
-                requireReciprocal(families, first, second, false);
+                double firstInnerValue = families.get(first).inner().get(second);
+                double secondInnerValue = families.get(second).inner().get(first);
+
+                if (Double.compare(firstInnerValue, secondInnerValue) != 0) {
+                    throw new IllegalArgumentException("Inner family coefficients must be reciprocal.");
+                }
+                double firstOuterValue = families.get(first).outer().get(second);
+                double secondOuterValue = families.get(second).outer().get(first);
+
+                if (Double.compare(firstOuterValue, secondOuterValue) != 0) {
+                    throw new IllegalArgumentException("Outer family coefficients must be reciprocal.");
+                }
             }
         }
     }
@@ -44,20 +47,5 @@ public record AffinityParameters(double biasScale, List<InteractionFamily> famil
 
     public double outerCoefficient(int sourceFamily, int targetFamily) {
         return families.get(sourceFamily).outer().get(targetFamily);
-    }
-
-    private static void requireReciprocal(
-            List<InteractionFamily> families,
-            int first,
-            int second,
-            boolean innerBand) {
-        List<Double> firstVector = innerBand ? families.get(first).inner() : families.get(first).outer();
-        List<Double> secondVector = innerBand ? families.get(second).inner() : families.get(second).outer();
-        if (Double.compare(firstVector.get(second), secondVector.get(first)) != 0) {
-            String band = innerBand ? "inner" : "outer";
-            throw new IllegalArgumentException(
-                    "Reciprocal " + band + " coefficients for families " + first + " and " + second
-                            + " must match.");
-        }
     }
 }
