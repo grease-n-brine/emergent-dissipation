@@ -97,6 +97,7 @@ public final class SimulationFrame extends JFrame {
             runStartedAtNanos = System.nanoTime();
         }
         view.setWorldSize(config.width(), config.height());
+        pack();
         setTitle(config.name());
         timer.setDelay(config.tickMillis());
         timer.setInitialDelay(config.tickMillis());
