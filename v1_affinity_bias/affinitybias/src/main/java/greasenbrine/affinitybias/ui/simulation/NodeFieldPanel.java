@@ -20,12 +20,6 @@ public class NodeFieldPanel extends JPanel {
         setOpaque(true);
     }
 
-    public void setWorldSize(int worldWidth, int worldHeight) {
-        setPreferredSize(new Dimension(worldWidth, worldHeight));
-        revalidate();
-        repaint();
-    }
-
     /** Draws each node at its world-coordinate pixel position. */
     @Override
     protected void paintComponent(Graphics graphics) {
@@ -41,7 +35,7 @@ public class NodeFieldPanel extends JPanel {
     private void drawNode(Graphics2D g, Node node) {
         int x = (int) Math.round(node.x());
         int y = (int) Math.round(node.y());
-        int radius = 2 + (int) Math.round(node.affinityBias());
+        int radius = 2 + (int) Math.round(node.affinityBias() * 0.6);
         g.setColor(new Color(simulation.getFamily(node.type()).colorRgb()));
         g.fillOval(x - radius, y - radius, radius * 2, radius * 2);
     }
