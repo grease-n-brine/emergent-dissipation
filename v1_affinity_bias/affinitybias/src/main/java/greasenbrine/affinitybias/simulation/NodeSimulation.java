@@ -1,19 +1,19 @@
 package greasenbrine.affinitybias.simulation;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.SplittableRandom;
 
 import greasenbrine.affinitybias.config.AffinityParameters;
 import greasenbrine.affinitybias.config.ExperimentConfig;
-import greasenbrine.affinitybias.rule.InteractionMatrix;
+import greasenbrine.affinitybias.config.InteractionFamily;
 import greasenbrine.affinitybias.structures.entity.Node;
 
 public final class NodeSimulation {
     private ExperimentConfig config;
     private List<Node> nodes;
     private SplittableRandom random;
-    private InteractionMatrix interactions;
     private long tickCount;
 
     public NodeSimulation(ExperimentConfig config) {
@@ -21,16 +21,16 @@ public final class NodeSimulation {
         reset();
     }
 
-    /** Rebuilds the interaction vectors and scatters a fresh population. Same seed, same start. */
+    /** Scatters a fresh population. The same seed gives the same initial state. */
     public void reset() {
         random = new SplittableRandom(config.seed());
         tickCount = 0;
         List<Node> initial = new ArrayList<>(config.nodeCount());
-        interactions = new InteractionMatrix(config.affinityParameters());
-        int typeCount = config.affinityParameters().typeCount();
+        int familyCount = config.affinityParameters().familyCount();
+        
         for (int i = 0; i < config.nodeCount(); i++) {
             initial.add(new Node(random.nextDouble(config.width()), random.nextDouble(config.height()),
-                    0, 0, random.nextDouble(), random.nextInt(typeCount)));
+                0, 0, random.nextDouble(), random.nextInt(familyCount)));
         }
         nodes = List.copyOf(initial);
     }
@@ -41,6 +41,10 @@ public final class NodeSimulation {
     }
 
     public List<Node> getNodes() { return nodes; }
+
+    public InteractionFamily getFamily(int familyIndex) {
+        return config.affinityParameters().families().get(familyIndex);
+    }
 
     public long getTickCount() { return tickCount; }
 
@@ -58,28 +62,43 @@ public final class NodeSimulation {
      * @return nodes at the next tick
      */
     List<Node> step(List<Node> current) {
-        int n = current.size();
-        double[] ax = new double[n], ay = new double[n];
-        // Cells span at least one cutoff. Limit the number of empty buckets in sparse worlds.
-        double cell = Math.max(config.interactionRadius(), Math.max(config.width(), config.height()) / Math.sqrt(Math.max(n, 1)));
-        int cols = (int) Math.ceil(config.width() / cell), rows = (int) Math.ceil(config.height() / cell);
-        int[] heads = new int[cols * rows], links = new int[n];
-        java.util.Arrays.fill(heads, -1);
-        for (int i = 0; i < n; i++) {
-            Node a = current.get(i);
-            int cx = Math.min(cols - 1, (int) (a.x() / cell));
-            int cy = Math.min(rows - 1, (int) (a.y() / cell));
-            for (int y = Math.max(0, cy - 1); y <= Math.min(rows - 1, cy + 1); y++) {
-                for (int x = Math.max(0, cx - 1); x <= Math.min(cols - 1, cx + 1); x++) {
-                    for (int j = heads[y * cols + x]; j >= 0; j = links[j]) {
-                        interact(a, current.get(j), i, j, ax, ay);
+        int nodeCount = current.size();
+        double[] totalImpulseX = new double[nodeCount];
+        double[] totalImpulseY = new double[nodeCount];
+        double bucketWidth = config.interactionRadius();
+        int columnCount = (int) Math.ceil(config.width() / bucketWidth);
+        int rowCount = (int) Math.ceil(config.height() / bucketWidth);
+        int[] bucketHeads = new int[columnCount * rowCount];
+        int[] nextNode = new int[nodeCount];
+        Arrays.fill(bucketHeads, -1);
+
+        for (int nodeIndex = 0; nodeIndex < nodeCount; nodeIndex++) {
+            Node node = current.get(nodeIndex);
+            int column = Math.min(columnCount - 1, (int) (node.x() / bucketWidth));
+            int row = Math.min(rowCount - 1, (int) (node.y() / bucketWidth));
+
+            for (int nearbyRow = Math.max(0, row - 1);
+                 nearbyRow <= Math.min(rowCount - 1, row + 1);
+                 nearbyRow++) {
+                for (int nearbyColumn = Math.max(0, column - 1);
+                     nearbyColumn <= Math.min(columnCount - 1, column + 1);
+                     nearbyColumn++) {
+                    int bucketIndex = nearbyRow * columnCount + nearbyColumn;
+
+                    for (int otherNodeIndex = bucketHeads[bucketIndex];
+                         otherNodeIndex >= 0;
+                         otherNodeIndex = nextNode[otherNodeIndex]) {
+                        Node otherNode = current.get(otherNodeIndex);
+                        interact(node, otherNode, nodeIndex, otherNodeIndex,
+                                totalImpulseX, totalImpulseY);
                     }
                 }
             }
-            links[i] = heads[cy * cols + cx];
-            heads[cy * cols + cx] = i;
+            int ownBucket = row * columnCount + column;
+            nextNode[nodeIndex] = bucketHeads[ownBucket];
+            bucketHeads[ownBucket] = nodeIndex;
         }
-        return integrate(current, ax, ay);
+        return integrate(current, totalImpulseX, totalImpulseY);
     }
 
     /**
@@ -93,30 +112,68 @@ public final class NodeSimulation {
      * @param ax summed x impulses, updated in place
      * @param ay summed y impulses, updated in place
      */
-    private void interact(Node a, Node b, int i, int j, double[] ax, double[] ay) {
-        double dx = b.x() - a.x(), dy = b.y() - a.y();
-        double squared = dx * dx + dy * dy;
-        if (squared >= config.interactionRadius() * config.interactionRadius()) return;
-        double distance = Math.sqrt(squared);
+    private void interact(
+            Node firstNode,
+            Node secondNode,
+            int firstIndex,
+            int secondIndex,
+            double[] totalImpulseX,
+            double[] totalImpulseY) {
+        double differenceX = secondNode.x() - firstNode.x();
+        double differenceY = secondNode.y() - firstNode.y();
+        double distanceSquared = differenceX * differenceX + differenceY * differenceY;
+        double interactionRadius = config.interactionRadius();
+
+        if (distanceSquared >= interactionRadius * interactionRadius) {
+            return;
+        }
+        double distance = Math.sqrt(distanceSquared);
+        double directionX;
+        double directionY;
+
+        if (distance == 0) {
+            double angle = random.nextDouble(2 * Math.PI);
+            directionX = Math.cos(angle);
+            directionY = Math.sin(angle);
+        } else {
+            directionX = differenceX / distance;
+            directionY = differenceY / distance;
+        }
         double strength;
+
         if (distance < config.coreRadius()) {
             strength = -config.coreStrength() * (1 - distance / config.coreRadius());
         } else {
-            double t = (distance - config.coreRadius()) / (config.interactionRadius() - config.coreRadius());
-            boolean inner = t < 0.5;
-            double u = inner ? 2 * t : 2 * t - 1;
+            double normalizedBandDistance = (distance - config.coreRadius())
+                    / (config.interactionRadius() - config.coreRadius());
+            boolean isInnerBand = normalizedBandDistance < 0.5;
+            double bandPosition;
+
+            if (isInnerBand) {
+                bandPosition = 2 * normalizedBandDistance;
+            } else {
+                bandPosition = 2 * normalizedBandDistance - 1;
+            }
+            double bandShape = 4 * bandPosition * (1 - bandPosition);
+
             AffinityParameters affinities = config.affinityParameters();
-            double pairAffinityBias = affinities.biasScale() * (a.affinityBias() + b.affinityBias() - 1);
-            strength = config.interactionStrength()
-                    * (pairAffinityBias + interactions.coefficient(a.type(), b.type(), inner))
-                    * (4 * u * (1 - u));
+            double pairAffinityBias = affinities.biasScale()
+                    * (firstNode.affinityBias() + secondNode.affinityBias() - 1);
+            double coefficient;
+
+            if (isInnerBand) {
+                coefficient = affinities.innerCoefficient(firstNode.type(), secondNode.type());
+            } else {
+                coefficient = affinities.outerCoefficient(firstNode.type(), secondNode.type());
+            }
+            strength = config.interactionStrength() * (pairAffinityBias + coefficient) * bandShape;
         }
-        // An exact overlap has no radial direction; use a seeded unit vector.
-        double angle = distance == 0 ? random.nextDouble(2 * Math.PI) : 0;
-        double fx = strength * (distance == 0 ? Math.cos(angle) : dx / distance);
-        double fy = strength * (distance == 0 ? Math.sin(angle) : dy / distance);
-        ax[i] += fx; ay[i] += fy;
-        ax[j] -= fx; ay[j] -= fy;
+        double forceX = strength * directionX;
+        double forceY = strength * directionY;
+        totalImpulseX[firstIndex] += forceX;
+        totalImpulseY[firstIndex] += forceY;
+        totalImpulseX[secondIndex] -= forceX;
+        totalImpulseY[secondIndex] -= forceY;
     }
 
     /**
@@ -127,19 +184,46 @@ public final class NodeSimulation {
      * @param ay summed y impulse per node
      * @return the moved nodes
      */
-    private List<Node> integrate(List<Node> current, double[] ax, double[] ay) {
-        int n = current.size();
-        List<Node> next = new ArrayList<>(n);
-        for (int i = 0; i < n; i++) {
-            Node p = current.get(i);
-            double angle = random.nextDouble(2 * Math.PI);
-            double vx = config.velocityRetention() * p.vx() + ax[i] + config.jitter() * Math.cos(angle);
-            double vy = config.velocityRetention() * p.vy() + ay[i] + config.jitter() * Math.sin(angle);
-            double x = p.x() + vx, y = p.y() + vy;
+    private List<Node> integrate(
+            List<Node> currentNodes,
+            double[] totalImpulseX,
+            double[] totalImpulseY) {
+        List<Node> nextNodes = new ArrayList<>(currentNodes.size());
+
+        for (int nodeIndex = 0; nodeIndex < currentNodes.size(); nodeIndex++) {
+            Node currentNode = currentNodes.get(nodeIndex);
+            double randomAngle = random.nextDouble(2 * Math.PI);
+            double velocityX = config.velocityRetention() * currentNode.vx()
+                    + totalImpulseX[nodeIndex]
+                    + config.jitter() * Math.cos(randomAngle);
+            double velocityY = config.velocityRetention() * currentNode.vy()
+                    + totalImpulseY[nodeIndex]
+                    + config.jitter() * Math.sin(randomAngle);
+            double proposedX = currentNode.x() + velocityX;
+            double proposedY = currentNode.y() + velocityY;
+            double nextX = Math.max(0, Math.min(config.width(), proposedX));
+            double nextY = Math.max(0, Math.min(config.height(), proposedY));
+            double nextVelocityX = velocityX;
+            double nextVelocityY = velocityY;
+
+            if (proposedX < 0 || proposedX > config.width()) {
+                nextVelocityX = 0;
+            }
+
+            if (proposedY < 0 || proposedY > config.height()) {
+                nextVelocityY = 0;
+            }
+
             // Absorbing normal velocity at a wall leaves tangential motion unchanged.
-            next.add(new Node(Math.max(0, Math.min(config.width(), x)), Math.max(0, Math.min(config.height(), y)),
-                    x < 0 || x > config.width() ? 0 : vx, y < 0 || y > config.height() ? 0 : vy, p.affinityBias(), p.type()));
+            Node movedNode = new Node(
+                    nextX,
+                    nextY,
+                    nextVelocityX,
+                    nextVelocityY,
+                    currentNode.affinityBias(),
+                    currentNode.type());
+            nextNodes.add(movedNode);
         }
-        return List.copyOf(next);
+        return List.copyOf(nextNodes);
     }
 }
