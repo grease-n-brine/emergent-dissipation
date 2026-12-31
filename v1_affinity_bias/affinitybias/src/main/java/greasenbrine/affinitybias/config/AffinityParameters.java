@@ -1,37 +1,51 @@
 package greasenbrine.affinitybias.config;
 
-import java.util.Map;
+import java.util.List;
+import java.util.Objects;
 
-public record AffinityParameters(double biasScale, double innerSame, double innerAdjacent,
-                                 double innerTwoSteps, double innerOpposite, double outerSame,
-                                 double outerAdjacent, double outerTwoSteps, double outerOpposite,
-                                 int typeCount, double variation, long interactionSeed,
-                                 Map<String, Double> overrides) {
-    public static final int MAX_TYPES = 20;
 
+public record AffinityParameters(double biasScale, List<InteractionFamily> families) {
     public AffinityParameters {
-        for (double value : new double[]{biasScale, innerSame, innerAdjacent, innerTwoSteps,
-                innerOpposite, outerSame, outerAdjacent, outerTwoSteps, outerOpposite}) {
-            if (!Double.isFinite(value)) {
-                throw new IllegalArgumentException("Affinity parameters must be finite");
+        families = List.copyOf(Objects.requireNonNull(families, "families"));
+        
+        if (families.isEmpty()) {
+            throw new IllegalArgumentException("At least one interaction family is required.");
+        }
+        int familyCount = families.size();
+        for (int familyIndex = 0; familyIndex < familyCount; familyIndex++) {
+            InteractionFamily current = families.get(familyIndex);
+                if (current.inner().size() != familyCount || current.outer().size() != familyCount) {
+                throw new IllegalArgumentException("Every family vector must have one value per family.");
+                }
+        }
+
+        for (int first = 0; first < familyCount; first++) {
+            for (int second = first + 1; second < familyCount; second++) {
+                double firstInnerValue = families.get(first).inner().get(second);
+                double secondInnerValue = families.get(second).inner().get(first);
+
+                if (Double.compare(firstInnerValue, secondInnerValue) != 0) {
+                    throw new IllegalArgumentException("Inner family coefficients must be reciprocal.");
+                }
+                double firstOuterValue = families.get(first).outer().get(second);
+                double secondOuterValue = families.get(second).outer().get(first);
+
+                if (Double.compare(firstOuterValue, secondOuterValue) != 0) {
+                    throw new IllegalArgumentException("Outer family coefficients must be reciprocal.");
+                }
             }
         }
-        if (typeCount < 1 || typeCount > MAX_TYPES) {
-            throw new IllegalArgumentException("type_count must be between 1 and " + MAX_TYPES);
-        }
-        if (!(variation >= 0 && variation <= 1)) {
-            throw new IllegalArgumentException("interaction_variation must be in [0, 1]");
-        }
-        for (double value : overrides.values()) {
-            if (!Double.isFinite(value)) {
-                throw new IllegalArgumentException("Vector overrides must be finite");
-            }
-        }
-        overrides = Map.copyOf(overrides);
     }
 
-    public static AffinityParameters defaults() {
-        return new AffinityParameters(0.45, 0.90, 0.35, -0.65, -0.80,
-                -0.50, 0.20, -0.35, 0.75, 6, 0, 5, Map.of());
+    public int familyCount() {
+        return families.size();
+    }
+
+    public double innerCoefficient(int sourceFamily, int targetFamily) {
+        return families.get(sourceFamily).inner().get(targetFamily);
+    }
+
+    public double outerCoefficient(int sourceFamily, int targetFamily) {
+        return families.get(sourceFamily).outer().get(targetFamily);
     }
 }

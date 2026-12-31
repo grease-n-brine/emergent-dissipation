@@ -1,6 +1,6 @@
 # Local Affinity Bias Driven Emergent Organization
 
-V1 is a two-dimensional simulation of nodes moving in a continuous field. Each node has a fixed affinity bias and one of up to 20 interaction types. Each type has a generated interaction vector holding an inner and an outer value toward every type, so a neighbor can draw a node closer at one distance and push it away at another.
+V1 is a two-dimensional simulation of nodes moving in a continuous field. Each node has a fixed affinity bias and one of four interaction families by default. Family colors and inner/outer interaction vectors are defined in the INI configuration.
 
 ## Mathematical Definitions
 
@@ -15,16 +15,7 @@ V1 is a two-dimensional simulation of nodes moving in a continuous field. Each n
 
 ### Interaction Vectors
 
-Types sit on a ring. The ring distance between two types, scaled to $[0,1]$, selects a value from four drive points, interpolated linearly:
-
-| Ring position | Inner value | Outer value |
-| --- | ---: | ---: |
-| 0 (same type) | 0.90 | −0.50 |
-| 1/3 | 0.35 | 0.20 |
-| 2/3 | −0.65 | −0.35 |
-| 1 (farthest) | −0.80 | 0.75 |
-
-Each coefficient is $(1-\eta)\cdot\text{drive}+\eta\cdot U[-1,1)$, where $\eta$ is `interaction_variation`. The default of six types with $\eta=0$ is deterministic and places each ring distance on one row of the table. Raise $\eta$ and change `interaction_seed` to randomize. Coefficients are symmetric between the two types. The pair-specific node bias $b_{ij}=0.45(\beta_i+\beta_j-1)$ is added to either band. The repulsive core is independent of type and bias. Positive effective coefficients favor attraction; negative coefficients favor repulsion.
+Each family $p$ has an inner vector and an outer vector, each with one entry for every family $q$, including $p$ itself. The entry $q$ gives the coefficient for that family pair. Pair coefficients are reciprocal, so $A_{pq}=A_{qp}$. The pair-specific node bias $b_{ij}=0.45(\beta_i+\beta_j-1)$ is added to either band. The repulsive core is independent of family and bias. Positive effective coefficients favor attraction; negative coefficients favor repulsion.
 
 ### Radial Impulse
 
@@ -59,17 +50,19 @@ The final term is a random velocity change with fixed magnitude $J$. Its directi
 | `name` | Window title |
 | `node_count` | Population, held constant during a run |
 | `random_seed` | Initialization and later random choices |
-| `type_count` | $L$, number of interaction types, 1 to 20 |
-| `interaction_variation` | $\eta$, 0 for drive values only, 1 for fully random |
-| `interaction_seed` | Seed for the random part of the interaction vectors |
-| `inner_same` to `outer_opposite` | Drive values |
-| `inner_P_Q`, `outer_P_Q` | Optional hand-set coefficient between types P and Q, counted from 0 |
+| `family_count` | Number of interaction families |
+| `family.N.color` | Family color in `#RRGGBB` form |
+| `family.N.inner` | Comma-separated inner vector, in family index order |
+| `family.N.outer` | Comma-separated outer vector, in family index order |
 | `width`, `height` | World extents |
 | `core_radius` | $c$, extent of universal repulsion |
 | `interaction_radius` | $R$, outer cutoff, greater than $c$ |
 | `core_strength` | $K_c$, scale of core repulsion |
 | `interaction_strength` | $K$, scale for affinity-based interactions |
+| `bias_scale` | Gain on the pairwise affinity-bias term |
 | `velocity_retention` | $\lambda$, fraction of previous velocity retained |
 | `jitter` | $J$, magnitude of random velocity change per tick |
 
-These settings and the pairwise affinity-bias coefficient `bias_scale` are configurable in the sidebar and INI file.
+Each vector must have `family_count` entries. To add a family, increase `family_count`, add its color and vectors, and extend every existing vector by one entry. Family vectors and colors are configured in the INI.
+
+The remaining settings and the pairwise affinity-bias coefficient `bias_scale` are configurable in the sidebar and INI file.

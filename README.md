@@ -13,12 +13,12 @@ Note: Repository scope is limited to a maximum of 10 versions to not muddy focus
 - **V4:** Resource-constrained cellular automata across discrete Conway and continuous Lenia regimes. ``Under Development``
 - **V5:** Phronomata explores continuous function approximation through cellular automata. ``Planning``
 - **V6:** Non-equilibrium particle-based self-organizing systems research. ``Under Development``
-- **V7:** Discrete cellular-automata research. ``Planning``
+- **V7:** Collective behavior, swarm intelligence and dynamic agent-based systems. ``Planning``
 - **V8:** Wave collapse for generation from locally compatible tiles. ``Planning``
 
 ## V1: Local Affinity Bias Driven Emergent Organization
 
-V1 studies continuous stateful nodes in a two-dimensional field. Each node carries a fixed affinity bias and one of up to 20 interaction types. Generated interaction vectors set the inner and outer values between types, while the repulsive core and random motion operate across all types.
+V1 studies continuous stateful nodes in a two-dimensional field. Each node carries a fixed affinity bias and one of up to 20 interaction types. Each type has its own interaction radius and interaction vector, and the biases of a pair shift both the strength and the reach of their interaction. The repulsive core and random motion operate across all types.
 
 <figure>
   <img src="v1_affinity_bias/assets/demo.gif" alt="Demo of baseline Conway engine">
@@ -60,9 +60,9 @@ V5 explores whether local cellular-automaton dynamics can serve as a framework f
 
 V6 is an early chemistry-inspired particle model with substrate-funded bonds, polarity dependent particle-cluster and proximity based interactions, and bond dissipation and degradation.
 
-## V7: Discrete Cellular Automata
+## V7: Swarm
 
-V7 focuses on a novel class of discrete cellular automata, starting from known results in Conway's Game of Life as a baseline. The research explores how unexplored combinations of local rules and resource constraints influence the emergence and sustainability of organized structures.
+V7 studies collective behavior in groups of agents. Boids is its first project.
 
 ## V8: Wave Collapse
 
