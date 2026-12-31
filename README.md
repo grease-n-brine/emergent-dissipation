@@ -13,6 +13,7 @@ Note: Repository scope is limited to a maximum of 10 versions to not muddy focus
 - **V4:** Resource-constrained cellular automata across discrete Conway and continuous Lenia regimes. ``Under Development``
 - **V5:** Phronomata explores continuous function approximation through cellular automata. ``Planning``
 - **V6:** Non-equilibrium particle-based self-organizing systems research. ``Under Development``
+- **V7:** Collective behavior, swarm intelligence and dynamic agent-based systems. ``Planning``
 - **V8:** Wave collapse for generation from locally compatible tiles. ``Planning``
 
 ## V1: Local Affinity Bias Driven Emergent Organization
@@ -58,6 +59,10 @@ V5 explores whether local cellular-automaton dynamics can serve as a framework f
 ## V6: Nonequilibrium Particle-Based Systems
 
 V6 is an early chemistry-inspired particle model with substrate-funded bonds, polarity dependent particle-cluster and proximity based interactions, and bond dissipation and degradation.
+
+## V7: Swarm
+
+V7 studies collective behavior in groups of agents. Boids is its first project.
 
 ## V8: Wave Collapse
 
