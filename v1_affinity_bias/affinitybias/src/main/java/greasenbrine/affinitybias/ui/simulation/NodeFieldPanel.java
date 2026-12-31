@@ -16,7 +16,7 @@ public class NodeFieldPanel extends JPanel {
     public NodeFieldPanel(NodeSimulation simulation, int worldWidth, int worldHeight) {
         this.simulation = simulation;
         setPreferredSize(new Dimension(worldWidth, worldHeight));
-        setBackground(new Color(250, 250, 247));
+        setBackground(Color.WHITE);
         setOpaque(true);
     }
 
@@ -41,7 +41,7 @@ public class NodeFieldPanel extends JPanel {
     private void drawNode(Graphics2D g, Node node) {
         int x = (int) Math.round(node.x());
         int y = (int) Math.round(node.y());
-        int radius = 3 + (int) Math.round(2 * node.affinityBias());
+        int radius = 2 + (int) Math.round(node.affinityBias());
         g.setColor(new Color(simulation.getFamily(node.type()).colorRgb()));
         g.fillOval(x - radius, y - radius, radius * 2, radius * 2);
     }
