@@ -7,7 +7,7 @@ Emergent Dissipation is a long-term research project in artificial life and emer
 ```
 Note: Repository scope is limited to a maximum of 10 versions to not muddy focus, and each version receives dedicated focus within the question scope.
 ```
-- **V1:** Continuous bidimensional node dynamics with finite-range, affinity-bias-dependent attraction and repulsion. ``Active``
+- **V1:** Continuous two-dimensional nodes with family-dependent radial interactions and fixed per-node affinity bias. ``Active``
 - **V2:** Deterministic agents following local rules on a lattice. ``Under Development``
 - **V3:** Classical cellular automata as references for local-rule dynamics and information loss. ``Under Development``
 - **V4:** Resource-constrained cellular automata across discrete Conway and continuous Lenia regimes. ``Under Development``
@@ -18,10 +18,10 @@ Note: Repository scope is limited to a maximum of 10 versions to not muddy focus
 
 ## V1: Local Affinity Bias Driven Emergent Organization
 
-V1 studies continuous stateful nodes in a two-dimensional field. Each node carries a fixed affinity bias and one of up to 20 interaction types. Each type has its own interaction radius and interaction vector, and the biases of a pair shift both the strength and the reach of their interaction. The repulsive core and random motion operate across all types.
+V1 models a continuous two-dimensional field of nodes. Each node has a fixed affinity bias and one of four configured interaction families. Pairwise forces combine a universal repulsive core with inner and outer family interactions.
 
 <figure>
-  <img src="v1_affinity_bias/assets/demo.gif" alt="Demo of baseline Conway engine">
+  <img src="v1_affinity_bias/assets/demo.gif" alt="Demo of V1 node dynamics">
   <figcaption>Figure: Emergent mesoscale structures such as cores, filaments, clusters, etc. from V1 baseline dynamics</figcaption>
 </figure>
 
