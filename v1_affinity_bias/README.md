@@ -54,7 +54,7 @@ The final term is a random velocity change with fixed magnitude $J$. Its directi
 | `family.N.color` | Family color in `#RRGGBB` form |
 | `inner_distance_weights` | Inner-band weights, ordered from distance 0 outward |
 | `outer_distance_weights` | Outer-band weights, ordered from distance 0 outward |
-| `width`, `height` | World extents |
+| `width`, `height` | World dimensions |
 | `core_radius` | $c$, extent of universal repulsion |
 | `interaction_radius` | $R$, outer cutoff, greater than $c$ |
 | `core_strength` | $K_c$, scale of core repulsion |
