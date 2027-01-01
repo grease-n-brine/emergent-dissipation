@@ -13,9 +13,9 @@ V1 is a two-dimensional simulation of nodes moving in a continuous field. Each n
 | $\beta_i$ | Affinity bias, dimensionless | Uniform on $[0,1)$, fixed after random initialization |
 | $\tau_i$ | Interaction type | Uniformly sampled from $L$ types, fixed after random initialization |
 
-### Interaction Vectors
+### Distance-Based Interaction Weights
 
-Each family $p$ has an inner vector and an outer vector, each with one entry for every family $q$, including $p$ itself. The entry $q$ gives the coefficient for that family pair. Pair coefficients are reciprocal, so $A_{pq}=A_{qp}$. The pair-specific node bias $b_{ij}=0.45(\beta_i+\beta_j-1)$ is added to either band. The repulsive core is independent of family and bias. Positive effective coefficients favor attraction; negative coefficients favor repulsion.
+Families are arranged by index on a ring. For family indices $p$ and $q$, their circular distance is $d(p,q)=\min(|p-q|,L-|p-q|)$, where $L$ is `family_count`. For nodes $i$ and $j$, $d_{ij}=d(\tau_i,\tau_j)$. The inner and outer arrays each give one coefficient per distance, starting at zero for the same family. With four families, distances 0, 1, and 2 mean same family, next neighbor (including the wrap from family 0 to family 3), and opposite family. Each array has $\lfloor L/2\rfloor+1$ entries. The pair-specific node bias is $b_{ij}=s_b(\beta_i+\beta_j-1)$, where $s_b$ is `bias_scale`; the current default packaged value is `0.35`. The repulsive core is independent of family and bias. Positive effective coefficients favor attraction and negative coefficients favor repulsion.
 
 ### Radial Impulse
 
@@ -24,8 +24,8 @@ Let $r$ be the separation, $c$ the core radius, $R$ the cutoff, and $m=(c+R)/2$.
 | Region | Signed impulse |
 | --- | --- |
 | Core, $0\le r<c$ | $-K_c(1-r/c)$ |
-| Inner band, $c\le r<m$ | $K(A_{\mathrm{inner}}+b_{ij})h((r-c)/(m-c))$ |
-| Outer band, $m\le r<R$ | $K(A_{\mathrm{outer}}+b_{ij})h((r-m)/(R-m))$ |
+| Inner band, $c\le r<m$ | $K(A_{\mathrm{inner}}(d_{ij})+b_{ij})h((r-c)/(m-c))$ |
+| Outer band, $m\le r<R$ | $K(A_{\mathrm{outer}}(d_{ij})+b_{ij})h((r-m)/(R-m))$ |
 | Beyond cutoff, $r\ge R$ | Zero |
 
 The impulse is zero at $r=c$, $r=m$, and $r=R$. Within each affinity band, its magnitude peaks at the band midpoint. At exact overlap, a seeded random direction supplies the missing line of centers. The two impulses still cancel.
@@ -34,7 +34,7 @@ The impulse is zero at $r=c$, $r=m$, and $r=R$. Within each affinity band, its m
 
 Let $\mathbf{I}_i$ be the sum of all pair impulses on node $i$. Before wall handling, the update is
 
-$$\mathbf{v}_i^*=\lambda\mathbf{v}_i+\mathbf{I}_i+ (\cos\theta_i,\sin\theta_i) $$
+$$\mathbf{v}_i^*=\lambda\mathbf{v}_i+\mathbf{I}_i+J(\cos\theta_i,\sin\theta_i) $$
 
 $$\mathbf{x}_i^*=\mathbf{x}_i+\mathbf{v}_i^*$$
 
@@ -52,8 +52,8 @@ The final term is a random velocity change with fixed magnitude $J$. Its directi
 | `random_seed` | Initialization and later random choices |
 | `family_count` | Number of interaction families |
 | `family.N.color` | Family color in `#RRGGBB` form |
-| `family.N.inner` | Comma-separated inner vector, in family index order |
-| `family.N.outer` | Comma-separated outer vector, in family index order |
+| `inner_distance_weights` | Inner-band weights, ordered from distance 0 outward |
+| `outer_distance_weights` | Outer-band weights, ordered from distance 0 outward |
 | `width`, `height` | World extents |
 | `core_radius` | $c$, extent of universal repulsion |
 | `interaction_radius` | $R$, outer cutoff, greater than $c$ |
@@ -63,6 +63,4 @@ The final term is a random velocity change with fixed magnitude $J$. Its directi
 | `velocity_retention` | $\lambda$, fraction of previous velocity retained |
 | `jitter` | $J$, magnitude of random velocity change per tick |
 
-Each vector must have `family_count` entries. To add a family, increase `family_count`, add its color and vectors, and extend every existing vector by one entry. Family vectors and colors are configured in the INI.
-
-The remaining settings and the pairwise affinity-bias coefficient `bias_scale` are configurable in the sidebar and INI file.
+Each distance-weight array must have $\lfloor\texttt{family\_count}/2\rfloor+1$ entries. For four families, each array has three values: self, next neighbor, and opposite family. To add a family, increase the numerical value of `family_count`, add and specify a new color, and resize both arrays to the new number of ring distances. The INI file in resources supplies the simulation settings and family definitions.
