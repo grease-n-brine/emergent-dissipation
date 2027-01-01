@@ -16,7 +16,6 @@
         <module>v2_state_rule/staterule</module>
         <module>v3_cellular_automata/life</module>
         <module>v3_cellular_automata/elementary</module>
-        <module>v3_cellular_automata/briansbrain</module>
         <module>v4_resource_conway/conwayengine</module>
         <module>v4_resource_conway/leniaengine</module>
         <module>v5_phronomata/phronomata</module>
