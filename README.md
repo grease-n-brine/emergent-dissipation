@@ -27,7 +27,9 @@ V1 models a continuous two-dimensional field of nodes. Each node has a fixed aff
 
 ## V2: Deterministic Entities Following Local Rules
 
-V2 studies deterministic agents on a two-state and three-state lattice. Agents read the state of their occupied cell and apply the first matching rule in an ordered rule list. The default Langton's ant rule produces a highway on an unbounded lattice, while two ants seeded on the lattice interact and produce complex emergent patterns.
+V2 uses deterministic agents on a wrapped, two-state lattice. Each agent applies a local rule to its occupied cell; Langton's ant is the current reference rule.
+
+A three-state lattice is also planned for future exploration, allowing for more complex local-rule dynamics and richer emergent patterns.
 
 <figure>
   <img src="v2_state_rule/assets/demo.gif" alt="Demo of deterministic agents">
@@ -36,7 +38,7 @@ V2 studies deterministic agents on a two-state and three-state lattice. Agents r
 
 ## V3: Classical Cellular Automata
 
-V3 provides reference implementations of understood baseline cellular automata such as Conway's Game of Life and Brian's Brain. This version is intended to serve as a benchmark for local-rule dynamics and information loss in discrete and continuous systems.
+V3 uses Conway's Game of Life and elementary cellular automata as reference systems for studying local rules, pattern persistence, and information loss.
 
 <figure>
   <img src="v3_cellular_automata/assets/demo.gif" alt="Demo of Rule 110 evolution">
