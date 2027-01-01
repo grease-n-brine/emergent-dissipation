@@ -1,6 +1,6 @@
 # Local Affinity Bias Driven Emergent Organization
 
-V1 is a two-dimensional simulation of nodes moving in a continuous field. Each node has a fixed affinity bias and one of four interaction families by default. Family colors and inner/outer interaction vectors are defined in the INI configuration.
+V1 is a two-dimensional simulation of nodes moving in a continuous field. Each node has a fixed affinity bias and one of four interaction families by default. Family colors and inner/outer distance weights are defined in the INI configuration.
 
 ## Mathematical Definitions
 
