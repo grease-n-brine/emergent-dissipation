@@ -13,6 +13,8 @@ import greasenbrine.affinitybias.config.ExperimentConfig;
 import greasenbrine.affinitybias.simulation.NodeSimulation;
 
 public final class SimulationFrame extends JFrame {
+    private static final int TIMER_DELAY_MILLIS = 5;
+
     private final NodeSimulation simulation;
     private final NodeFieldPanel view;
     private final JLabel status;
@@ -23,7 +25,7 @@ public final class SimulationFrame extends JFrame {
         simulation = new NodeSimulation(config);
         view = new NodeFieldPanel(simulation, config.width(), config.height());
         status = new JLabel();
-        timer = new Timer(config.tickMillis(), event -> advance());
+        timer = new Timer(TIMER_DELAY_MILLIS, event -> tick());
         timer.setCoalesce(true);
 
         JButton pauseButton = new JButton("Pause");
@@ -38,7 +40,7 @@ public final class SimulationFrame extends JFrame {
                 pauseButton.setText("Pause");
             }
         });
-        stepButton.addActionListener(event -> advance());
+        stepButton.addActionListener(event -> tick());
         resetButton.addActionListener(event -> resetSimulation());
 
         JPanel controls = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 6));
@@ -62,8 +64,8 @@ public final class SimulationFrame extends JFrame {
         setVisible(true);
     }
 
-    private void advance() {
-        simulation.update();
+    private void tick() {
+        simulation.tick();
         view.repaint();
         updateStatus();
     }

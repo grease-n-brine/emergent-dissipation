@@ -7,7 +7,7 @@ package greasenbrine.affinitybias.structures.entity;
  * @param vx Velocity Component X
  * @param vy Velocity Component Y
  * @param affinityBias Fixed affinity bias
- * @param type Index of the node's interaction vector
+ * @param type Index of the node's interaction family
  */
 public record Node(
                 double x,

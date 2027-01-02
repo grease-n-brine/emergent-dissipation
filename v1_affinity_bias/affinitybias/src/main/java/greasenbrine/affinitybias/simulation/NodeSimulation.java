@@ -48,8 +48,8 @@ public final class NodeSimulation {
 
     public long getTickCount() { return tickCount; }
 
-    /** Advances the whole field by one tick. */
-    public void update() {
+    /** Advances the simulation by exactly one discrete tick. */
+    public void tick() {
         nodes = step(nodes);
         tickCount++;
     }

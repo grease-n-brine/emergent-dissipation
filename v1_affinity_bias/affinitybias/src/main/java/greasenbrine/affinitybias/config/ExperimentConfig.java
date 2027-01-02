@@ -11,10 +11,10 @@ import java.util.Properties;
 public record ExperimentConfig(String name, int nodeCount, long seed, int width, int height,
                                double coreRadius, double interactionRadius, double coreStrength,
                                double interactionStrength, double velocityRetention, double jitter,
-                               AffinityParameters affinityParameters, int tickMillis) {
+                               AffinityParameters affinityParameters) {
     public ExperimentConfig {
-        if (nodeCount < 1 || width < 1 || height < 1 || tickMillis < 1) {
-            throw new IllegalArgumentException("node_count, width, height, and tick_millis must be positive");
+        if (nodeCount < 1 || width < 1 || height < 1) {
+            throw new IllegalArgumentException("node_count, width, and height must be positive");
         }
         if (!(coreRadius > 0 && interactionRadius > coreRadius && Double.isFinite(interactionRadius))) {
             throw new IllegalArgumentException("Expected 0 < core_radius < interaction_radius < infinity");
@@ -71,8 +71,6 @@ public record ExperimentConfig(String name, int nodeCount, long seed, int width,
         double velocityRetention = Double.parseDouble(p.getProperty("velocity_retention"));
         double jitter = Double.parseDouble(p.getProperty("jitter"));
         AffinityParameters affinityParameters = affinityParameters(p);
-        int tickMillis = Integer.parseInt(p.getProperty("tick_millis", "5"));
-
         return new ExperimentConfig(
                 name,
                 nodeCount,
@@ -85,8 +83,7 @@ public record ExperimentConfig(String name, int nodeCount, long seed, int width,
                 interactionStrength,
                 velocityRetention,
                 jitter,
-                affinityParameters,
-                tickMillis);
+                affinityParameters);
     }
 
     private static AffinityParameters affinityParameters(Properties properties) {
@@ -96,22 +93,22 @@ public record ExperimentConfig(String name, int nodeCount, long seed, int width,
         for (int family = 0; family < familyCount; family++) {
             String prefix = "family." + family + ".";
             int color = Integer.decode(properties.getProperty(prefix + "color"));
-            List<Double> inner = parseVector(properties.getProperty(prefix + "inner"));
-            List<Double> outer = parseVector(properties.getProperty(prefix + "outer"));
-            families.add(new InteractionFamily(color, inner, outer));
+            families.add(new InteractionFamily(color));
         }
         return new AffinityParameters(
                 Double.parseDouble(properties.getProperty("bias_scale", "0.45")),
-                families);
+                families,
+                parseWeights(properties.getProperty("inner_distance_weights")),
+                parseWeights(properties.getProperty("outer_distance_weights")));
     }
 
-    private static List<Double> parseVector(String value) {
+    private static List<Double> parseWeights(String value) {
         String[] entries = value.split(",", -1);
-        List<Double> vector = new ArrayList<>(entries.length);
+        List<Double> weights = new ArrayList<>(entries.length);
 
         for (String entry : entries) {
-            vector.add(Double.valueOf(entry.trim()));
+            weights.add(Double.valueOf(entry.trim()));
         }
-        return vector;
+        return weights;
     }
 }
