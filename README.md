@@ -40,23 +40,42 @@ The GIF below was captured with the cyclic family ring: coral, gold, leaf, teal,
 
 For any pair of families, choose the row matching their shortest circular distance around a repeating wraparound array.
 
-**Table 2: V1 Configuration Modes.**
+**Table 2: Uniform V1 baseline.**
 
-| Setting | Uniform baseline | Seeded six-family run |
-| --- | ---: | ---: |
-| Nodes | 5000 | 10000 |
-| Field | 1800 × 1200 | 1260 × 840 |
-| Affinity bias | Uniform on [0,1) | 2/3 above 0.6, 1/3 below 0.6 |
-| Core radius | 14 | 14 |
-| Interaction radius | 50 | 50 |
-| Core strength | 1.0 | 0.8 |
-| Interaction strength | 0.2 | 0.2 |
-| Velocity retention | 0.99 | 0.95 |
-| Jitter | 0.2 | 0.3 |
+| Setting | Value |
+| --- | ---: |
+| Nodes | 5000 |
+| Field | 1800 × 1200 |
+| Affinity bias | Uniform on [0,1) |
+| Core radius | 14 |
+| Interaction radius | 50 |
+| Core strength | 1.0 |
+| Interaction strength | 0.2 |
+| Velocity retention | 0.99 |
+| Jitter | 0.2 |
+
+### Seeded Six-Family Run
+
+The seeded run uses `AffinityBiasSeeded` and the packaged INI. It keeps the same random seed for positions, families, and affinity-bias initialization. Two thirds of the nodes receive an affinity bias above 0.6. The remaining third receive an affinity bias below 0.6.
+
+| Setting | Value |
+| --- | ---: |
+| Entry point | `AffinityBiasSeeded` |
+| Nodes | 10000 |
+| Field | 1260 × 840 |
+| Random seed | 5 |
+| Family count | 6 |
+| Affinity bias gain | 0.70 |
+| Core radius | 14 |
+| Interaction radius | 50 |
+| Core strength | 1.0 |
+| Interaction strength | 0.1 |
+| Velocity retention | 0.95 |
+| Jitter | 0.3 |
 
 <figure>
   <img src="v1_affinity_bias/assets/v1_2.gif" alt="Seeded six-family affinity run">
-  <figcaption>Figure: Full screen capture of the seeded six-family run from Table 2.</figcaption>
+  <figcaption>Figure: Full screen capture of the seeded six-family run described above.</figcaption>
 </figure>
 
 ### Observed Patterns
