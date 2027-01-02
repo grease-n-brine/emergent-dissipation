@@ -18,12 +18,23 @@ Note: Repository scope is limited to a maximum of 10 versions to not muddy focus
 
 ## V1: Local Affinity Bias Driven Emergent Organization
 
-V1 models a continuous two-dimensional field of nodes. Each node has a fixed affinity bias and one of four configured interaction families. Pairwise forces combine a universal repulsive core with inner and outer family interactions.
+V1 models a continuous two-dimensional field of nodes. Each node has a fixed affinity bias and one of six historical interaction families. Pairwise forces combine a universal repulsive core with inner and outer family interactions.
+
+The GIF below was captured with the cyclic family ring: coral, gold, leaf, teal, blue, violet, then coral again. Circular separation from coral determines the inner and outer affinity coefficients in Table 1.
 
 <figure>
   <img src="v1_affinity_bias/assets/demo.gif" alt="Demo of V1 node dynamics">
-  <figcaption>Figure: Emergent mesoscale structures such as cores, filaments, clusters, etc. from 6 interaction families</figcaption>
+  <figcaption>Figure: Emergent mesoscale structures from the six-family interaction configuration described in Table 1.</figcaption>
 </figure>
+
+**Table 1: Six-family affinity coefficients configuration.**
+
+| Family separation | Example | Inner affinity | Outer affinity |
+| --- | --- | ---: | ---: |
+| Same | Coral / coral | 0.90 | -0.50 |
+| Adjacent | Coral / gold | 0.35 | 0.20 |
+| Two steps | Coral / leaf | -0.65 | -0.35 |
+| Opposite | Coral / teal | -0.80 | 0.75 |
 
 ## V2: Deterministic Entities Following Local Rules
 
