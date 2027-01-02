@@ -1,6 +1,22 @@
 # Local Affinity Bias Driven Emergent Organization
 
-V1 is a two-dimensional simulation of nodes moving in a continuous field. Each node has a fixed affinity bias and one of four interaction families by default. Family colors and inner/outer distance weights are defined in the INI configuration.
+V1 is a two-dimensional simulation of nodes moving in a continuous field. Each node has a fixed affinity bias and one of six interaction families. Family colors and inner/outer distance weights are defined in the INI configuration.
+
+### Seeded Affinity-Bias Run
+
+Run `AffinityBiasSeeded` to reproduce the seeded six-family configuration. The run uses random seed 5, 10,000 nodes, a 1260 × 840 field, and six family colors. It keeps the family and position randomness tied to the same seed.
+
+For each node, the seed determines whether it belongs to the high-bias group or low-bias group. Exactly two thirds receive an affinity bias above 0.6. The remaining third receive an affinity bias below 0.6.
+
+| Setting | Value |
+| --- | ---: |
+| Affinity bias gain | 0.70 |
+| Core radius | 14 |
+| Interaction radius | 50 |
+| Core strength | 1.0 |
+| Interaction strength | 0.1 |
+| Velocity retention | 0.95 |
+| Jitter | 0.3 |
 
 ## Mathematical Definitions
 
@@ -15,7 +31,7 @@ V1 is a two-dimensional simulation of nodes moving in a continuous field. Each n
 
 ### Distance-Based Interaction Weights
 
-Families are arranged by index on a ring. For family indices $p$ and $q$, their circular distance is $d(p,q)=\min(|p-q|,L-|p-q|)$, where $L$ is `family_count`. For nodes $i$ and $j$, $d_{ij}=d(\tau_i,\tau_j)$. The inner and outer arrays each give one coefficient per distance, starting at zero for the same family. With four families, distances 0, 1, and 2 mean same family, next neighbor (including the wrap from family 0 to family 3), and opposite family. Each array has $\lfloor L/2\rfloor+1$ entries. The pair-specific node bias is $b_{ij}=s_b(\beta_i+\beta_j-1)$, where $s_b$ is `bias_scale`; the current default packaged value is `0.35`. The repulsive core is independent of family and bias. Positive effective coefficients favor attraction and negative coefficients favor repulsion.
+Families are arranged by index on a ring. For family indices $p$ and $q$, their circular distance is $d(p,q)=\min(|p-q|,L-|p-q|)$, where $L$ is `family_count`. For nodes $i$ and $j$, $d_{ij}=d(\tau_i,\tau_j)$. The inner and outer arrays supply one coefficient for each distance from zero through $\lfloor L/2\rfloor$. In the seeded six-family run, these distances are same family, adjacent family, two steps apart, and opposite family. The pair-specific node bias is $b_{ij}=s_b(\beta_i+\beta_j-1)$, where $s_b$ is `bias_scale`. The repulsive core is independent of family and affinity bias. Positive effective coefficients favor attraction. Negative effective coefficients favor repulsion.
 
 ### Radial Impulse
 
