@@ -15,9 +15,15 @@ public final class NodeSimulation {
     private List<Node> nodes;
     private SplittableRandom random;
     private long tickCount;
+    private final boolean seededAffinityBias;
 
     public NodeSimulation(ExperimentConfig config) {
+        this(config, false);
+    }
+
+    public NodeSimulation(ExperimentConfig config, boolean seededAffinityBias) {
         this.config = config;
+        this.seededAffinityBias = seededAffinityBias;
         reset();
     }
 
@@ -27,10 +33,22 @@ public final class NodeSimulation {
         tickCount = 0;
         List<Node> initial = new ArrayList<>(config.nodeCount());
         int familyCount = config.affinityParameters().familyCount();
-        
+        int highBiasCount = (config.nodeCount() * 2) / 3;
+
         for (int i = 0; i < config.nodeCount(); i++) {
-            initial.add(new Node(random.nextDouble(config.width()), random.nextDouble(config.height()),
-                0, 0, random.nextDouble(), random.nextInt(familyCount)));
+            double positionX = random.nextDouble(config.width());
+            double positionY = random.nextDouble(config.height());
+            double affinityBias = random.nextDouble();
+
+            if (seededAffinityBias) {
+                if (i < highBiasCount) {
+                    affinityBias = 0.6000001 + random.nextDouble(0.3999999);
+                } else {
+                    affinityBias = random.nextDouble(0.6);
+                }
+            }
+            int family = random.nextInt(familyCount);
+            initial.add(new Node(positionX, positionY, 0, 0, affinityBias, family));
         }
         nodes = List.copyOf(initial);
     }
@@ -40,13 +58,17 @@ public final class NodeSimulation {
         reset();
     }
 
-    public List<Node> getNodes() { return nodes; }
+    public List<Node> getNodes() {
+        return nodes;
+    }
 
     public InteractionFamily getFamily(int familyIndex) {
         return config.affinityParameters().families().get(familyIndex);
     }
 
-    public long getTickCount() { return tickCount; }
+    public long getTickCount() {
+        return tickCount;
+    }
 
     /** Advances the simulation by exactly one discrete tick. */
     public void tick() {
