@@ -24,10 +24,10 @@ The GIF below was captured with the cyclic family ring: coral, gold, leaf, teal,
 
 <figure>
   <img src="v1_affinity_bias/assets/demo.gif" alt="Demo of V1 node dynamics">
-  <figcaption>Figure: Emergent mesoscale structures from the six-family interaction configuration described in Table 1.</figcaption>
+  <figcaption>Figure: Emergent mesoscale structures from the six-family interaction uniform baseline configuration described in Table 1 and Table 2.</figcaption>
 </figure>
 
-**Table 1: Six-family interaction coefficients.**
+**Table 1: Six-family Interaction Coefficients.**
 
 | Ring Distance | Inner Coefficient | Outer Coefficient |
 | ---: | ---: | ---: |
@@ -36,9 +36,9 @@ The GIF below was captured with the cyclic family ring: coral, gold, leaf, teal,
 | 2 | -0.65 | -0.35 |
 | 3 | -0.80 | 0.75 |
 
-For any pair of families, choose the row matching their shortest circular distance around a wraparound array.
+For any pair of families, choose the row matching their shortest circular distance around a repeating wraparound array.
 
-**Table 2: Captured V1 configurations.**
+**Table 2: V1 Configuration Modes.**
 
 | Setting | Uniform baseline | Seeded six-family run |
 | --- | ---: | ---: |
