@@ -11,12 +11,10 @@ The research question is how local state transitions, update schedules, boundari
 |---|---|---|
 | [life]| Conway's Game of Life and B/S life-like rules. | Binary 2D state, Moore neighborhood, synchronous update. |
 | [elementary]| Wolfram's 256 elementary rules. | Binary 1D state, nearest-neighbor triplet, synchronous update. |
-| [briansbrain] | Three-state excitable cellular automaton. | Ready cells fire with exactly two firing neighbors; firing cells become refractory. |
 
-These systems supply familiar baselines for discussing rule structure, propagation, recurrence, and sensitivity to initial and boundary conditions.
+These automata provide baselines for discussing rule structure, propagation, recurrence, and sensitivity to initial and boundary conditions.
 
 ## Documented Patterns
 
 - **Life:** The configured starting patterns include the glider, R-pentomino, acorn, and Gosper glider gun. Alternate B/S rules include HighLife B36/S23, Seeds B2/S, and Day & Night B3678/S34678.
 - **Elementary automata:** Rules 30, 90, 110, 184, and 54 illustrate different space-time behavior. They are values in the full 0-255 rule family.
-- **Brian's Brain:** A four-cell translating pattern can be initialized with two firing cells and two refractory cells.
