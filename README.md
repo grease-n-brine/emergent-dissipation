@@ -24,7 +24,7 @@ The GIF below was captured with the cyclic family ring: coral, gold, leaf, teal,
 
 <figure>
   <img src="v1_affinity_bias/assets/demo.gif" alt="Demo of V1 node dynamics">
-  <figcaption>Figure: Emergent mesoscale structures from the six-family interaction uniform baseline configuration described in Table 1 and Table 2.</figcaption>
+  <figcaption>Figure: Emergent mesoscale structures from a random variant of six-family interactions described in Table 1 and Table 2.</figcaption>
 </figure>
 
 **Table 1: Six-family Interaction Coefficients.**
