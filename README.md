@@ -61,7 +61,7 @@ For any pair of families, choose the row matching their shortest circular distan
 
 <figure>
   <img src="v1_affinity_bias/assets/v1_1.png" alt="Two cores separated by a repulsive membrane">
-  <figcaption>Figure: Repulsive membrane separating two cores, surrounded by additional cores and filament chains.</figcaption>
+  <figcaption>Figure: Emergent "Repulsive membrane" separating two cores, surrounded by additional cores and filament chains.</figcaption>
 </figure>
 
 ## V2: Deterministic Entities Following Local Rules
