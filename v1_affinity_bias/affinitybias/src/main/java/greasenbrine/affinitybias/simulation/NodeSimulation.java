@@ -15,9 +15,15 @@ public final class NodeSimulation {
     private List<Node> nodes;
     private SplittableRandom random;
     private long tickCount;
+    private final boolean seededAffinityBias;
 
     public NodeSimulation(ExperimentConfig config) {
+        this(config, false);
+    }
+
+    public NodeSimulation(ExperimentConfig config, boolean seededAffinityBias) {
         this.config = config;
+        this.seededAffinityBias = seededAffinityBias;
         reset();
     }
 
