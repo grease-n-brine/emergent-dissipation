@@ -27,14 +27,42 @@ The GIF below was captured with the cyclic family ring: coral, gold, leaf, teal,
   <figcaption>Figure: Emergent mesoscale structures from the six-family interaction configuration described in Table 1.</figcaption>
 </figure>
 
-**Table 1: Six-family affinity coefficients configuration.**
+**Table 1: Six-family interaction coefficients.**
 
-| Family separation | Example | Inner affinity | Outer affinity |
-| --- | --- | ---: | ---: |
-| Same | Coral / coral | 0.90 | -0.50 |
-| Adjacent | Coral / gold | 0.35 | 0.20 |
-| Two steps | Coral / leaf | -0.65 | -0.35 |
-| Opposite | Coral / teal | -0.80 | 0.75 |
+| Ring Distance | Inner Coefficient | Outer Coefficient |
+| ---: | ---: | ---: |
+| 0 | 0.90 | -0.50 |
+| 1 | 0.35 | 0.20 |
+| 2 | -0.65 | -0.35 |
+| 3 | -0.80 | 0.75 |
+
+For any pair of families, choose the row matching their shortest circular distance around a wraparound array.
+
+**Table 2: Captured V1 configurations.**
+
+| Setting | Uniform baseline | Seeded six-family run |
+| --- | ---: | ---: |
+| Nodes | 5000 | 10000 |
+| Field | 1800 × 1200 | 1260 × 840 |
+| Affinity bias | Uniform on [0,1) | 2/3 above 0.6, 1/3 below 0.6 |
+| Core radius | 14 | 14 |
+| Interaction radius | 50 | 50 |
+| Core strength | 1.0 | 0.8 |
+| Interaction strength | 0.2 | 0.2 |
+| Velocity retention | 0.99 | 0.95 |
+| Jitter | 0.2 | 0.3 |
+
+<figure>
+  <img src="v1_affinity_bias/assets/v1_2.gif" alt="Seeded six-family affinity run">
+  <figcaption>Figure: Full screen capture of the seeded six-family run from Table 2.</figcaption>
+</figure>
+
+### Observed Patterns
+
+<figure>
+  <img src="v1_affinity_bias/assets/v1_1.png" alt="Two cores separated by a repulsive membrane">
+  <figcaption>Figure: Repulsive membrane separating two cores, surrounded by additional cores and filament chains.</figcaption>
+</figure>
 
 ## V2: Deterministic Entities Following Local Rules
 
@@ -44,7 +72,7 @@ A three-state lattice is also planned for future exploration, allowing for more 
 
 <figure>
   <img src="v2_state_rule/assets/demo.gif" alt="Demo of deterministic agents">
-  <figcaption>Figure: Langton's ant producing a highway on the wraparound lattice after approximately 10000 steps</figcaption>
+  <figcaption>Figure: Langton's ant producing a highway on the wraparound lattice after approximately 10000 steps.</figcaption>
 </figure>
 
 ## V3: Classical Cellular Automata
