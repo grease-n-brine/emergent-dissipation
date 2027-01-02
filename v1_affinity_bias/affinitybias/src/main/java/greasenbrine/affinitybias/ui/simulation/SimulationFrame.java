@@ -21,8 +21,12 @@ public final class SimulationFrame extends JFrame {
     private final Timer timer;
 
     public SimulationFrame(ExperimentConfig config) {
+        this(config, false);
+    }
+
+    public SimulationFrame(ExperimentConfig config, boolean seededAffinityBias) {
         super(config.name());
-        simulation = new NodeSimulation(config);
+        simulation = new NodeSimulation(config, seededAffinityBias);
         view = new NodeFieldPanel(simulation, config.width(), config.height());
         status = new JLabel();
         timer = new Timer(TIMER_DELAY_MILLIS, event -> tick());
