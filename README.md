@@ -22,7 +22,7 @@ V1 models a continuous two-dimensional field of nodes. Each node has a fixed aff
 
 <figure>
   <img src="v1_affinity_bias/assets/demo.gif" alt="Demo of V1 node dynamics">
-  <figcaption>Figure: Emergent mesoscale structures such as cores, filaments, clusters, etc. from V1 baseline dynamics</figcaption>
+  <figcaption>Figure: Emergent mesoscale structures such as cores, filaments, clusters, etc. from 6 interaction families</figcaption>
 </figure>
 
 ## V2: Deterministic Entities Following Local Rules
@@ -33,7 +33,7 @@ A three-state lattice is also planned for future exploration, allowing for more 
 
 <figure>
   <img src="v2_state_rule/assets/demo.gif" alt="Demo of deterministic agents">
-  <figcaption>Figure: Langton's ant producing a highway on the wraparound lattice</figcaption>
+  <figcaption>Figure: Langton's ant producing a highway on the wraparound lattice after approximately 10000 steps</figcaption>
 </figure>
 
 ## V3: Classical Cellular Automata
@@ -51,7 +51,7 @@ V4 studies resource constraints across a discrete-to-continuous range of cellula
 
 <figure>
   <img src="v4_resource_conway/assets/demo.gif" alt="Demo of baseline Conway engine">
-  <figcaption>Figure: Randomized Conway Engine baseline run</figcaption>
+  <figcaption>Figure: Randomized Conway Engine baseline run (left) and energy saturation and diffusion map(right)</figcaption>
 </figure>
 
 ## V5: Phronomata
