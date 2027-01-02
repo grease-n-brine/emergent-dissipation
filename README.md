@@ -27,6 +27,8 @@ The GIF below was captured with the cyclic family ring: coral, gold, leaf, teal,
   <figcaption>Figure: Emergent mesoscale structures from a random variant of six-family interactions described in Table 1 and Table 2.</figcaption>
 </figure>
 
+
+
 **Table 1: Six-family Interaction Coefficients.**
 
 | Ring Distance | Inner Coefficient | Outer Coefficient |
